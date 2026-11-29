@@ -328,6 +328,7 @@ namespace XLBench
         [
             ("OpenAmendPropertiesAndSave", "Read · open + set properties + save"),
             ("OpenAndReadAll", "Read · open + read all cells"),
+            ("OpenRecalculateAndSave", "Read · open + change inputs + recalculate + save"),
             ("OpenAndReadAllSheets", "Read · 20 sheets, shared strings + styles"),
             ("CreateAndSave", "Write · create + save"),
             ("CreateStockReport", "Report · data + conditional formatting + chart"),
