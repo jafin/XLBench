@@ -30,7 +30,7 @@ Each results table (one per test method) is heat-mapped independently on the Pag
 | NPOI | 2.8.1 | this run |
 | MiniExcel | 2.0.0 | this run |
 | Sylvan | 0.5.8 | this run |
-| XLibur | 0.900.0 | this run |
+| XLibur | 0.901.0 | this run |
 | OfficeIMO | 3.6.2 | this run |
 | Telerik | 2026.4.1127.100 | this run |
 | IronXL ⧗ | 2026.8.1 | snapshot (2026.8.1, Job-HTCPYF, captured 2026-08-03) |
@@ -49,7 +49,7 @@ xychart-beta
     title "Read · open + set properties + save — time (ms)"
     x-axis ["OpenXML SDK", "OfficeIMO", "XLibur", "NPOI", "EPPlus", "ClosedXML", "Telerik", "IronXL ⧗"]
     y-axis "Time (ms)"
-    bar [0.29, 0.35, 4.5, 8.53, 22.09, 33.94, 80.27, 208.75]
+    bar [0.3, 0.36, 4.48, 8.32, 21.87, 33.73, 75.98, 208.75]
 ```
 
 ```mermaid
@@ -62,7 +62,7 @@ xychart-beta
     title "Read · open + set properties + save — allocated (MB)"
     x-axis ["OpenXML SDK", "OfficeIMO", "XLibur", "NPOI", "ClosedXML", "EPPlus", "IronXL ⧗", "Telerik"]
     y-axis "Allocated (MB)"
-    bar [0.34, 0.47, 1.39, 1.89, 13.18, 13.81, 152.81, 182.57]
+    bar [0.34, 0.47, 1.32, 1.89, 13.18, 13.81, 152.81, 182.53]
 ```
 
 ```mermaid
@@ -73,9 +73,9 @@ config:
 ---
 xychart-beta
     title "Read · open + read all cells — time (ms)"
-    x-axis ["OfficeIMO", "Sylvan", "MiniExcel", "XLibur", "EPPlus", "OpenXML SDK", "NPOI", "Telerik", "ClosedXML", "IronXL ⧗"]
+    x-axis ["OfficeIMO", "Sylvan", "XLibur", "MiniExcel", "EPPlus", "OpenXML SDK", "ClosedXML", "NPOI", "Telerik", "IronXL ⧗"]
     y-axis "Time (ms)"
-    bar [135.63, 258.31, 558.19, 663.53, 1110.9, 1117.59, 2477.11, 4772.25, 6141.05, 9318.11]
+    bar [141.68, 273, 480.09, 583.13, 1154.8, 1176.98, 1966.54, 2431.26, 4873.9, 9318.11]
 ```
 
 ```mermaid
@@ -86,9 +86,35 @@ config:
 ---
 xychart-beta
     title "Read · open + read all cells — allocated (MB)"
-    x-axis ["Sylvan", "OfficeIMO", "XLibur", "MiniExcel", "OpenXML SDK", "EPPlus", "ClosedXML", "NPOI", "Telerik", "IronXL ⧗"]
+    x-axis ["Sylvan", "OfficeIMO", "XLibur", "MiniExcel", "OpenXML SDK", "ClosedXML", "EPPlus", "NPOI", "Telerik", "IronXL ⧗"]
     y-axis "Allocated (MB)"
-    bar [25.28, 49.67, 136.58, 221.18, 627.82, 925.22, 1074.77, 1075.67, 3895.6, 6333.04]
+    bar [27.3, 50.58, 97.67, 226.36, 633.2, 840.77, 931.35, 1086.26, 3962.73, 6333.04]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    showDataLabel: true
+---
+xychart-beta
+    title "Read · open + change inputs + recalculate + save — time (ms)"
+    x-axis ["OfficeIMO", "XLibur", "EPPlus", "OpenXML SDK", "NPOI", "Telerik", "ClosedXML"]
+    y-axis "Time (ms)"
+    bar [923.38, 1396.87, 2692.15, 3658.3, 3737.35, 8703, 9499.11]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    showDataLabel: true
+---
+xychart-beta
+    title "Read · open + change inputs + recalculate + save — allocated (MB)"
+    x-axis ["XLibur", "OfficeIMO", "OpenXML SDK", "EPPlus", "NPOI", "ClosedXML", "Telerik"]
+    y-axis "Allocated (MB)"
+    bar [308.17, 386.08, 906.26, 1363.02, 1613.88, 1864.02, 5561.35]
 ```
 
 ```mermaid
@@ -101,7 +127,7 @@ xychart-beta
     title "Read · 20 sheets, shared strings + styles — time (ms)"
     x-axis ["OfficeIMO", "Sylvan", "NPOI", "XLibur", "OpenXML SDK", "EPPlus", "MiniExcel", "Telerik", "ClosedXML"]
     y-axis "Time (ms)"
-    bar [50.99, 81.89, 395.82, 430.8, 458.09, 474.39, 1200.06, 2020.21, 2204.88]
+    bar [52.88, 82.1, 399.69, 408.03, 446.08, 474.39, 1153.19, 2017.07, 2234.31]
 ```
 
 ```mermaid
@@ -114,7 +140,7 @@ xychart-beta
     title "Read · 20 sheets, shared strings + styles — allocated (MB)"
     x-axis ["OfficeIMO", "Sylvan", "OpenXML SDK", "XLibur", "NPOI", "EPPlus", "MiniExcel", "ClosedXML", "Telerik"]
     y-axis "Allocated (MB)"
-    bar [12.03, 21.6, 162.81, 178.25, 211.8, 360.64, 499.72, 1023.57, 2377.63]
+    bar [12.03, 21.6, 162.81, 173.64, 211.8, 360.64, 499.72, 1023.58, 2374.25]
 ```
 
 ```mermaid
@@ -127,7 +153,7 @@ xychart-beta
     title "Write · create + save — time (ms)"
     x-axis ["OfficeIMO", "Sylvan", "MiniExcel", "OpenXML SDK", "XLibur", "ClosedXML", "EPPlus", "NPOI", "IronXL ⧗", "Telerik"]
     y-axis "Time (ms)"
-    bar [19.84, 37.45, 57.87, 156.74, 182.01, 375.52, 435.84, 642.23, 943.14, 1603.37]
+    bar [19.72, 37.48, 55.22, 153.02, 179.17, 375.51, 416.36, 618.71, 943.14, 1574.18]
 ```
 
 ```mermaid
@@ -140,7 +166,7 @@ xychart-beta
     title "Write · create + save — allocated (MB)"
     x-axis ["OfficeIMO", "Sylvan", "XLibur", "MiniExcel", "OpenXML SDK", "ClosedXML", "NPOI", "EPPlus", "IronXL ⧗", "Telerik"]
     y-axis "Allocated (MB)"
-    bar [9.38, 13.27, 60.21, 81.81, 134.19, 181.09, 246.26, 322.83, 797.63, 1999.13]
+    bar [9.38, 13.27, 57.92, 81.81, 134.19, 181.1, 246.27, 322.83, 797.63, 1999.08]
 ```
 
 ```mermaid
@@ -153,7 +179,7 @@ xychart-beta
     title "Report · data + conditional formatting + chart — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "OpenXML SDK", "EPPlus", "ClosedXML", "NPOI", "Telerik", "IronXL ⧗"]
     y-axis "Time (ms)"
-    bar [3.8, 7.38, 8.23, 14.33, 16.32, 30.46, 129.29, 387.85]
+    bar [3.58, 7.53, 7.75, 13.88, 16.36, 30.66, 128.18, 387.85]
 ```
 
 ```mermaid
@@ -166,7 +192,7 @@ xychart-beta
     title "Report · data + conditional formatting + chart — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "OpenXML SDK", "ClosedXML", "EPPlus", "NPOI", "IronXL ⧗", "Telerik"]
     y-axis "Allocated (MB)"
-    bar [2.92, 3.29, 4.92, 8.27, 13.92, 16.43, 237.38, 426.5]
+    bar [2.92, 3, 4.92, 8.28, 13.92, 16.43, 237.38, 427.24]
 ```
 
 ```mermaid
@@ -179,7 +205,7 @@ xychart-beta
     title "Edit · delete rows + set column + recalculate — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "OpenXML SDK", "EPPlus", "ClosedXML", "NPOI", "IronXL ⧗", "Telerik"]
     y-axis "Time (ms)"
-    bar [6.62, 7.21, 25.62, 86.06, 343.97, 387.64, 1577.27, 5406.19]
+    bar [6.58, 7.15, 25.84, 88.49, 352.83, 391.64, 1577.27, 5462.97]
 ```
 
 ```mermaid
@@ -192,7 +218,7 @@ xychart-beta
     title "Edit · delete rows + set column + recalculate — allocated (MB)"
     x-axis ["XLibur", "OfficeIMO", "OpenXML SDK", "EPPlus", "ClosedXML", "NPOI", "IronXL ⧗", "Telerik"]
     y-axis "Allocated (MB)"
-    bar [2.69, 3.63, 9.8, 142.52, 337.74, 413.38, 753.86, 16589.64]
+    bar [2.44, 3.63, 9.8, 142.52, 337.7, 413.38, 753.86, 16589.51]
 ```
 
 ```mermaid
@@ -205,7 +231,7 @@ xychart-beta
     title "Edit · insert 2 columns + recalculate — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "EPPlus", "ClosedXML", "OpenXML SDK", "NPOI", "IronXL ⧗", "Telerik"]
     y-axis "Time (ms)"
-    bar [7.76, 7.96, 15.56, 26.17, 31.39, 36.35, 113.28, 176.89]
+    bar [7.6, 7.94, 15.97, 25.73, 37.12, 37.76, 113.28, 181.44]
 ```
 
 ```mermaid
@@ -218,7 +244,7 @@ xychart-beta
     title "Edit · insert 2 columns + recalculate — allocated (MB)"
     x-axis ["XLibur", "OfficeIMO", "EPPlus", "OpenXML SDK", "ClosedXML", "NPOI", "IronXL ⧗", "Telerik"]
     y-axis "Allocated (MB)"
-    bar [2.7, 3.48, 11.45, 13.05, 14.04, 30.72, 104.88, 272.39]
+    bar [2.42, 3.48, 11.45, 13.05, 14.03, 30.72, 104.88, 272.59]
 ```
 
 ```mermaid
@@ -231,7 +257,7 @@ xychart-beta
     title "Calc · change prices + recalculate lookups and SUMIFS — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "ClosedXML", "EPPlus", "NPOI"]
     y-axis "Time (ms)"
-    bar [36.11, 54.05, 132.18, 138.96, 202]
+    bar [32.02, 49.76, 134.49, 136.06, 199.78]
 ```
 
 ```mermaid
@@ -244,7 +270,7 @@ xychart-beta
     title "Calc · change prices + recalculate lookups and SUMIFS — allocated (MB)"
     x-axis ["XLibur", "OfficeIMO", "ClosedXML", "EPPlus", "NPOI"]
     y-axis "Allocated (MB)"
-    bar [10.77, 15.25, 48.78, 129.6, 156.21]
+    bar [10.8, 15.25, 48.66, 129.6, 156.21]
 ```
 
 ```mermaid
@@ -255,9 +281,9 @@ config:
 ---
 xychart-beta
     title "Template · fill Excel-authored template + save — time (ms)"
-    x-axis ["OfficeIMO", "XLibur", "OpenXML SDK", "ClosedXML", "NPOI", "EPPlus", "Telerik"]
+    x-axis ["OfficeIMO", "XLibur", "OpenXML SDK", "NPOI", "ClosedXML", "EPPlus", "Telerik"]
     y-axis "Time (ms)"
-    bar [15.46, 18.76, 18.98, 23.59, 24.21, 33.09, 404.7]
+    bar [14.18, 18.07, 18.73, 23.33, 23.42, 32.69, 393.02]
 ```
 
 ```mermaid
@@ -270,7 +296,7 @@ xychart-beta
     title "Template · fill Excel-authored template + save — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "OpenXML SDK", "ClosedXML", "NPOI", "EPPlus", "Telerik"]
     y-axis "Allocated (MB)"
-    bar [6.49, 7.3, 13.48, 17.61, 21.08, 34.71, 852.92]
+    bar [6.49, 6.91, 13.48, 17.61, 21.08, 34.71, 853.45]
 ```
 
 ## Detailed results
@@ -289,121 +315,133 @@ AMD Ryzen 9 5950X 3.40GHz, 1 CPU, 32 logical and 16 physical cores
 
 ### Read · open + set properties + save
 
-| Library     | Type                        | Method                      | Mean          | Error       | StdDev     | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
-|------------ |---------------------------- |---------------------------- |--------------:|------------:|-----------:|--------------:|-------------:|------------:|-----------:|------------:|
-| OpenXML SDK | OpenXmlReadBenchmarks       | OpenAmendPropertiesAndSave  |     0.2865 ms |   0.0055 ms |  0.0120 ms |     0.2842 ms |      29.2969 |     19.0430 |    15.6250 |     0.34 MB |
-| OfficeIMO   | OfficeImoReadBenchmarks     | OpenAmendPropertiesAndSave  |     0.3516 ms |   0.0049 ms |  0.0046 ms |     0.3523 ms |      29.2969 |      6.8359 |          - |     0.47 MB |
-| XLibur      | XLiburReadBenchmarks        | OpenAmendPropertiesAndSave  |     4.5019 ms |   0.0888 ms |  0.1579 ms |     4.4421 ms |      62.5000 |     31.2500 |          - |     1.39 MB |
-| NPOI        | NpoiReadBenchmarks          | OpenAmendPropertiesAndSave  |     8.5275 ms |   0.1269 ms |  0.1125 ms |     8.4956 ms |      62.5000 |     31.2500 |          - |     1.89 MB |
-| EPPlus      | EpPlusReadBenchmarks        | OpenAmendPropertiesAndSave  |    22.0946 ms |   0.4331 ms |  0.6071 ms |    22.0110 ms |    1000.0000 |   1000.0000 |  1000.0000 |    13.81 MB |
-| ClosedXML   | ClosedXmlReadBenchmarks     | OpenAmendPropertiesAndSave  |    33.9449 ms |   0.5766 ms |  0.5112 ms |    33.8225 ms |     666.6667 |    333.3333 |          - |    13.18 MB |
-| Telerik     | TelerikReadBenchmarks       | OpenAmendPropertiesAndSave  |    80.2743 ms |   1.5857 ms |  2.8593 ms |    80.2083 ms |   10666.6667 |   1000.0000 |   666.6667 |   182.57 MB |
+| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
+|------------ |---------------------------- |---------------------------- |--------------:|------------:|------------:|--------------:|-------------:|------------:|-----------:|------------:|
+| OpenXML SDK | OpenXmlReadBenchmarks       | OpenAmendPropertiesAndSave  |     0.2950 ms |   0.0059 ms |   0.0166 ms |     0.2948 ms |      27.8320 |     17.5781 |    14.1602 |     0.34 MB |
+| OfficeIMO   | OfficeImoReadBenchmarks     | OpenAmendPropertiesAndSave  |     0.3624 ms |   0.0051 ms |   0.0048 ms |     0.3616 ms |      29.2969 |      6.8359 |          - |     0.47 MB |
+| XLibur      | XLiburReadBenchmarks        | OpenAmendPropertiesAndSave  |     4.4752 ms |   0.0734 ms |   0.0687 ms |     4.4536 ms |      70.3125 |     15.6250 |          - |     1.32 MB |
+| NPOI        | NpoiReadBenchmarks          | OpenAmendPropertiesAndSave  |     8.3244 ms |   0.1079 ms |   0.1010 ms |     8.2901 ms |      62.5000 |     31.2500 |          - |     1.89 MB |
+| EPPlus      | EpPlusReadBenchmarks        | OpenAmendPropertiesAndSave  |    21.8687 ms |   0.3641 ms |   0.3405 ms |    21.8647 ms |    1000.0000 |   1000.0000 |  1000.0000 |    13.81 MB |
+| ClosedXML   | ClosedXmlReadBenchmarks     | OpenAmendPropertiesAndSave  |    33.7267 ms |   0.6660 ms |   0.6541 ms |    33.6940 ms |     785.7143 |    428.5714 |          - |    13.18 MB |
+| Telerik     | TelerikReadBenchmarks       | OpenAmendPropertiesAndSave  |    75.9805 ms |   1.5066 ms |   2.5988 ms |    75.5337 ms |   10600.0000 |   1000.0000 |   600.0000 |   182.53 MB |
 | IronXL ⧗ | IronXlReadBenchmarks | OpenAmendPropertiesAndSave | 208.746 ms | 155.7570 ms | 92.6885 ms | 168.705 ms | 9000.0000 | 2000.0000 | - | 152.81 MB |
 
 ### Read · open + read all cells
 
-| Library     | Type                        | Method                      | Mean          | Error       | StdDev     | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
-|------------ |---------------------------- |---------------------------- |--------------:|------------:|-----------:|--------------:|-------------:|------------:|-----------:|------------:|
-| OfficeIMO   | OfficeImoReadBenchmarks     | OpenAndReadAll              |   135.6271 ms |   2.6005 ms |  2.9947 ms |   134.8602 ms |    2000.0000 |   1000.0000 |          - |    49.67 MB |
-| Sylvan      | SylvanReadBenchmarks        | OpenAndReadAll              |   258.3125 ms |   4.4591 ms |  4.1710 ms |   257.8166 ms |    1666.6667 |   1000.0000 |   333.3333 |    25.28 MB |
-| MiniExcel   | MiniExcelReadBenchmarks     | OpenAndReadAll              |   558.1909 ms |   9.2752 ms |  9.5249 ms |   556.5854 ms |   13000.0000 |   2000.0000 |          - |   221.18 MB |
-| XLibur      | XLiburReadBenchmarks        | OpenAndReadAll              |   663.5341 ms |   9.4425 ms |  8.3705 ms |   663.1778 ms |    8000.0000 |   5000.0000 |  1000.0000 |   136.58 MB |
-| EPPlus      | EpPlusReadBenchmarks        | OpenAndReadAll              | 1,110.8959 ms |  16.8708 ms | 15.7809 ms | 1,111.9538 ms |   49000.0000 |  14000.0000 |  7000.0000 |   925.22 MB |
-| OpenXML SDK | OpenXmlReadBenchmarks       | OpenAndReadAll              | 1,117.5884 ms |   9.5670 ms |  7.9889 ms | 1,118.5153 ms |   40000.0000 |   6000.0000 |  1000.0000 |   627.82 MB |
-| NPOI        | NpoiReadBenchmarks          | OpenAndReadAll              | 2,477.1063 ms |  47.9355 ms | 57.0637 ms | 2,456.1431 ms |   68000.0000 |  62000.0000 |  6000.0000 |  1075.67 MB |
-| Telerik     | TelerikReadBenchmarks       | OpenAndReadAll              | 4,772.2521 ms |  72.0259 ms | 63.8491 ms | 4,754.6646 ms |  237000.0000 |  47000.0000 |  6000.0000 |   3895.6 MB |
-| ClosedXML   | ClosedXmlReadBenchmarks     | OpenAndReadAll              | 6,141.0499 ms | 103.2854 ms | 96.6133 ms | 6,131.5126 ms |   60000.0000 |  24000.0000 |  4000.0000 |  1074.77 MB |
+| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
+|------------ |---------------------------- |---------------------------- |--------------:|------------:|------------:|--------------:|-------------:|------------:|-----------:|------------:|
+| OfficeIMO   | OfficeImoReadBenchmarks     | OpenAndReadAll              |   141.6751 ms |   2.6850 ms |   2.6370 ms |   140.6467 ms |    2000.0000 |   1000.0000 |          - |    50.58 MB |
+| Sylvan      | SylvanReadBenchmarks        | OpenAndReadAll              |   272.9968 ms |   5.4081 ms |   4.7942 ms |   271.2203 ms |    1500.0000 |    500.0000 |          - |     27.3 MB |
+| XLibur      | XLiburReadBenchmarks        | OpenAndReadAll              |   480.0918 ms |   7.5281 ms |   7.0418 ms |   482.1367 ms |    6000.0000 |   4000.0000 |  1000.0000 |    97.67 MB |
+| MiniExcel   | MiniExcelReadBenchmarks     | OpenAndReadAll              |   583.1262 ms |   8.6277 ms |   8.0704 ms |   587.4333 ms |   14000.0000 |   3000.0000 |  1000.0000 |   226.36 MB |
+| EPPlus      | EpPlusReadBenchmarks        | OpenAndReadAll              | 1,154.8048 ms |   8.3771 ms |   6.9952 ms | 1,157.4458 ms |   50000.0000 |  13000.0000 |  7000.0000 |   931.35 MB |
+| OpenXML SDK | OpenXmlReadBenchmarks       | OpenAndReadAll              | 1,176.9771 ms |  12.5195 ms |  11.7107 ms | 1,180.3059 ms |   40000.0000 |   6000.0000 |  1000.0000 |    633.2 MB |
+| ClosedXML   | ClosedXmlReadBenchmarks     | OpenAndReadAll              | 1,966.5429 ms |  22.9368 ms |  20.3329 ms | 1,969.5672 ms |   46000.0000 |  17000.0000 |  3000.0000 |   840.77 MB |
+| NPOI        | NpoiReadBenchmarks          | OpenAndReadAll              | 2,431.2591 ms |  40.1762 ms |  35.6151 ms | 2,424.8467 ms |   68000.0000 |  62000.0000 |  6000.0000 |  1086.26 MB |
+| Telerik     | TelerikReadBenchmarks       | OpenAndReadAll              | 4,873.8986 ms |  44.5010 ms |  39.4489 ms | 4,873.4142 ms |  241000.0000 |  47000.0000 |  6000.0000 |  3962.73 MB |
 | IronXL ⧗ | IronXlReadBenchmarks | OpenAndReadAll | 9,318.107 ms | 477.3336 ms | 315.7266 ms | 9,377.407 ms | 393000.0000 | 202000.0000 | 10000.0000 | 6333.04 MB |
+
+### Read · open + change inputs + recalculate + save
+
+| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
+|------------ |---------------------------- |---------------------------- |--------------:|------------:|------------:|--------------:|-------------:|------------:|-----------:|------------:|
+| OfficeIMO   | OfficeImoReadBenchmarks     | OpenRecalculateAndSave      |   923.3799 ms |  18.2634 ms |  19.5416 ms |   921.2432 ms |   11000.0000 |  10000.0000 |  1000.0000 |   386.08 MB |
+| XLibur      | XLiburReadBenchmarks        | OpenRecalculateAndSave      | 1,396.8714 ms |  15.9241 ms |  14.1163 ms | 1,398.8936 ms |   12000.0000 |   9000.0000 |  3000.0000 |   308.17 MB |
+| EPPlus      | EpPlusReadBenchmarks        | OpenRecalculateAndSave      | 2,692.1500 ms |  46.1595 ms |  43.1776 ms | 2,695.5528 ms |   68000.0000 |  25000.0000 |  7000.0000 |  1363.02 MB |
+| OpenXML SDK | OpenXmlReadBenchmarks       | OpenRecalculateAndSave      | 3,658.3034 ms |  43.9213 ms |  41.0840 ms | 3,671.4890 ms |   54000.0000 |  44000.0000 |  5000.0000 |   906.26 MB |
+| NPOI        | NpoiReadBenchmarks          | OpenRecalculateAndSave      | 3,737.3452 ms |  69.6225 ms |  61.7185 ms | 3,722.5878 ms |   90000.0000 |  75000.0000 |  6000.0000 |  1613.88 MB |
+| Telerik     | TelerikReadBenchmarks       | OpenRecalculateAndSave      | 8,703.0025 ms | 172.2263 ms | 161.1006 ms | 8,721.0997 ms |  328000.0000 |  83000.0000 |  7000.0000 |  5561.35 MB |
+| ClosedXML   | ClosedXmlReadBenchmarks     | OpenRecalculateAndSave      | 9,499.1103 ms | 188.4644 ms | 433.0284 ms | 9,483.1887 ms |  111000.0000 |  55000.0000 |  5000.0000 |  1864.02 MB |
 
 ### Read · 20 sheets, shared strings + styles
 
-| Library     | Type                        | Method                      | Mean          | Error       | StdDev     | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
-|------------ |---------------------------- |---------------------------- |--------------:|------------:|-----------:|--------------:|-------------:|------------:|-----------:|------------:|
-| OfficeIMO   | OfficeImoSheetsBenchmarks   | OpenAndReadAllSheets        |    50.9883 ms |   0.9383 ms |  1.1866 ms |    50.9038 ms |     333.3333 |           - |          - |    12.03 MB |
-| Sylvan      | SylvanSheetsBenchmarks      | OpenAndReadAllSheets        |    81.8915 ms |   1.5830 ms |  2.0020 ms |    81.5165 ms |    1000.0000 |           - |          - |     21.6 MB |
-| NPOI        | NpoiSheetsBenchmarks        | OpenAndReadAllSheets        |   395.8203 ms |   7.8348 ms | 13.7220 ms |   396.3274 ms |   14000.0000 |  13000.0000 |  3000.0000 |    211.8 MB |
-| XLibur      | XLiburSheetsBenchmarks      | OpenAndReadAllSheets        |   430.7951 ms |   8.5335 ms | 20.7717 ms |   428.3761 ms |   11000.0000 |   5000.0000 |  1000.0000 |   178.25 MB |
-| OpenXML SDK | OpenXmlSheetsBenchmarks     | OpenAndReadAllSheets        |   458.0886 ms |   9.1102 ms |  8.9474 ms |   458.4516 ms |   11000.0000 |   6000.0000 |  1000.0000 |   162.81 MB |
-| EPPlus      | EpPlusSheetsBenchmarks      | OpenAndReadAllSheets        |   474.3882 ms |   9.4788 ms | 25.4641 ms |   470.0372 ms |   24000.0000 |  10000.0000 |  5000.0000 |   360.64 MB |
-| MiniExcel   | MiniExcelSheetsBenchmarks   | OpenAndReadAllSheets        | 1,200.0587 ms |  12.2370 ms | 11.4465 ms | 1,195.7654 ms |   31000.0000 |  10000.0000 |          - |   499.72 MB |
-| Telerik     | TelerikSheetsBenchmarks     | OpenAndReadAllSheets        | 2,020.2096 ms |  33.2017 ms | 36.9036 ms | 2,025.4820 ms |  143000.0000 |  22000.0000 |  5000.0000 |  2377.63 MB |
-| ClosedXML   | ClosedXmlSheetsBenchmarks   | OpenAndReadAllSheets        | 2,204.8786 ms |  40.7057 ms | 36.0846 ms | 2,190.9360 ms |   64000.0000 |  29000.0000 |  2000.0000 |  1023.57 MB |
+| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
+|------------ |---------------------------- |---------------------------- |--------------:|------------:|------------:|--------------:|-------------:|------------:|-----------:|------------:|
+| OfficeIMO   | OfficeImoSheetsBenchmarks   | OpenAndReadAllSheets        |    52.8773 ms |   1.0478 ms |   1.2474 ms |    52.9084 ms |     333.3333 |           - |          - |    12.03 MB |
+| Sylvan      | SylvanSheetsBenchmarks      | OpenAndReadAllSheets        |    82.0954 ms |   1.6340 ms |   1.7483 ms |    81.7473 ms |    1000.0000 |           - |          - |     21.6 MB |
+| NPOI        | NpoiSheetsBenchmarks        | OpenAndReadAllSheets        |   399.6897 ms |   7.8927 ms |  17.6530 ms |   397.5218 ms |   14000.0000 |  13000.0000 |  3000.0000 |    211.8 MB |
+| XLibur      | XLiburSheetsBenchmarks      | OpenAndReadAllSheets        |   408.0304 ms |   8.0554 ms |   7.1409 ms |   409.2698 ms |   11000.0000 |   5000.0000 |  1000.0000 |   173.64 MB |
+| OpenXML SDK | OpenXmlSheetsBenchmarks     | OpenAndReadAllSheets        |   446.0847 ms |   8.6162 ms |  10.8968 ms |   445.2241 ms |   11000.0000 |   6000.0000 |  1000.0000 |   162.81 MB |
+| EPPlus      | EpPlusSheetsBenchmarks      | OpenAndReadAllSheets        |   474.3901 ms |   9.4297 ms |  18.6133 ms |   472.6667 ms |   24000.0000 |  10000.0000 |  5000.0000 |   360.64 MB |
+| MiniExcel   | MiniExcelSheetsBenchmarks   | OpenAndReadAllSheets        | 1,153.1850 ms |  22.4474 ms |  37.5046 ms | 1,151.0781 ms |   31000.0000 |  10000.0000 |          - |   499.72 MB |
+| Telerik     | TelerikSheetsBenchmarks     | OpenAndReadAllSheets        | 2,017.0739 ms |  31.0676 ms |  27.5406 ms | 2,017.4252 ms |  143000.0000 |  22000.0000 |  5000.0000 |  2374.25 MB |
+| ClosedXML   | ClosedXmlSheetsBenchmarks   | OpenAndReadAllSheets        | 2,234.3135 ms |  38.3143 ms |  33.9646 ms | 2,246.4756 ms |   64000.0000 |  29000.0000 |  2000.0000 |  1023.58 MB |
 
 ### Write · create + save
 
-| Library     | Type                        | Method                      | Mean          | Error       | StdDev     | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
-|------------ |---------------------------- |---------------------------- |--------------:|------------:|-----------:|--------------:|-------------:|------------:|-----------:|------------:|
-| OfficeIMO   | OfficeImoWriteBenchmarks    | CreateAndSave               |    19.8374 ms |   0.2957 ms |  0.2766 ms |    19.7458 ms |    1125.0000 |   1093.7500 |   937.5000 |     9.38 MB |
-| Sylvan      | SylvanWriteBenchmarks       | CreateAndSave               |    37.4491 ms |   0.4807 ms |  0.4261 ms |    37.5315 ms |    1714.2857 |   1642.8571 |  1500.0000 |    13.27 MB |
-| MiniExcel   | MiniExcelWriteBenchmarks    | CreateAndSave               |    57.8683 ms |   1.1397 ms |  1.8077 ms |    58.1549 ms |    5444.4444 |   1444.4444 |  1444.4444 |    81.81 MB |
-| OpenXML SDK | OpenXmlWriteBenchmarks      | CreateAndSave               |   156.7422 ms |   2.2800 ms |  2.0212 ms |   156.4591 ms |    8000.0000 |   2000.0000 |  2000.0000 |   134.19 MB |
-| XLibur      | XLiburWriteBenchmarks       | CreateAndSave               |   182.0107 ms |   3.5084 ms |  4.6836 ms |   180.5449 ms |    3000.0000 |   2000.0000 |  2000.0000 |    60.21 MB |
-| ClosedXML   | ClosedXmlWriteBenchmarks    | CreateAndSave               |   375.5217 ms |   7.4405 ms |  6.9599 ms |   372.0376 ms |   10000.0000 |   5000.0000 |  2000.0000 |   181.09 MB |
-| EPPlus      | EpPlusWriteBenchmarks       | CreateAndSave               |   435.8362 ms |   8.6679 ms | 12.4313 ms |   435.6581 ms |   20000.0000 |   9000.0000 |  3000.0000 |   322.83 MB |
-| NPOI        | NpoiWriteBenchmarks         | CreateAndSave               |   642.2316 ms |  12.6155 ms | 11.8006 ms |   642.1321 ms |   16000.0000 |  12000.0000 |  3000.0000 |   246.26 MB |
+| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
+|------------ |---------------------------- |---------------------------- |--------------:|------------:|------------:|--------------:|-------------:|------------:|-----------:|------------:|
+| OfficeIMO   | OfficeImoWriteBenchmarks    | CreateAndSave               |    19.7188 ms |   0.3760 ms |   0.4180 ms |    19.5232 ms |    1000.0000 |    800.0000 |   800.0000 |     9.38 MB |
+| Sylvan      | SylvanWriteBenchmarks       | CreateAndSave               |    37.4808 ms |   0.1764 ms |   0.1473 ms |    37.5087 ms |    1714.2857 |   1642.8571 |  1500.0000 |    13.27 MB |
+| MiniExcel   | MiniExcelWriteBenchmarks    | CreateAndSave               |    55.2166 ms |   0.7438 ms |   0.6958 ms |    55.3279 ms |    5666.6667 |   1666.6667 |  1666.6667 |    81.81 MB |
+| OpenXML SDK | OpenXmlWriteBenchmarks      | CreateAndSave               |   153.0174 ms |   2.0508 ms |   1.9183 ms |   152.9232 ms |    8000.0000 |   2000.0000 |  2000.0000 |   134.19 MB |
+| XLibur      | XLiburWriteBenchmarks       | CreateAndSave               |   179.1684 ms |   2.5590 ms |   2.3937 ms |   179.3933 ms |    2000.0000 |   2000.0000 |  2000.0000 |    57.92 MB |
+| ClosedXML   | ClosedXmlWriteBenchmarks    | CreateAndSave               |   375.5149 ms |   7.3851 ms |   9.8589 ms |   373.9196 ms |   11000.0000 |   6000.0000 |  3000.0000 |    181.1 MB |
+| EPPlus      | EpPlusWriteBenchmarks       | CreateAndSave               |   416.3619 ms |   8.1805 ms |   7.6520 ms |   416.0991 ms |   20000.0000 |   9000.0000 |  3000.0000 |   322.83 MB |
+| NPOI        | NpoiWriteBenchmarks         | CreateAndSave               |   618.7130 ms |  11.8499 ms |  13.1711 ms |   617.5558 ms |   16000.0000 |  12000.0000 |  3000.0000 |   246.27 MB |
 | IronXL ⧗ | IronXlWriteBenchmarks | CreateAndSave | 943.137 ms | 18.5191 ms | 11.0204 ms | 938.999 ms | 48000.0000 | 16000.0000 | 3000.0000 | 797.63 MB |
-| Telerik     | TelerikWriteBenchmarks      | CreateAndSave               | 1,603.3713 ms |  16.5849 ms | 13.8492 ms | 1,609.4191 ms |  124000.0000 |  14000.0000 |  5000.0000 |  1999.13 MB |
+| Telerik     | TelerikWriteBenchmarks      | CreateAndSave               | 1,574.1794 ms |  24.6814 ms |  21.8794 ms | 1,576.8452 ms |  124000.0000 |  14000.0000 |  5000.0000 |  1999.08 MB |
 
 ### Report · data + conditional formatting + chart
 
-| Library     | Type                        | Method                      | Mean          | Error       | StdDev     | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
-|------------ |---------------------------- |---------------------------- |--------------:|------------:|-----------:|--------------:|-------------:|------------:|-----------:|------------:|
-| OfficeIMO   | OfficeImoReportBenchmarks   | CreateStockReport           |     3.7989 ms |   0.0750 ms |  0.0834 ms |     3.8070 ms |     171.8750 |     78.1250 |          - |     2.92 MB |
-| XLibur      | XLiburReportBenchmarks      | CreateStockReport           |     7.3844 ms |   0.1425 ms |  0.1853 ms |     7.3603 ms |     187.5000 |    187.5000 |   187.5000 |     3.29 MB |
-| OpenXML SDK | OpenXmlReportBenchmarks     | CreateStockReport           |     8.2311 ms |   0.1469 ms |  0.1374 ms |     8.1589 ms |     375.0000 |    359.3750 |   187.5000 |     4.92 MB |
-| EPPlus      | EpPlusReportBenchmarks      | CreateStockReport           |    14.3296 ms |   0.2785 ms |  0.4335 ms |    14.2913 ms |    1000.0000 |   1000.0000 |  1000.0000 |    13.92 MB |
-| ClosedXML   | ClosedXmlReportBenchmarks   | CreateStockReport           |    16.3176 ms |   0.2950 ms |  0.2759 ms |    16.3599 ms |     500.0000 |    187.5000 |    31.2500 |     8.27 MB |
-| NPOI        | NpoiReportBenchmarks        | CreateStockReport           |    30.4644 ms |   0.6031 ms |  0.6703 ms |    30.2787 ms |     833.3333 |    666.6667 |   333.3333 |    16.43 MB |
-| Telerik     | TelerikReportBenchmarks     | CreateStockReport           |   129.2867 ms |   3.4617 ms |  9.6498 ms |   125.9253 ms |   26000.0000 |   3000.0000 |  1000.0000 |    426.5 MB |
+| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
+|------------ |---------------------------- |---------------------------- |--------------:|------------:|------------:|--------------:|-------------:|------------:|-----------:|------------:|
+| OfficeIMO   | OfficeImoReportBenchmarks   | CreateStockReport           |     3.5828 ms |   0.0690 ms |   0.0822 ms |     3.5583 ms |     171.8750 |     78.1250 |          - |     2.92 MB |
+| XLibur      | XLiburReportBenchmarks      | CreateStockReport           |     7.5303 ms |   0.1387 ms |   0.1297 ms |     7.5295 ms |     187.5000 |    187.5000 |   187.5000 |        3 MB |
+| OpenXML SDK | OpenXmlReportBenchmarks     | CreateStockReport           |     7.7464 ms |   0.0667 ms |   0.0624 ms |     7.7186 ms |     390.6250 |    382.8125 |   195.3125 |     4.92 MB |
+| EPPlus      | EpPlusReportBenchmarks      | CreateStockReport           |    13.8777 ms |   0.2513 ms |   0.4199 ms |    13.8069 ms |    1000.0000 |   1000.0000 |  1000.0000 |    13.92 MB |
+| ClosedXML   | ClosedXmlReportBenchmarks   | CreateStockReport           |    16.3621 ms |   0.3269 ms |   0.4364 ms |    16.4219 ms |     333.3333 |           - |          - |     8.28 MB |
+| NPOI        | NpoiReportBenchmarks        | CreateStockReport           |    30.6592 ms |   0.3121 ms |   0.2919 ms |    30.5691 ms |     888.8889 |    777.7778 |   444.4444 |    16.43 MB |
+| Telerik     | TelerikReportBenchmarks     | CreateStockReport           |   128.1832 ms |   3.0709 ms |   8.5094 ms |   128.1710 ms |   26000.0000 |   3000.0000 |  1000.0000 |   427.24 MB |
 | IronXL ⧗ | IronXlReportBenchmarks | CreateStockReport | 387.849 ms | 36.5456 ms | 24.1726 ms | 384.092 ms | 14000.0000 | 3000.0000 | - | 237.38 MB |
 
 ### Edit · delete rows + set column + recalculate
 
-| Library     | Type                        | Method                      | Mean          | Error       | StdDev     | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
-|------------ |---------------------------- |---------------------------- |--------------:|------------:|-----------:|--------------:|-------------:|------------:|-----------:|------------:|
-| OfficeIMO   | OfficeImoEditBenchmarks     | EditAndRecalculate          |     6.6225 ms |   0.1316 ms |  0.2406 ms |     6.6618 ms |     328.1250 |    265.6250 |   156.2500 |     3.63 MB |
-| XLibur      | XLiburEditBenchmarks        | EditAndRecalculate          |     7.2083 ms |   0.1393 ms |  0.1711 ms |     7.1982 ms |     156.2500 |     78.1250 |          - |     2.69 MB |
-| OpenXML SDK | OpenXmlEditBenchmarks       | EditAndRecalculate          |    25.6174 ms |   0.2825 ms |  0.2642 ms |    25.5361 ms |     718.7500 |    656.2500 |   156.2500 |      9.8 MB |
-| EPPlus      | EpPlusEditBenchmarks        | EditAndRecalculate          |    86.0556 ms |   1.7048 ms |  2.4450 ms |    85.3657 ms |    9000.0000 |   1200.0000 |  1000.0000 |   142.52 MB |
-| ClosedXML   | ClosedXmlEditBenchmarks     | EditAndRecalculate          |   343.9737 ms |   6.7520 ms |  8.7796 ms |   344.2532 ms |   21000.0000 |   1000.0000 |          - |   337.74 MB |
-| NPOI        | NpoiEditBenchmarks          | EditAndRecalculate          |   387.6422 ms |   7.1046 ms | 10.6338 ms |   383.4543 ms |   25000.0000 |   1000.0000 |          - |   413.38 MB |
+| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
+|------------ |---------------------------- |---------------------------- |--------------:|------------:|------------:|--------------:|-------------:|------------:|-----------:|------------:|
+| OfficeIMO   | OfficeImoEditBenchmarks     | EditAndRecalculate          |     6.5837 ms |   0.1271 ms |   0.1306 ms |     6.6244 ms |     328.1250 |    265.6250 |   156.2500 |     3.63 MB |
+| XLibur      | XLiburEditBenchmarks        | EditAndRecalculate          |     7.1462 ms |   0.1385 ms |   0.2156 ms |     7.1866 ms |     140.6250 |     62.5000 |          - |     2.44 MB |
+| OpenXML SDK | OpenXmlEditBenchmarks       | EditAndRecalculate          |    25.8383 ms |   0.5043 ms |   0.6902 ms |    25.8301 ms |     714.2857 |    571.4286 |   142.8571 |      9.8 MB |
+| EPPlus      | EpPlusEditBenchmarks        | EditAndRecalculate          |    88.4937 ms |   1.4519 ms |   1.2124 ms |    88.6189 ms |    9000.0000 |   1200.0000 |  1000.0000 |   142.52 MB |
+| ClosedXML   | ClosedXmlEditBenchmarks     | EditAndRecalculate          |   352.8321 ms |   6.9359 ms |  12.3286 ms |   353.8533 ms |   21000.0000 |   1000.0000 |          - |    337.7 MB |
+| NPOI        | NpoiEditBenchmarks          | EditAndRecalculate          |   391.6352 ms |   7.7104 ms |  12.4509 ms |   387.8118 ms |   25000.0000 |   1000.0000 |          - |   413.38 MB |
 | IronXL ⧗ | IronXlEditBenchmarks | EditAndRecalculate | 1,577.273 ms | 62.9583 ms | 41.6430 ms | 1,583.098 ms | 57000.0000 | 36000.0000 | 15000.0000 | 753.86 MB |
-| Telerik     | TelerikEditBenchmarks       | EditAndRecalculate          | 5,406.1940 ms |  47.3266 ms | 44.2693 ms | 5,403.9858 ms | 1054000.0000 | 248000.0000 | 83000.0000 | 16589.64 MB |
+| Telerik     | TelerikEditBenchmarks       | EditAndRecalculate          | 5,462.9677 ms |  63.2117 ms |  59.1283 ms | 5,445.4485 ms | 1054000.0000 | 248000.0000 | 83000.0000 | 16589.51 MB |
 
 ### Edit · insert 2 columns + recalculate
 
-| Library     | Type                        | Method                      | Mean          | Error       | StdDev     | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
-|------------ |---------------------------- |---------------------------- |--------------:|------------:|-----------:|--------------:|-------------:|------------:|-----------:|------------:|
-| OfficeIMO   | OfficeImoInsertBenchmarks   | InsertColumnsAndRecalculate |     7.7611 ms |   0.1485 ms |  0.1458 ms |     7.7163 ms |     328.1250 |    234.3750 |   156.2500 |     3.48 MB |
-| XLibur      | XLiburInsertBenchmarks      | InsertColumnsAndRecalculate |     7.9635 ms |   0.1204 ms |  0.0940 ms |     7.9917 ms |     156.2500 |     62.5000 |          - |      2.7 MB |
-| EPPlus      | EpPlusInsertBenchmarks      | InsertColumnsAndRecalculate |    15.5583 ms |   0.2882 ms |  0.2555 ms |    15.4554 ms |    1000.0000 |   1000.0000 |  1000.0000 |    11.45 MB |
-| ClosedXML   | ClosedXmlInsertBenchmarks   | InsertColumnsAndRecalculate |    26.1699 ms |   0.5219 ms |  0.6600 ms |    25.8876 ms |     800.0000 |    400.0000 |          - |    14.04 MB |
-| OpenXML SDK | OpenXmlInsertBenchmarks     | InsertColumnsAndRecalculate |    31.3851 ms |   0.6054 ms |  0.5367 ms |    31.3625 ms |    1000.0000 |    800.0000 |   400.0000 |    13.05 MB |
-| NPOI        | NpoiInsertBenchmarks        | InsertColumnsAndRecalculate |    36.3515 ms |   0.7259 ms |  1.9871 ms |    36.2536 ms |    2000.0000 |   1333.3333 |   500.0000 |    30.72 MB |
+| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
+|------------ |---------------------------- |---------------------------- |--------------:|------------:|------------:|--------------:|-------------:|------------:|-----------:|------------:|
+| OfficeIMO   | OfficeImoInsertBenchmarks   | InsertColumnsAndRecalculate |     7.5952 ms |   0.1495 ms |   0.1662 ms |     7.6141 ms |     328.1250 |    234.3750 |   156.2500 |     3.48 MB |
+| XLibur      | XLiburInsertBenchmarks      | InsertColumnsAndRecalculate |     7.9394 ms |   0.1408 ms |   0.1880 ms |     7.9265 ms |     140.6250 |     62.5000 |          - |     2.42 MB |
+| EPPlus      | EpPlusInsertBenchmarks      | InsertColumnsAndRecalculate |    15.9697 ms |   0.3076 ms |   0.3543 ms |    15.8637 ms |    1000.0000 |   1000.0000 |  1000.0000 |    11.45 MB |
+| ClosedXML   | ClosedXmlInsertBenchmarks   | InsertColumnsAndRecalculate |    25.7313 ms |   0.4846 ms |   1.0222 ms |    25.6105 ms |     666.6667 |    333.3333 |          - |    14.03 MB |
+| OpenXML SDK | OpenXmlInsertBenchmarks     | InsertColumnsAndRecalculate |    37.1208 ms |   0.7147 ms |   1.8320 ms |    37.0900 ms |     750.0000 |    500.0000 |   250.0000 |    13.05 MB |
+| NPOI        | NpoiInsertBenchmarks        | InsertColumnsAndRecalculate |    37.7644 ms |   0.7461 ms |   1.8443 ms |    38.0094 ms |    2142.8571 |   1571.4286 |   571.4286 |    30.72 MB |
 | IronXL ⧗ | IronXlInsertBenchmarks | InsertColumnsAndRecalculate | 113.284 ms | 41.9750 ms | 27.7638 ms | 97.052 ms | 7000.0000 | 2500.0000 | 750.0000 | 104.88 MB |
-| Telerik     | TelerikInsertBenchmarks     | InsertColumnsAndRecalculate |   176.8901 ms |   3.5001 ms |  6.2214 ms |   178.9186 ms |   17000.0000 |   6000.0000 |  2000.0000 |   272.39 MB |
+| Telerik     | TelerikInsertBenchmarks     | InsertColumnsAndRecalculate |   181.4373 ms |   3.6166 ms |   8.4537 ms |   178.2785 ms |   17000.0000 |   6000.0000 |  2000.0000 |   272.59 MB |
 
 ### Calc · change prices + recalculate lookups and SUMIFS
 
-| Library     | Type                        | Method                      | Mean          | Error       | StdDev     | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
-|------------ |---------------------------- |---------------------------- |--------------:|------------:|-----------:|--------------:|-------------:|------------:|-----------:|------------:|
-| OfficeIMO   | OfficeImoCalcBenchmarks     | ChangePricesAndRecalculate  |    36.1127 ms |   0.7186 ms |  0.7988 ms |    36.0571 ms |    1076.9231 |    923.0769 |   230.7692 |    15.25 MB |
-| XLibur      | XLiburCalcBenchmarks        | ChangePricesAndRecalculate  |    54.0494 ms |   1.5618 ms |  4.0593 ms |    52.8659 ms |            - |           - |          - |    10.77 MB |
-| ClosedXML   | ClosedXmlCalcBenchmarks     | ChangePricesAndRecalculate  |   132.1806 ms |   2.2320 ms |  3.7291 ms |   131.6615 ms |    2000.0000 |   1000.0000 |          - |    48.78 MB |
-| EPPlus      | EpPlusCalcBenchmarks        | ChangePricesAndRecalculate  |   138.9640 ms |   2.4129 ms |  3.6848 ms |   137.7433 ms |    9000.0000 |   3000.0000 |  1000.0000 |    129.6 MB |
-| NPOI        | NpoiCalcBenchmarks          | ChangePricesAndRecalculate  |   202.0008 ms |   4.0126 ms |  7.6344 ms |   201.9566 ms |   10000.0000 |   4000.0000 |  1000.0000 |   156.21 MB |
+| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
+|------------ |---------------------------- |---------------------------- |--------------:|------------:|------------:|--------------:|-------------:|------------:|-----------:|------------:|
+| OfficeIMO   | OfficeImoCalcBenchmarks     | ChangePricesAndRecalculate  |    32.0231 ms |   0.6316 ms |   1.5132 ms |    31.5387 ms |     666.6667 |    333.3333 |          - |    15.25 MB |
+| XLibur      | XLiburCalcBenchmarks        | ChangePricesAndRecalculate  |    49.7646 ms |   3.1897 ms |   8.7317 ms |    45.2735 ms |            - |           - |          - |     10.8 MB |
+| ClosedXML   | ClosedXmlCalcBenchmarks     | ChangePricesAndRecalculate  |   134.4898 ms |   2.4888 ms |   5.6176 ms |   133.6813 ms |    2000.0000 |   1000.0000 |          - |    48.66 MB |
+| EPPlus      | EpPlusCalcBenchmarks        | ChangePricesAndRecalculate  |   136.0585 ms |   2.7002 ms |   6.0394 ms |   133.8708 ms |    9000.0000 |   3000.0000 |  1000.0000 |    129.6 MB |
+| NPOI        | NpoiCalcBenchmarks          | ChangePricesAndRecalculate  |   199.7757 ms |   3.9262 ms |   8.2816 ms |   198.7108 ms |   10000.0000 |   4000.0000 |  1000.0000 |   156.21 MB |
 
 ### Template · fill Excel-authored template + save
 
-| Library     | Type                        | Method                      | Mean          | Error       | StdDev     | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
-|------------ |---------------------------- |---------------------------- |--------------:|------------:|-----------:|--------------:|-------------:|------------:|-----------:|------------:|
-| OfficeIMO   | OfficeImoTemplateBenchmarks | FillTemplateAndSave         |    15.4580 ms |   0.3037 ms |  0.6136 ms |    15.4162 ms |     531.2500 |    437.5000 |   250.0000 |     6.49 MB |
-| XLibur      | XLiburTemplateBenchmarks    | FillTemplateAndSave         |    18.7611 ms |   0.4630 ms |  1.3059 ms |    18.7898 ms |     714.2857 |    571.4286 |   428.5714 |      7.3 MB |
-| OpenXML SDK | OpenXmlTemplateBenchmarks   | FillTemplateAndSave         |    18.9833 ms |   0.3734 ms |  0.7013 ms |    18.9473 ms |    1187.5000 |   1125.0000 |   500.0000 |    13.48 MB |
-| ClosedXML   | ClosedXmlTemplateBenchmarks | FillTemplateAndSave         |    23.5925 ms |   0.4329 ms |  0.5475 ms |    23.6975 ms |    1000.0000 |    428.5714 |   142.8571 |    17.61 MB |
-| NPOI        | NpoiTemplateBenchmarks      | FillTemplateAndSave         |    24.2127 ms |   0.4758 ms |  1.3499 ms |    23.8089 ms |    1142.8571 |    857.1429 |   285.7143 |    21.08 MB |
-| EPPlus      | EpPlusTemplateBenchmarks    | FillTemplateAndSave         |    33.0921 ms |   0.6246 ms |  0.8549 ms |    32.9358 ms |    3000.0000 |   1285.7143 |  1000.0000 |    34.71 MB |
-| Telerik     | TelerikTemplateBenchmarks   | FillTemplateAndSave         |   404.7013 ms |   8.0661 ms | 12.5579 ms |   405.5037 ms |   54000.0000 |  12000.0000 |  3000.0000 |   852.92 MB |
+| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0         | Gen1        | Gen2       | Allocated   |
+|------------ |---------------------------- |---------------------------- |--------------:|------------:|------------:|--------------:|-------------:|------------:|-----------:|------------:|
+| OfficeIMO   | OfficeImoTemplateBenchmarks | FillTemplateAndSave         |    14.1802 ms |   0.2800 ms |   0.3832 ms |    14.2585 ms |     531.2500 |    437.5000 |   250.0000 |     6.49 MB |
+| XLibur      | XLiburTemplateBenchmarks    | FillTemplateAndSave         |    18.0730 ms |   0.3800 ms |   1.1085 ms |    18.3271 ms |     750.0000 |    625.0000 |   500.0000 |     6.91 MB |
+| OpenXML SDK | OpenXmlTemplateBenchmarks   | FillTemplateAndSave         |    18.7279 ms |   0.3561 ms |   0.6776 ms |    18.7833 ms |    1187.5000 |   1125.0000 |   500.0000 |    13.48 MB |
+| NPOI        | NpoiTemplateBenchmarks      | FillTemplateAndSave         |    23.3250 ms |   0.4646 ms |   1.2951 ms |    22.9372 ms |    1142.8571 |    857.1429 |   285.7143 |    21.08 MB |
+| ClosedXML   | ClosedXmlTemplateBenchmarks | FillTemplateAndSave         |    23.4220 ms |   0.4648 ms |   0.8616 ms |    23.2715 ms |    1111.1111 |    555.5556 |   222.2222 |    17.61 MB |
+| EPPlus      | EpPlusTemplateBenchmarks    | FillTemplateAndSave         |    32.6880 ms |   0.6429 ms |   0.5699 ms |    32.6265 ms |    3000.0000 |   1166.6667 |  1000.0000 |    34.71 MB |
+| Telerik     | TelerikTemplateBenchmarks   | FillTemplateAndSave         |   393.0237 ms |   7.4470 ms |  14.5248 ms |   391.7104 ms |   54000.0000 |  12000.0000 |  3000.0000 |   853.45 MB |
 
 
 

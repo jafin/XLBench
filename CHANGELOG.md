@@ -5,6 +5,30 @@ Significant performance swings between published full-fidelity runs. A swing is 
 as caused by a version bump only when it is larger than the drift seen in libraries whose version
 did not change in the same run.
 
+## 2026-11-29 — Bump XLibur 0.900.0 → 0.901.0
+
+This is the first publish since #70 and #71. #70 now saves the read workbook with its formula
+results, so `OpenAndReadAll` read a different input in the baseline. #71 adds
+`OpenRecalculateAndSave`, which has no baseline.
+
+**Versions:** XLibur 0.900.0 → 0.901.0. Held back: none.
+**Not measured:** IronXL is replayed from the 2026.8.1 snapshot (no licence key). The pinned
+version is 2026.11.1. Its `OpenAndReadAll` snapshot is from before #70, and it has no
+`OpenRecalculateAndSave` result.
+**Environment:** unchanged. CPU load on the host was 47% before the run started.
+
+### Significant swings
+
+| Scenario | Library | Version | Time | Allocated |
+| --- | --- | --- | --- | --- |
+| InsertColumnsAndRecalculate | XLibur | 0.900.0 → 0.901.0 | 7.96 → 7.94 ms (−0.3%) | 2.70 → 2.42 MB (−10%) |
+
+The largest drift in an unchanged library was +18% in time (OpenXML SDK,
+`InsertColumnsAndRecalculate`). The comparison also flagged XLibur `OpenAndReadAll` at 663.53 →
+480.09 ms (−28%) and 136.58 → 97.67 MB (−29%). This swing is not attributed to the bump. It
+coincides with the #70 input change, which also moved ClosedXML (unchanged version) by −68% in
+time and −22% in allocation. Before #70, both libraries calculated the 50,000 SUM formulas on read.
+
 ## 2026-11-28 — Publish OfficeIMO 3.6.2, MiniExcel 2.0.0, XLibur 0.900.0, EPPlus 8.7.3, Telerik 2026.4.1127
 
 The versions were bumped in #63 and #67 without a full-fidelity run. This run publishes them.
