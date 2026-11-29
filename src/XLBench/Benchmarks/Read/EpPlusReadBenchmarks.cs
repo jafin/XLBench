@@ -44,6 +44,37 @@ public class EpPlusReadBenchmarks
         return output.Length;
     }
 
+    [GlobalSetup(Target = nameof(OpenRecalculateAndSave))]
+    public void SetupRecalculate()
+    {
+        Setup();
+        using var saved = new MemoryStream();
+        RecalculateAndSave(_bytes, saved);
+        RecalcCheck.Verify("EPPlus", "epplus", saved);
+    }
+
+    /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenRecalculateAndSave"/>
+    [Benchmark]
+    public long OpenRecalculateAndSave()
+    {
+        using var output = new MemoryStream();
+        RecalculateAndSave(_bytes, output);
+        return output.Length;
+    }
+
+    internal static void RecalculateAndSave(byte[] input, Stream output)
+    {
+        using var pkg = new ExcelPackage(new MemoryStream(input));
+        var ws = pkg.Workbook.Worksheets.First();
+
+        for (var row = 1; row <= TestData.ReadRowCount; row++)
+            for (var column = TestData.ReadFirstInputColumn; column <= TestData.ReadLastInputColumn; column++)
+                ws.Cells[row, column].Value = TestData.RecalcInput(row, column);
+
+        pkg.Workbook.Calculate();
+        pkg.SaveAs(output);
+    }
+
     [Benchmark]
     public long OpenAndReadAll()
     {
