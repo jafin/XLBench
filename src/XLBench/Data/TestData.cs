@@ -88,16 +88,11 @@ public static class TestData
     /// <summary>
     /// The value the recalculate scenario writes into <paramref name="column"/> (from
     /// <see cref="ReadFirstInputColumn"/> to <see cref="ReadLastInputColumn"/>) of row
-    /// <paramref name="row"/> (1-based). Binary-exact, and negative where the generated numbers never
-    /// are, so every input and every column O total changes.
+    /// <paramref name="row"/> (1-based).
     /// </summary>
     public static double RecalcInput(int row, int column) =>
         -((row % 1000) + ((column - ReadFirstInputColumn + 1) * 0.25));
 
-    /// <summary>
-    /// What column O must hold in row <paramref name="row"/> after <see cref="RecalcInput"/> replaces
-    /// D to H: those values added in column order, as <c>SUM(D:H)</c> does.
-    /// </summary>
     public static double ExpectedRecalcSum(int row)
     {
         var sum = 0.0;

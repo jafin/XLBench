@@ -54,10 +54,6 @@ public class ClosedXmlReadBenchmarks
         RecalcCheck.Verify("ClosedXML", "closedxml", saved);
     }
 
-    /// <summary>
-    /// Round trip: open the workbook, replace every number column O sums, recalculate and save it
-    /// back out. Returns the serialized length so the save cannot be optimized away.
-    /// </summary>
     [Benchmark]
     public long OpenRecalculateAndSave()
     {

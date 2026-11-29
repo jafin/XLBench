@@ -61,7 +61,6 @@ public class OfficeImoReadBenchmarks
         RecalcCheck.Verify("OfficeIMO", "officeimo", saved);
     }
 
-    /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenRecalculateAndSave"/>
     [Benchmark]
     public long OpenRecalculateAndSave()
     {

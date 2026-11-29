@@ -19,7 +19,6 @@ public static class ReadFormulaCheck
     // Libraries print a double with up to 15 significant digits; the values here are below 20,000.
     private const double RelativeTolerance = 1e-9;
 
-    /// <summary>Whether <paramref name="actual"/> equals <paramref name="expected"/> within the shared tolerance.</summary>
     public static bool Matches(double actual, double expected) =>
         Math.Abs(actual - expected) <= RelativeTolerance * Math.Max(1, Math.Abs(expected));
 

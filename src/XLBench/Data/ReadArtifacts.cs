@@ -5,14 +5,11 @@ namespace XLBench.Data;
 /// <summary>
 /// <c>dotnet run -- read</c>: runs each library's <c>OpenAndReadAll</c> setup check once, without
 /// BenchmarkDotNet, and prints the verdict, the first column O text each library reads and the
-/// checksum <c>OpenAndReadAll</c> returns. It also runs the <c>OpenRecalculateAndSave</c> setup
-/// check for each library that has the scenario and saves the workbooks it checks to
-/// <c>output/read-recalculated-*.xlsx</c>. A failing check is reported, not thrown, so one
+/// checksum <c>OpenAndReadAll</c> returns. A failing check is reported, not thrown, so one
 /// library cannot hide the rest. Exit code 1 when any library fails.
 /// </summary>
 internal static class ReadArtifacts
 {
-    /// <param name="Recalculate">The recalculate setup check, or null for a streaming library that cannot edit.</param>
     private sealed record Library(
         string Name, Action Setup, Func<IEnumerable<(int Row, string? Text)>> ColumnO, Func<long> Read, Action? Recalculate);
 

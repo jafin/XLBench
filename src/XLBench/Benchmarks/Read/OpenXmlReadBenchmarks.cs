@@ -78,7 +78,6 @@ public class OpenXmlReadBenchmarks
         RecalcCheck.Verify("OpenXML SDK", "openxml", saved);
     }
 
-    /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenRecalculateAndSave"/>
     [Benchmark]
     public long OpenRecalculateAndSave()
     {
@@ -101,11 +100,6 @@ public class OpenXmlReadBenchmarks
 
             RewriteRows(worksheet.GetFirstChild<SheetData>()!);
 
-            // The SDK has no calculation engine. The chain would list the formulas' old state, and
-            // Excel rebuilds it when it is absent.
-            if (wbPart.CalculationChainPart is { } calcChain)
-                wbPart.DeletePart(calcChain);
-
             wbPart.Workbook!.CalculationProperties ??= new CalculationProperties();
             wbPart.Workbook.CalculationProperties.FullCalculationOnLoad = true;
 
@@ -117,10 +111,6 @@ public class OpenXmlReadBenchmarks
         package.CopyTo(output);
     }
 
-    /// <summary>
-    /// Single ordered pass over <c>sheetData</c>: writes each row's inputs, sums the cells it
-    /// just wrote and stores that sum as the cached result of the row's formula.
-    /// </summary>
     private static void RewriteRows(SheetData sheetData)
     {
         foreach (var row in sheetData.Elements<Row>())

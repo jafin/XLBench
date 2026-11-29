@@ -76,7 +76,6 @@ public class NpoiReadBenchmarks
         RecalcCheck.Verify("NPOI", "npoi", saved);
     }
 
-    /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenRecalculateAndSave"/>
     [Benchmark]
     public long OpenRecalculateAndSave()
     {

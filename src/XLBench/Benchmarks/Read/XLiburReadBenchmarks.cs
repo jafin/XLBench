@@ -51,7 +51,6 @@ public class XLiburReadBenchmarks
         RecalcCheck.Verify("XLibur", "xlibur", saved);
     }
 
-    /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenRecalculateAndSave"/>
     [Benchmark]
     public long OpenRecalculateAndSave()
     {

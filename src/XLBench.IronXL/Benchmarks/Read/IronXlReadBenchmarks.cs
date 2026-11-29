@@ -60,7 +60,6 @@ public class IronXlReadBenchmarks
         RecalcCheck.Verify("IronXL", "ironxl", saved);
     }
 
-    /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenRecalculateAndSave"/>
     [Benchmark]
     public long OpenRecalculateAndSave()
     {

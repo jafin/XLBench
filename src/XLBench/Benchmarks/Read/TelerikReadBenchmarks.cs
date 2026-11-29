@@ -79,7 +79,6 @@ public class TelerikReadBenchmarks
         RecalcCheck.Verify("Telerik", "telerik", saved);
     }
 
-    /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenRecalculateAndSave"/>
     [Benchmark]
     public long OpenRecalculateAndSave()
     {

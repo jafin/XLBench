@@ -2,17 +2,6 @@ using System.Globalization;
 
 namespace XLBench.Data;
 
-/// <summary>
-/// Setup-time check for <c>OpenRecalculateAndSave</c>: that the bytes a library saved after
-/// rewriting columns D to H hold the new inputs and, in column O, the formulas with the new sums
-/// stored beside them.
-/// </summary>
-/// <remarks>
-/// It reads the saved package with <see cref="SavedSheet"/> rather than re-opening it with a
-/// library, so a reader that calculates cannot report the answer the check wanted in place of the
-/// one the file stores. A library that skips the recalculation, or recalculates but saves the old
-/// cached value, fails on the first row.
-/// </remarks>
 public static class RecalcCheck
 {
     private const string SheetName = "Data";

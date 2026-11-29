@@ -53,7 +53,6 @@ public class EpPlusReadBenchmarks
         RecalcCheck.Verify("EPPlus", "epplus", saved);
     }
 
-    /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenRecalculateAndSave"/>
     [Benchmark]
     public long OpenRecalculateAndSave()
     {

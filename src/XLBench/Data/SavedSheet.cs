@@ -75,8 +75,6 @@ public static class SavedSheet
     public static Dictionary<int, Cell>[] ReadColumns(Stream xlsx, string sheetName, params int[] columns) =>
         ReadColumns(xlsx, "the saved workbook", sheetName, columns);
 
-    /// <param name="source">Names the workbook in failure messages.</param>
-    /// <param name="sheetName">Null reads the first worksheet part instead of a named sheet.</param>
     private static Dictionary<int, Cell>[] ReadColumns(
         Stream xlsx, string source, string? sheetName, int[] columns)
     {
