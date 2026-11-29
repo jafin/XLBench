@@ -51,6 +51,41 @@ public class IronXlReadBenchmarks
         return output.Length;
     }
 
+    [GlobalSetup(Target = nameof(OpenRecalculateAndSave))]
+    public void SetupRecalculate()
+    {
+        Setup();
+        using var saved = new MemoryStream();
+        RecalculateAndSave(_bytes, saved);
+        RecalcCheck.Verify("IronXL", "ironxl", saved);
+    }
+
+    /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenRecalculateAndSave"/>
+    [Benchmark]
+    public long OpenRecalculateAndSave()
+    {
+        using var output = new MemoryStream();
+        RecalculateAndSave(_bytes, output);
+        return output.Length;
+    }
+
+    internal static void RecalculateAndSave(byte[] input, Stream output)
+    {
+        var wb = WorkBook.Load(new MemoryStream(input));
+        var ws = wb.DefaultWorkSheet;
+
+        // IronXL row and column indexes are 0-based.
+        for (var row = 1; row <= TestData.ReadRowCount; row++)
+            for (var column = TestData.ReadFirstInputColumn; column <= TestData.ReadLastInputColumn; column++)
+                ws.SetCellValue(row - 1, column - 1, TestData.RecalcInput(row, column));
+
+        wb.EvaluateAll();
+
+        // No SaveAs(Stream) overload; ToStream() materializes the workbook itself.
+        using var saved = wb.ToStream();
+        saved.CopyTo(output);
+    }
+
     [Benchmark]
     public long OpenAndReadAll()
     {
