@@ -1,4 +1,5 @@
 using BenchmarkDotNet.Attributes;
+using System.Globalization;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
@@ -22,6 +23,27 @@ public class OpenXmlReadBenchmarks
         _bytes = TestData.ReadXlsx;
         PropertiesData.EnsureLoaded();
         _propertiesBytes = PropertiesData.SourceXlsx;
+        ReadFormulaCheck.Verify("OpenXML SDK", ColumnO(), CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Column O as <see cref="OpenAndReadAll"/> reads it: <see cref="ResolveValue"/> on each streamed cell.</summary>
+    public IEnumerable<(int Row, string? Text)> ColumnO()
+    {
+        using var doc = SpreadsheetDocument.Open(new MemoryStream(_bytes), false);
+        var wbPart = doc.WorkbookPart!;
+        var shared = wbPart.SharedStringTablePart?.SharedStringTable is { } sst
+            ? sst.Elements<SharedStringItem>().Select(si => si.InnerText).ToArray()
+            : [];
+
+        using var reader = OpenXmlReader.Create(wbPart.WorksheetParts.First());
+        while (reader.Read())
+        {
+            if (reader.ElementType != typeof(Cell)) continue;
+            var cell = (Cell)reader.LoadCurrentElement()!;
+            var reference = cell.CellReference?.Value ?? string.Empty;
+            if (reference.Length > 1 && reference[0] == 'O' && char.IsDigit(reference[1]))
+                yield return (int.Parse(reference.AsSpan(1), CultureInfo.InvariantCulture), ResolveValue(cell, shared));
+        }
     }
 
     /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenAmendPropertiesAndSave"/>

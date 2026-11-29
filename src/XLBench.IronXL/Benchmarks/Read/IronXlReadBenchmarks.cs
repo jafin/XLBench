@@ -1,3 +1,4 @@
+using System.Globalization;
 using BenchmarkDotNet.Attributes;
 using IronXL;
 using XLBench.Data;
@@ -17,6 +18,16 @@ public class IronXlReadBenchmarks
         _bytes = TestData.ReadXlsx;
         PropertiesData.EnsureLoaded();
         _propertiesBytes = PropertiesData.SourceXlsx;
+        ReadFormulaCheck.Verify("IronXL", ColumnO(), CultureInfo.CurrentCulture);
+    }
+
+    /// <summary>Column O as <see cref="OpenAndReadAll"/> reads it: <c>StringValue</c> over <c>FilledCells</c>.</summary>
+    public IEnumerable<(int Row, string? Text)> ColumnO()
+    {
+        var wb = WorkBook.Load(new MemoryStream(_bytes));
+        foreach (var cell in wb.DefaultWorkSheet.FilledCells)
+            if (cell.ColumnIndex == TestData.ReadFormulaColumn - 1)
+                yield return (cell.RowIndex + 1, cell.StringValue);
     }
 
     /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenAmendPropertiesAndSave"/>

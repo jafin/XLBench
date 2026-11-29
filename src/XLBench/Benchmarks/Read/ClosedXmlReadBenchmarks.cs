@@ -1,4 +1,5 @@
 using BenchmarkDotNet.Attributes;
+using System.Globalization;
 using ClosedXML.Excel;
 using XLBench.Data;
 
@@ -15,6 +16,16 @@ public class ClosedXmlReadBenchmarks
         _bytes = TestData.ReadXlsx;
         PropertiesData.EnsureLoaded();
         _propertiesBytes = PropertiesData.SourceXlsx;
+        ReadFormulaCheck.Verify("ClosedXML", ColumnO(), CultureInfo.CurrentCulture);
+    }
+
+    /// <summary>Column O as <see cref="OpenAndReadAll"/> reads it: <c>GetString()</c> over <c>CellsUsed()</c>.</summary>
+    public IEnumerable<(int Row, string? Text)> ColumnO()
+    {
+        using var wb = new XLWorkbook(new MemoryStream(_bytes));
+        foreach (var cell in wb.Worksheets.First().CellsUsed())
+            if (cell.Address.ColumnNumber == TestData.ReadFormulaColumn)
+                yield return (cell.Address.RowNumber, cell.GetString());
     }
 
     /// <summary>

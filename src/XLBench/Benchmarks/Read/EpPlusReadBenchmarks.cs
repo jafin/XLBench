@@ -1,4 +1,5 @@
 using BenchmarkDotNet.Attributes;
+using System.Globalization;
 using OfficeOpenXml;
 using XLBench.Data;
 using XLBench.Libraries;
@@ -17,6 +18,16 @@ public class EpPlusReadBenchmarks
         _bytes = TestData.ReadXlsx;
         PropertiesData.EnsureLoaded();
         _propertiesBytes = PropertiesData.SourceXlsx;
+        ReadFormulaCheck.Verify("EPPlus", ColumnO(), CultureInfo.CurrentCulture);
+    }
+
+    /// <summary>Column O as <see cref="OpenAndReadAll"/> reads it: <c>GetValue&lt;string&gt;()</c> over <c>Cells</c>.</summary>
+    public IEnumerable<(int Row, string? Text)> ColumnO()
+    {
+        using var pkg = new ExcelPackage(new MemoryStream(_bytes));
+        foreach (var cell in pkg.Workbook.Worksheets.First().Cells)
+            if (cell.Start.Column == TestData.ReadFormulaColumn)
+                yield return (cell.Start.Row, cell.GetValue<string>());
     }
 
     /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenAmendPropertiesAndSave"/>

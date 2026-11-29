@@ -1,5 +1,7 @@
+using System.Globalization;
 using BenchmarkDotNet.Attributes;
 using Telerik.Documents.Spreadsheet.FormatProviders.OpenXml.Xlsx;
+using Telerik.Documents.Spreadsheet.Model;
 using XLBench.Data;
 using XLBench.Libraries;
 
@@ -27,6 +29,17 @@ public class TelerikReadBenchmarks
         _bytes = TestData.ReadXlsx;
         PropertiesData.EnsureLoaded();
         _propertiesBytes = PropertiesData.SourceXlsx;
+        ReadFormulaCheck.Verify("Telerik", ColumnO(), CultureInfo.CurrentCulture);
+    }
+
+    /// <summary>Column O as <see cref="OpenAndReadAll"/> reads it: <see cref="Text"/> by index.</summary>
+    public IEnumerable<(int Row, string? Text)> ColumnO()
+    {
+        using var workbook = new XlsxFormatProvider().Import(new MemoryStream(_bytes), null).WithoutHistory();
+        var worksheet = workbook.Worksheets[0];
+        var used = worksheet.UsedCellRange;
+        for (var row = used.FromIndex.RowIndex; row <= used.ToIndex.RowIndex; row++)
+            yield return (row + 1, Text(worksheet.Cells[row, TestData.ReadFormulaColumn - 1].GetValue().Value));
     }
 
     /// <summary>
@@ -46,6 +59,17 @@ public class TelerikReadBenchmarks
         return output.Length;
     }
 
+    /// <summary>
+    /// A cell's text. <c>RawValue</c> of a formula cell is the formula (<c>=SUM(D1:H1)</c>), not its
+    /// result, so formula cells go through <c>GetResultValueAsString</c>. That returns the result
+    /// stored in the file (checked by editing a stored result and reading the edit back) and only
+    /// evaluates the formula when none is stored. Every other cell keeps <c>RawValue</c>.
+    /// </summary>
+    private static string Text(ICellValue value) =>
+        value.ValueType == CellValueType.Formula
+            ? value.GetResultValueAsString(CellValueFormat.GeneralFormat)
+            : value.RawValue;
+
     [Benchmark]
     public long OpenAndReadAll()
     {
@@ -60,7 +84,7 @@ public class TelerikReadBenchmarks
         long checksum = 0;
         for (var row = used.FromIndex.RowIndex; row <= used.ToIndex.RowIndex; row++)
         for (var col = used.FromIndex.ColumnIndex; col <= used.ToIndex.ColumnIndex; col++)
-            checksum += worksheet.Cells[row, col].GetValue().Value.RawValue.Length;
+            checksum += Text(worksheet.Cells[row, col].GetValue().Value).Length;
         return checksum;
     }
 }

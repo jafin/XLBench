@@ -1,4 +1,5 @@
 using BenchmarkDotNet.Attributes;
+using System.Globalization;
 using OfficeIMO.Excel;
 using XLBench.Data;
 
@@ -25,6 +26,16 @@ public class OfficeImoReadBenchmarks
         _bytes = TestData.ReadXlsx;
         PropertiesData.EnsureLoaded();
         _propertiesBytes = PropertiesData.SourceXlsx;
+        ReadFormulaCheck.Verify("OfficeIMO", ColumnO(), CultureInfo.CurrentCulture);
+    }
+
+    /// <summary>Column O as <see cref="OpenAndReadAll"/> reads it: <c>Value?.ToString()</c> over <c>EnumerateCells()</c>.</summary>
+    public IEnumerable<(int Row, string? Text)> ColumnO()
+    {
+        using var doc = ExcelDocument.Load(new MemoryStream(_bytes));
+        foreach (var cell in doc.Sheets[0].EnumerateCells())
+            if (cell.Column == TestData.ReadFormulaColumn)
+                yield return (cell.Row, cell.Value?.ToString());
     }
 
     /// <inheritdoc cref="Benchmarks.Read.ClosedXmlReadBenchmarks.OpenAmendPropertiesAndSave"/>
