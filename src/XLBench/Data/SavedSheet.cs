@@ -155,7 +155,7 @@ public static class SavedSheet
     }
 
     /// <summary>1-based column index from an A1 cell reference, e.g. "AB12" -> 28.</summary>
-    private static int ColumnIndex(string reference)
+    public static int ColumnIndex(string reference)
     {
         var col = 0;
         foreach (var ch in reference)

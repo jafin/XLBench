@@ -69,6 +69,86 @@ public class OpenXmlReadBenchmarks
         return output.Length;
     }
 
+    [GlobalSetup(Target = nameof(OpenRecalculateAndSave))]
+    public void SetupRecalculate()
+    {
+        Setup();
+        using var saved = new MemoryStream();
+        RecalculateAndSave(_bytes, saved);
+        RecalcCheck.Verify("OpenXML SDK", "openxml", saved);
+    }
+
+    /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenRecalculateAndSave"/>
+    [Benchmark]
+    public long OpenRecalculateAndSave()
+    {
+        using var output = new MemoryStream();
+        RecalculateAndSave(_bytes, output);
+        return output.Length;
+    }
+
+    internal static void RecalculateAndSave(byte[] input, Stream output)
+    {
+        // The SDK edits the package in place, so it needs a stream it can grow, and
+        // MemoryStream over a byte[] is fixed-length.
+        using var package = new MemoryStream();
+        package.Write(input);
+
+        using (var doc = SpreadsheetDocument.Open(package, isEditable: true))
+        {
+            var wbPart = doc.WorkbookPart!;
+            var worksheet = wbPart.WorksheetParts.First().Worksheet!;
+
+            RewriteRows(worksheet.GetFirstChild<SheetData>()!);
+
+            // The SDK has no calculation engine. The chain would list the formulas' old state, and
+            // Excel rebuilds it when it is absent.
+            if (wbPart.CalculationChainPart is { } calcChain)
+                wbPart.DeletePart(calcChain);
+
+            wbPart.Workbook!.CalculationProperties ??= new CalculationProperties();
+            wbPart.Workbook.CalculationProperties.FullCalculationOnLoad = true;
+
+            wbPart.Workbook.Save();
+            worksheet.Save();
+        }
+
+        package.Position = 0;
+        package.CopyTo(output);
+    }
+
+    /// <summary>
+    /// Single ordered pass over <c>sheetData</c>: writes each row's inputs, sums the cells it
+    /// just wrote and stores that sum as the cached result of the row's formula.
+    /// </summary>
+    private static void RewriteRows(SheetData sheetData)
+    {
+        foreach (var row in sheetData.Elements<Row>())
+        {
+            Cell? totalCell = null;
+            var total = 0d;
+            var rowIndex = (int)row.RowIndex!.Value;
+
+            foreach (var cell in row.Elements<Cell>())
+            {
+                var column = SavedSheet.ColumnIndex(cell.CellReference!.Value!);
+                if (column >= TestData.ReadFirstInputColumn && column <= TestData.ReadLastInputColumn)
+                {
+                    cell.DataType = CellValues.Number;
+                    cell.CellValue = new CellValue(
+                        TestData.RecalcInput(rowIndex, column).ToString("R", CultureInfo.InvariantCulture));
+                    total += double.Parse(cell.CellValue.InnerText, NumberStyles.Float, CultureInfo.InvariantCulture);
+                }
+                else if (column == TestData.ReadFormulaColumn)
+                {
+                    totalCell = cell;
+                }
+            }
+
+            totalCell!.CellValue = new CellValue(total.ToString("R", CultureInfo.InvariantCulture));
+        }
+    }
+
     [Benchmark]
     public long OpenAndReadAll()
     {

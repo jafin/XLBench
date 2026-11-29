@@ -70,6 +70,37 @@ public class TelerikReadBenchmarks
             ? value.GetResultValueAsString(CellValueFormat.GeneralFormat)
             : value.RawValue;
 
+    [GlobalSetup(Target = nameof(OpenRecalculateAndSave))]
+    public void SetupRecalculate()
+    {
+        Setup();
+        using var saved = new MemoryStream();
+        RecalculateAndSave(_bytes, saved);
+        RecalcCheck.Verify("Telerik", "telerik", saved);
+    }
+
+    /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenRecalculateAndSave"/>
+    [Benchmark]
+    public long OpenRecalculateAndSave()
+    {
+        using var output = new MemoryStream();
+        RecalculateAndSave(_bytes, output);
+        return output.Length;
+    }
+
+    internal static void RecalculateAndSave(byte[] input, Stream output)
+    {
+        var provider = new XlsxFormatProvider();
+        using var workbook = provider.Import(new MemoryStream(input), null).WithoutHistory();
+        var worksheet = workbook.Worksheets[0];
+
+        for (var row = 1; row <= TestData.ReadRowCount; row++)
+            for (var column = TestData.ReadFirstInputColumn; column <= TestData.ReadLastInputColumn; column++)
+                worksheet.Cells[row - 1, column - 1].SetValue(TestData.RecalcInput(row, column));
+
+        provider.Export(workbook, output, null);
+    }
+
     [Benchmark]
     public long OpenAndReadAll()
     {
