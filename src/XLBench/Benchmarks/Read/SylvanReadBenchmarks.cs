@@ -1,4 +1,5 @@
 using BenchmarkDotNet.Attributes;
+using System.Globalization;
 using Sylvan.Data.Excel;
 using XLBench.Data;
 
@@ -17,7 +18,23 @@ public class SylvanReadBenchmarks
     private byte[] _bytes = null!;
 
     [GlobalSetup]
-    public void Setup() => _bytes = TestData.ReadXlsx;
+    public void Setup()
+    {
+        _bytes = TestData.ReadXlsx;
+        ReadFormulaCheck.Verify("Sylvan", ColumnO(), CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Column O as <see cref="OpenAndReadAll"/> reads it: <c>GetString(i)</c> on each row.</summary>
+    public IEnumerable<(int Row, string? Text)> ColumnO()
+    {
+        using var reader = ExcelDataReader.Create(new MemoryStream(_bytes), ExcelWorkbookType.ExcelXml, Options);
+        var rowNumber = 0;
+        while (reader.Read())
+        {
+            rowNumber++;
+            yield return (rowNumber, reader.GetString(TestData.ReadFormulaColumn - 1));
+        }
+    }
 
     [Benchmark]
     public long OpenAndReadAll()

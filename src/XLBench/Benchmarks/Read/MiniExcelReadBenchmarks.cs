@@ -1,4 +1,5 @@
 using BenchmarkDotNet.Attributes;
+using System.Globalization;
 using MiniExcelLibs;
 using XLBench.Data;
 
@@ -14,7 +15,23 @@ public class MiniExcelReadBenchmarks
     private byte[] _bytes = null!;
 
     [GlobalSetup]
-    public void Setup() => _bytes = TestData.ReadXlsx;
+    public void Setup()
+    {
+        _bytes = TestData.ReadXlsx;
+        ReadFormulaCheck.Verify("MiniExcel", ColumnO(), CultureInfo.CurrentCulture);
+    }
+
+    /// <summary>Column O as <see cref="OpenAndReadAll"/> reads it: <c>ToString()</c> of each row's values.</summary>
+    public IEnumerable<(int Row, string? Text)> ColumnO()
+    {
+        using var stream = new MemoryStream(_bytes);
+        var rowNumber = 0;
+        foreach (IDictionary<string, object?> row in stream.Query(useHeaderRow: false, excelType: ExcelType.XLSX))
+        {
+            rowNumber++;
+            yield return (rowNumber, row.Values.ElementAtOrDefault(TestData.ReadFormulaColumn - 1)?.ToString());
+        }
+    }
 
     [Benchmark]
     public long OpenAndReadAll()

@@ -74,6 +74,15 @@ if (args is [{ } sheetsCmd, ..] && sheetsCmd.Equals("sheets", StringComparison.O
     return;
 }
 
+// `dotnet run -- read` runs the read scenario's formula-result check once for every library and
+// prints what each reads from column O, with its OpenAndReadAll checksum. The same check runs in
+// each benchmark's [GlobalSetup]; this prints the verdicts side by side. Exits 1 on a failure.
+if (args is [{ } readCmd, ..] && readCmd.Equals("read", StringComparison.OrdinalIgnoreCase))
+{
+    Environment.ExitCode = ReadArtifacts.WriteAll();
+    return;
+}
+
 // `dotnet run -- inputs` writes the generated scenario workbooks to inputs/ and exits. The
 // XLBench.IronXL project cannot build them itself (it cannot reference ClosedXML), so it loads
 // these files instead. See PregeneratedInputs.

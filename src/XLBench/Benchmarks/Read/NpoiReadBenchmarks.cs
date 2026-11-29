@@ -1,4 +1,5 @@
 using BenchmarkDotNet.Attributes;
+using System.Globalization;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using XLBench.Data;
@@ -16,6 +17,17 @@ public class NpoiReadBenchmarks
         _bytes = TestData.ReadXlsx;
         PropertiesData.EnsureLoaded();
         _propertiesBytes = PropertiesData.SourceXlsx;
+        ReadFormulaCheck.Verify("NPOI", ColumnO(), CultureInfo.CurrentCulture);
+    }
+
+    /// <summary>Column O as <see cref="OpenAndReadAll"/> reads it: <see cref="Text"/> over each row's cells.</summary>
+    public IEnumerable<(int Row, string? Text)> ColumnO()
+    {
+        using var wb = new XSSFWorkbook(new MemoryStream(_bytes));
+        foreach (IRow row in wb.GetSheetAt(0))
+            foreach (var cell in row.Cells)
+                if (cell.ColumnIndex == TestData.ReadFormulaColumn - 1)
+                    yield return (row.RowNum + 1, Text(cell));
     }
 
     /// <inheritdoc cref="ClosedXmlReadBenchmarks.OpenAmendPropertiesAndSave"/>
@@ -38,6 +50,23 @@ public class NpoiReadBenchmarks
         return output.Length;
     }
 
+    /// <summary>
+    /// A cell's text. <c>ICell.ToString()</c> returns the formula (<c>SUM(D1:H1)</c>) for a formula
+    /// cell even when its result is stored, so formula cells are read through the cached result
+    /// instead, the way NPOI's own documentation reads them. Every other cell keeps
+    /// <c>ToString()</c>.
+    /// </summary>
+    private static string Text(ICell cell) =>
+        cell.CellType != CellType.Formula
+            ? cell.ToString() ?? string.Empty
+            : cell.CachedFormulaResultType switch
+            {
+                CellType.Numeric => cell.NumericCellValue.ToString(CultureInfo.CurrentCulture),
+                CellType.String => cell.StringCellValue,
+                CellType.Boolean => cell.BooleanCellValue.ToString(),
+                _ => cell.ToString() ?? string.Empty,
+            };
+
     [Benchmark]
     public long OpenAndReadAll()
     {
@@ -49,7 +78,7 @@ public class NpoiReadBenchmarks
         foreach (IRow row in sheet)
         {
             foreach (var cell in row.Cells)
-                checksum += (cell.ToString() ?? string.Empty).Length;
+                checksum += Text(cell).Length;
         }
         return checksum;
     }

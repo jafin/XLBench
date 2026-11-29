@@ -60,7 +60,11 @@ MiniExcel and Sylvan do not take part in this test, because they cannot edit an 
 
 #### `OpenAndReadAll`
 
-Opens the workbook and reads every populated cell as a string.
+Opens the workbook and reads every populated cell as text.
+
+Column O holds 50,000 `SUM(D:H)` formulas, and the file stores their results next to the formulas, as Excel saves a file. Every library returns the stored result (for example `2232.0228`), not the formula text and not an empty value, so no library calculates in this scenario. Recalculation is measured in the Calc scenario.
+
+Each library's `[GlobalSetup]` checks this once, outside the measured region. It reads column O with the same call the benchmark uses and fails with the library, row and text seen unless every row parses as the expected sum. NPOI and Telerik read formula cells through their cached-result call, because `ToString()` and `RawValue` return the formula; this is noted in their benchmark classes.
 
 Each library uses its normal API:
 
@@ -791,6 +795,7 @@ dotnet run -c Release --project src/XLBench -- insert
 dotnet run -c Release --project src/XLBench -- calc
 dotnet run -c Release --project src/XLBench -- template
 dotnet run -c Release --project src/XLBench -- sheets
+dotnet run -c Release --project src/XLBench -- read
 ```
 
 These commands generate the workbooks without running BenchmarkDotNet.
@@ -814,6 +819,10 @@ This avoids a library recalculating the formula while being used to validate its
 ### Template validation
 
 `dotnet run -- template` checks the data in each saved file and reports which template features survived. See the Template scenario above.
+
+### Read validation
+
+`dotnet run -- read` runs the formula-result check of the `OpenAndReadAll` scenario once for every library. It prints the text each library reads from cell O1, the checksum `OpenAndReadAll` returns and `pass` or `FAIL`, and exits with 1 on a failure. The same check runs in each benchmark's setup.
 
 ### Multi-sheet read validation
 
