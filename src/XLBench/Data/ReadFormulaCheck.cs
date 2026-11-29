@@ -19,6 +19,10 @@ public static class ReadFormulaCheck
     // Libraries print a double with up to 15 significant digits; the values here are below 20,000.
     private const double RelativeTolerance = 1e-9;
 
+    /// <summary>Whether <paramref name="actual"/> equals <paramref name="expected"/> within the shared tolerance.</summary>
+    public static bool Matches(double actual, double expected) =>
+        Math.Abs(actual - expected) <= RelativeTolerance * Math.Max(1, Math.Abs(expected));
+
     /// <summary>
     /// Throws unless <paramref name="columnO"/> holds one text per row 1..<see cref="TestData.ReadRowCount"/>
     /// that parses, with <paramref name="culture"/>, to <see cref="TestData.ExpectedReadSum"/>.
@@ -37,7 +41,7 @@ public static class ReadFormulaCheck
 
             var expected = TestData.ExpectedReadSum(row);
             if (!double.TryParse(text, NumberStyles.Float, culture, out var actual)
-                || Math.Abs(actual - expected) > RelativeTolerance * Math.Max(1, Math.Abs(expected)))
+                || !Matches(actual, expected))
             {
                 throw new InvalidOperationException(
                     $"{library}: column O row {row} reads as \"{text}\", expected the stored " +
