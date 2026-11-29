@@ -10,7 +10,8 @@ namespace XLBench.Data;
 /// </summary>
 internal static class ReadArtifacts
 {
-    private sealed record Library(string Name, Action Setup, Func<IEnumerable<(int Row, string? Text)>> ColumnO, Func<long> Read);
+    private sealed record Library(
+        string Name, Action Setup, Func<IEnumerable<(int Row, string? Text)>> ColumnO, Func<long> Read, Action? Recalculate);
 
     public static int WriteAll()
     {
@@ -26,37 +27,43 @@ internal static class ReadArtifacts
 
         Library[] libraries =
         [
-            new("ClosedXML", closedXml.Setup, closedXml.ColumnO, closedXml.OpenAndReadAll),
-            new("XLibur", xlibur.Setup, xlibur.ColumnO, xlibur.OpenAndReadAll),
-            new("EPPlus", epPlus.Setup, epPlus.ColumnO, epPlus.OpenAndReadAll),
-            new("NPOI", npoi.Setup, npoi.ColumnO, npoi.OpenAndReadAll),
-            new("OfficeIMO", officeImo.Setup, officeImo.ColumnO, officeImo.OpenAndReadAll),
-            new("OpenXML SDK", openXml.Setup, openXml.ColumnO, openXml.OpenAndReadAll),
-            new("Sylvan", sylvan.Setup, sylvan.ColumnO, sylvan.OpenAndReadAll),
-            new("MiniExcel", miniExcel.Setup, miniExcel.ColumnO, miniExcel.OpenAndReadAll),
-            new("Telerik", telerik.Setup, telerik.ColumnO, telerik.OpenAndReadAll),
+            new("ClosedXML", closedXml.Setup, closedXml.ColumnO, closedXml.OpenAndReadAll, closedXml.SetupRecalculate),
+            new("XLibur", xlibur.Setup, xlibur.ColumnO, xlibur.OpenAndReadAll, xlibur.SetupRecalculate),
+            new("EPPlus", epPlus.Setup, epPlus.ColumnO, epPlus.OpenAndReadAll, epPlus.SetupRecalculate),
+            new("NPOI", npoi.Setup, npoi.ColumnO, npoi.OpenAndReadAll, npoi.SetupRecalculate),
+            new("OfficeIMO", officeImo.Setup, officeImo.ColumnO, officeImo.OpenAndReadAll, officeImo.SetupRecalculate),
+            new("OpenXML SDK", openXml.Setup, openXml.ColumnO, openXml.OpenAndReadAll, openXml.SetupRecalculate),
+            new("Sylvan", sylvan.Setup, sylvan.ColumnO, sylvan.OpenAndReadAll, null),
+            new("MiniExcel", miniExcel.Setup, miniExcel.ColumnO, miniExcel.OpenAndReadAll, null),
+            new("Telerik", telerik.Setup, telerik.ColumnO, telerik.OpenAndReadAll, telerik.SetupRecalculate),
         ];
 
         var failed = 0;
         Console.WriteLine($"[XLBench] Column O of the read workbook, row 1 expects {TestData.ExpectedReadSum(1):R}");
         foreach (var library in libraries)
         {
-            string verdict;
-            try
-            {
-                library.Setup();
-                verdict = "pass";
-            }
-            catch (InvalidOperationException e)
-            {
-                verdict = $"FAIL ({e.Message})";
-                failed++;
-            }
+            var verdict = Run(library.Setup, ref failed);
+            var recalculated = library.Recalculate is null ? "n/a" : Run(library.Recalculate, ref failed);
 
             var first = library.ColumnO().FirstOrDefault(c => c.Row == 1).Text;
-            Console.WriteLine($"[XLBench] {library.Name,-12} O1=\"{first}\"  checksum={library.Read()}  {verdict}");
+            Console.WriteLine(
+                $"[XLBench] {library.Name,-12} O1=\"{first}\"  checksum={library.Read()}  {verdict}  recalc={recalculated}");
         }
 
         return failed == 0 ? 0 : 1;
+    }
+
+    private static string Run(Action check, ref int failed)
+    {
+        try
+        {
+            check();
+            return "pass";
+        }
+        catch (InvalidOperationException e)
+        {
+            failed++;
+            return $"FAIL ({e.Message})";
+        }
     }
 }

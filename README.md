@@ -76,6 +76,34 @@ Each library uses its normal API:
 
 Random `Cell(row, col)` access is avoided where it is not the library's normal usage pattern.
 
+#### `OpenRecalculateAndSave`
+
+Opens the same workbook as `OpenAndReadAll` and measures the whole round trip:
+
+1. Open the workbook.
+2. Replace the numbers in columns D to H of every row, 250,000 cells in all.
+3. Recalculate the 50,000 column O formulas.
+4. Save the workbook to a stream.
+
+The new numbers are negative and exactly representable in binary, so every input and every column O total changes. `TestData.RecalcInput` defines them and `TestData.ExpectedRecalcSum` defines the totals they must produce. The returned result is the serialized length so the save cannot be optimized away.
+
+Each library's `[GlobalSetup]` runs the round trip once, outside the measured region, and `RecalcCheck` reads the saved package. It fails with the library, cell and value seen unless every row of the `Data` sheet holds the new D to H, and column O still has its `SUM(D:H)` formula with the new total stored next to it. A library that skips the recalculation, or saves the old total, fails on row 1. The saved workbook is written to `output/read-recalculated-<library>.xlsx`.
+
+Each library recalculates its own way:
+
+| Library | Recalculation |
+|---|---|
+| ClosedXML | `RecalculateAllFormulas()`, and `EvaluateFormulasBeforeSaving` on the save so the totals are stored |
+| XLibur | `RecalculateAllFormulas()` |
+| EPPlus | `Workbook.Calculate()` |
+| NPOI | `FormulaEvaluator.EvaluateAll()` |
+| OfficeIMO | `Calculate()` |
+| Telerik | Its dependency graph, which recalculates as each cell is written |
+| IronXL | `WorkBook.EvaluateAll()` |
+| OpenXML SDK | None. The benchmark adds up the five cells it wrote and stores the sum |
+
+MiniExcel and Sylvan do not take part in this test, because they cannot edit an existing workbook.
+
 #### `OpenAndReadAllSheets`
 
 Opens a workbook with **20 sheets × 501 rows × 12 columns** and reads every populated cell of every sheet.
@@ -824,6 +852,8 @@ This avoids a library recalculating the formula while being used to validate its
 
 `dotnet run -- read` runs the formula-result check of the `OpenAndReadAll` scenario once for every library. It prints the text each library reads from cell O1, the checksum `OpenAndReadAll` returns and `pass` or `FAIL`, and exits with 1 on a failure. The same check runs in each benchmark's setup.
 
+`dotnet run -- read` also runs the `OpenRecalculateAndSave` check for every library that takes part and prints `recalc=pass`, `recalc=FAIL (...)` or `recalc=n/a`. A failure there also exits with 1.
+
 ### Multi-sheet read validation
 
 `dotnet run -- sheets` reads the multi-sheet workbook once with every library and checks its cell count and text length. A read saves no file, so this command writes nothing to `output/`.
@@ -847,7 +877,8 @@ If an output workbook is already open in Excel, saving is skipped with a warning
 * ClosedXML, XLibur, NPOI, IronXL, OfficeIMO and the OpenXML SDK keep the existing OPC core-properties location when changing metadata.
 * EPPlus writes a new `docProps/core.xml` while leaving the original core-properties relationship in the package. This can produce two core-properties relationships. Excel reads the workbook, but strict readers may choose the wrong one.
 * The main read sheet contains 750,000 cells. This is large enough to expose memory behaviour while still being practical to benchmark.
-* Edit and Insert produce matching output across libraries, except that OpenXML SDK performs formula calculation in benchmark code because the SDK has no calculation engine.
+* Edit and Insert produce matching output across libraries, except that OpenXML SDK performs formula calculation in benchmark code because the SDK has no calculation engine. `OpenRecalculateAndSave` is the same: the OpenXML SDK adds up the five cells it wrote.
+* `OpenRecalculateAndSave` times the save, unlike Edit and Calc, so serialization is part of its result. ClosedXML evaluates its formulas inside that save as well as in `RecalculateAllFormulas()`, and the setup check fails if its totals are not stored.
 * ClosedXML uses `evaluateFormulae: true` only while saving the Insert artifact so cached totals are present in the file. This happens outside the measured benchmark.
 * Report JSON is parsed once outside the benchmark.
 * Report timings must be read together with the capability matrix. ClosedXML does not create a chart and OpenXML SDK does not perform real auto-fit.
@@ -981,6 +1012,7 @@ An optional full benchmark workflow is available in:
 
    * `OpenAmendPropertiesAndSave`
    * `OpenAndReadAll`
+   * `OpenRecalculateAndSave`
    * `CreateAndSave`
    * `CreateStockReport`
    * `EditAndRecalculate`

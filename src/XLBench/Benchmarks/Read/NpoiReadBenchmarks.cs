@@ -67,6 +67,36 @@ public class NpoiReadBenchmarks
                 _ => cell.ToString() ?? string.Empty,
             };
 
+    [GlobalSetup(Target = nameof(OpenRecalculateAndSave))]
+    public void SetupRecalculate()
+    {
+        Setup();
+        using var saved = new MemoryStream();
+        RecalculateAndSave(_bytes, saved);
+        RecalcCheck.Verify("NPOI", "npoi", saved);
+    }
+
+    [Benchmark]
+    public long OpenRecalculateAndSave()
+    {
+        using var output = new MemoryStream();
+        RecalculateAndSave(_bytes, output);
+        return output.Length;
+    }
+
+    internal static void RecalculateAndSave(byte[] input, Stream output)
+    {
+        using var wb = new XSSFWorkbook(new MemoryStream(input));
+        var sheet = wb.GetSheetAt(0);
+
+        for (var row = 1; row <= TestData.ReadRowCount; row++)
+            for (var column = TestData.ReadFirstInputColumn; column <= TestData.ReadLastInputColumn; column++)
+                sheet.GetRow(row - 1).GetCell(column - 1).SetCellValue(TestData.RecalcInput(row, column));
+
+        wb.GetCreationHelper().CreateFormulaEvaluator().EvaluateAll();
+        wb.Write(output, leaveOpen: true);
+    }
+
     [Benchmark]
     public long OpenAndReadAll()
     {

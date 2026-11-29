@@ -47,78 +47,103 @@ public static class SavedSheet
     /// <param name="column">1-based column index.</param>
     public static Dictionary<int, Cell> ReadColumn(string path, int column)
     {
-        using var zip = ZipFile.OpenRead(path);
-
-        var entry = zip.Entries
-                        .Where(e => e.FullName.StartsWith("xl/worksheets/sheet", StringComparison.OrdinalIgnoreCase)
-                                    && e.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
-                        .OrderBy(e => e.FullName, StringComparer.Ordinal)
-                        .FirstOrDefault()
-                    ?? throw new InvalidOperationException($"'{path}' contains no worksheet part.");
-
-        return ReadColumn(path, entry, column);
+        using var file = File.OpenRead(path);
+        return ReadColumns(file, path, null, [column])[0];
     }
 
     /// <summary>
     /// Reads <paramref name="column"/> from the worksheet named <paramref name="sheetName"/>, keyed
-    /// by 1-based sheet row. The part is found the way a reader has to find it — the sheet's
-    /// relationship id in <c>xl/workbook.xml</c>, resolved through
-    /// <c>xl/_rels/workbook.xml.rels</c> — since libraries number their worksheet parts as they like.
+    /// by 1-based sheet row.
     /// </summary>
     /// <param name="path">Path to a saved .xlsx.</param>
     /// <param name="column">1-based column index.</param>
     /// <param name="sheetName">The worksheet's name as shown on its tab.</param>
     public static Dictionary<int, Cell> ReadColumn(string path, int column, string sheetName)
     {
-        using var zip = ZipFile.OpenRead(path);
+        using var file = File.OpenRead(path);
+        return ReadColumns(file, path, sheetName, [column])[0];
+    }
 
-        var relationshipId = LoadEntry(zip, "xl/workbook.xml", path)
+    /// <summary>
+    /// Reads several columns of the worksheet named <paramref name="sheetName"/> in one parse of
+    /// the sheet part, keyed by 1-based sheet row. The result is in the order of
+    /// <paramref name="columns"/>.
+    /// </summary>
+    /// <param name="xlsx">A seekable stream over a saved .xlsx.</param>
+    /// <param name="sheetName">The worksheet's name as shown on its tab.</param>
+    /// <param name="columns">1-based column indexes.</param>
+    public static Dictionary<int, Cell>[] ReadColumns(Stream xlsx, string sheetName, params int[] columns) =>
+        ReadColumns(xlsx, "the saved workbook", sheetName, columns);
+
+    private static Dictionary<int, Cell>[] ReadColumns(
+        Stream xlsx, string source, string? sheetName, int[] columns)
+    {
+        using var zip = new ZipArchive(xlsx, ZipArchiveMode.Read, leaveOpen: true);
+        var entry = sheetName is null ? FirstSheetPart(zip, source) : NamedSheetPart(zip, source, sheetName);
+        return ReadColumns(source, entry, columns);
+    }
+
+    private static ZipArchiveEntry FirstSheetPart(ZipArchive zip, string source) =>
+        zip.Entries
+            .Where(e => e.FullName.StartsWith("xl/worksheets/sheet", StringComparison.OrdinalIgnoreCase)
+                        && e.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(e => e.FullName, StringComparer.Ordinal)
+            .FirstOrDefault()
+        ?? throw new InvalidOperationException($"'{source}' contains no worksheet part.");
+
+    /// <remarks>
+    /// Found the way a reader has to find it: the sheet's relationship id in <c>xl/workbook.xml</c>,
+    /// resolved through <c>xl/_rels/workbook.xml.rels</c>, since libraries number their worksheet
+    /// parts as they like.
+    /// </remarks>
+    private static ZipArchiveEntry NamedSheetPart(ZipArchive zip, string source, string sheetName)
+    {
+        var relationshipId = LoadEntry(zip, "xl/workbook.xml", source)
                                  .Root?.Element(Main + "sheets")?.Elements(Main + "sheet")
                                  .FirstOrDefault(s => string.Equals(
                                      (string?)s.Attribute("name"), sheetName, StringComparison.OrdinalIgnoreCase))
                                  ?.Attribute(Relationships + "id")?.Value
-                             ?? throw new InvalidOperationException($"'{path}' has no sheet named '{sheetName}'.");
+                             ?? throw new InvalidOperationException($"'{source}' has no sheet named '{sheetName}'.");
 
-        var target = LoadEntry(zip, "xl/_rels/workbook.xml.rels", path)
+        var target = LoadEntry(zip, "xl/_rels/workbook.xml.rels", source)
                          .Root?.Elements(PackageRelationships + "Relationship")
                          .FirstOrDefault(r => (string?)r.Attribute("Id") == relationshipId)
                          ?.Attribute("Target")?.Value
                      ?? throw new InvalidOperationException(
-                         $"'{path}' has no relationship '{relationshipId}' for sheet '{sheetName}'.");
+                         $"'{source}' has no relationship '{relationshipId}' for sheet '{sheetName}'.");
 
         // Targets are normally relative to xl/ ("worksheets/sheet2.xml") but may be absolute ("/xl/…").
         var entryName = target.StartsWith('/') ? target.TrimStart('/') : $"xl/{target}";
-        var entry = zip.GetEntry(entryName)
-                    ?? throw new InvalidOperationException($"'{path}' is missing part '{entryName}'.");
-
-        return ReadColumn(path, entry, column);
+        return zip.GetEntry(entryName)
+               ?? throw new InvalidOperationException($"'{source}' is missing part '{entryName}'.");
     }
 
-    private static XDocument LoadEntry(ZipArchive zip, string name, string path)
+    private static XDocument LoadEntry(ZipArchive zip, string name, string source)
     {
         var entry = zip.GetEntry(name)
-                    ?? throw new InvalidOperationException($"'{path}' is missing part '{name}'.");
+                    ?? throw new InvalidOperationException($"'{source}' is missing part '{name}'.");
         using var stream = entry.Open();
         return XDocument.Load(stream);
     }
 
-    private static Dictionary<int, Cell> ReadColumn(string path, ZipArchiveEntry entry, int column)
+    private static Dictionary<int, Cell>[] ReadColumns(string source, ZipArchiveEntry entry, int[] columns)
     {
         using var stream = entry.Open();
         var doc = XDocument.Load(stream);
 
         var sheetData = doc.Root?.Element(Main + "sheetData")
-                        ?? throw new InvalidOperationException($"'{path}' has no <sheetData>.");
+                        ?? throw new InvalidOperationException($"'{source}' has no <sheetData>.");
 
-        var result = new Dictionary<int, Cell>();
+        var result = columns.Select(_ => new Dictionary<int, Cell>()).ToArray();
         foreach (var row in sheetData.Elements(Main + "row"))
         {
             foreach (var cell in row.Elements(Main + "c"))
             {
                 if (cell.Attribute("r")?.Value is not { } reference) continue;
-                if (ColumnIndex(reference) != column) continue;
+                var slot = Array.IndexOf(columns, ColumnIndex(reference));
+                if (slot < 0) continue;
 
-                result[RowIndex(reference)] = new Cell(
+                result[slot][RowIndex(reference)] = new Cell(
                     Formula: cell.Element(Main + "f")?.Value,
                     RawValue: cell.Element(Main + "v")?.Value,
                     Type: cell.Attribute("t")?.Value);
@@ -128,7 +153,7 @@ public static class SavedSheet
     }
 
     /// <summary>1-based column index from an A1 cell reference, e.g. "AB12" -> 28.</summary>
-    private static int ColumnIndex(string reference)
+    public static int ColumnIndex(string reference)
     {
         var col = 0;
         foreach (var ch in reference)

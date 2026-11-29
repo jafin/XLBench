@@ -52,6 +52,36 @@ public class OfficeImoReadBenchmarks
         return output.Length;
     }
 
+    [GlobalSetup(Target = nameof(OpenRecalculateAndSave))]
+    public void SetupRecalculate()
+    {
+        Setup();
+        using var saved = new MemoryStream();
+        RecalculateAndSave(_bytes, saved);
+        RecalcCheck.Verify("OfficeIMO", "officeimo", saved);
+    }
+
+    [Benchmark]
+    public long OpenRecalculateAndSave()
+    {
+        using var output = new MemoryStream();
+        RecalculateAndSave(_bytes, output);
+        return output.Length;
+    }
+
+    internal static void RecalculateAndSave(byte[] input, Stream output)
+    {
+        using var doc = ExcelDocument.Load(new MemoryStream(input));
+        var ws = doc.Sheets[0];
+
+        for (var row = 1; row <= TestData.ReadRowCount; row++)
+            for (var column = TestData.ReadFirstInputColumn; column <= TestData.ReadLastInputColumn; column++)
+                ws.Cell(row, column).SetValue(TestData.RecalcInput(row, column));
+
+        doc.Calculate();
+        doc.Save(output);
+    }
+
     [Benchmark]
     public long OpenAndReadAll()
     {

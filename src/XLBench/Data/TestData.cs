@@ -81,6 +81,30 @@ public static class TestData
     private static readonly Lazy<double[]> ExpectedReadSums = new(
         () => GenerateReadRows().Select(r => r.D + r.E + r.F + r.G + r.H).ToArray(), isThreadSafe: true);
 
+    /// <summary>First (D) and last (H) column, 1-based, of the numbers column O sums.</summary>
+    public const int ReadFirstInputColumn = 4;
+    public const int ReadLastInputColumn = 8;
+
+    /// <summary>
+    /// The value the recalculate scenario writes into <paramref name="column"/> (from
+    /// <see cref="ReadFirstInputColumn"/> to <see cref="ReadLastInputColumn"/>) of row
+    /// <paramref name="row"/> (1-based).
+    /// </summary>
+    public static double RecalcInput(int row, int column) =>
+        -((row % 1000) + ((column - ReadFirstInputColumn + 1) * 0.25));
+
+    public static double ExpectedRecalcSum(int row)
+    {
+        var sum = 0.0;
+        for (var column = ReadFirstInputColumn; column <= ReadLastInputColumn; column++)
+            sum += RecalcInput(row, column);
+        return sum;
+    }
+
+    /// <summary>Column O's formula text, without the leading '=', in row <paramref name="row"/>.</summary>
+    public static string ReadSumFormula(int row) =>
+        $"SUM({A1.ColumnLetter(ReadFirstInputColumn)}{row}:{A1.ColumnLetter(ReadLastInputColumn)}{row})";
+
     private readonly record struct ReadRow(
         string Item, string Category, string Region, double D, double E, double F, double G, double H,
         DateTime Date1, DateTime Date2, DateTime Date3, string Status, string Note, string Code);
@@ -159,7 +183,7 @@ public static class TestData
             ws.Cell(row, 14).Value = r.Code;
 
             // Col 15: SUM formula referencing cols 4-8
-            ws.Cell(row, ReadFormulaColumn).FormulaA1 = $"SUM(D{row}:H{row})";
+            ws.Cell(row, ReadFormulaColumn).FormulaA1 = ReadSumFormula(row);
         }
 
         using var ms = new MemoryStream();

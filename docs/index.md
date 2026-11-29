@@ -47,7 +47,10 @@ measured. See the [README](https://github.com/jafin/XLBench#libraries-under-test
   reads the exact same `.xlsx` bytes. Alongside it, `OpenAmendPropertiesAndSave` is a metadata
   round trip on a smaller purpose-built 1,000 × 8 numeric sheet: open, set the document `Title`
   and `Category`, save back out. It uses the smaller workbook on purpose — at 750,000 cells the
-  serialization would bury the part being measured.
+  serialization would bury the part being measured. `OpenRecalculateAndSave` opens the same
+  50,000-row workbook, replaces columns D to H of every row, recalculates the column O sums and
+  saves; the saved file is checked for the new inputs and totals. MiniExcel and Sylvan cannot
+  edit, so they sit it out.
 - **Read (multi-sheet)** — `OpenAndReadAllSheets` opens a 20-sheet workbook (501 × 12 per sheet)
   whose cost is in the shared parts — about 39,000 unique shared strings, 8,600 of them rich text,
   and about 2,400 cell formats — and reads every populated cell of every sheet.
