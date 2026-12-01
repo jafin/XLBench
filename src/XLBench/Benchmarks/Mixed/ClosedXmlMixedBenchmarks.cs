@@ -9,6 +9,10 @@ namespace XLBench.Benchmarks.Mixed;
 /// on the large sheet, then saves to a <c>MemoryStream</c>:
 /// <list type="bullet">
 /// <item><see cref="WriteFormulaColumnAndSave"/>: a <c>FormulaA1</c> in column D of every data row.</item>
+/// <item><see cref="WriteFormulaInlineAndSave"/>: the same <c>FormulaA1</c> assignments and the same saved
+/// content as <see cref="WriteFormulaColumnAndSave"/>. It differs only in when the formulas are
+/// written: each row's column D formula is set in the same loop pass as that row's three values,
+/// not in a second pass after all rows.</item>
 /// <item><see cref="WriteReadBackAndSave"/>: <c>GetString()</c>, <c>GetDouble()</c> and <c>GetDateTime()</c>
 /// on every written data cell.</item>
 /// <item><see cref="WriteStyledAndSave"/>: <c>Range(row, 1, row, 3).Style</c> while writing, setting
@@ -35,6 +39,22 @@ public class ClosedXmlMixedBenchmarks
     {
         using var output = new MemoryStream();
         FormulaColumn(output);
+        return output.Length;
+    }
+
+    [GlobalSetup(Target = nameof(WriteFormulaInlineAndSave))]
+    public void SetupFormulaInline()
+    {
+        using var output = new MemoryStream();
+        FormulaInline(output);
+        MixedCheck.VerifyFormulaColumn(Library, output.ToArray());
+    }
+
+    [Benchmark]
+    public long WriteFormulaInlineAndSave()
+    {
+        using var output = new MemoryStream();
+        FormulaInline(output);
         return output.Length;
     }
 
@@ -92,6 +112,30 @@ public class ClosedXmlMixedBenchmarks
 
         for (var row = MixedData.FirstDataRow; row <= MixedData.LastDataRow; row++)
             ws.Cell(row, MixedData.FormulaColumn).FormulaA1 = MixedData.Formula(row);
+
+        wb.SaveAs(output);
+    }
+
+    private static void FormulaInline(Stream output)
+    {
+        using var wb = new XLWorkbook();
+        var ws = wb.AddWorksheet("Data");
+
+        ws.Cell(1, 1).Value = "Name";
+        ws.Cell(1, 2).Value = "Amount";
+        ws.Cell(1, 3).Value = "Date";
+
+        for (var i = 0; i < TestData.WriteRowCount; i++)
+        {
+            var row = i + 2;
+            ws.Cell(row, 1).Value = TestData.Strings[i];
+            ws.Cell(row, 2).Value = TestData.Numbers[i];
+            ws.Cell(row, 3).Value = TestData.Dates[i];
+            ws.Cell(row, MixedData.FormulaColumn).FormulaA1 = MixedData.Formula(row);
+        }
+
+        ws.Cell(MixedData.TotalRow, 1).Value = "Total";
+        ws.Cell(MixedData.TotalRow, 2).FormulaA1 = MixedData.TotalFormula;
 
         wb.SaveAs(output);
     }

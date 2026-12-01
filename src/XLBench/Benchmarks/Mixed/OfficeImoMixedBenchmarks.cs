@@ -11,6 +11,10 @@ namespace XLBench.Benchmarks.Mixed;
 /// and samples show:
 /// <list type="bullet">
 /// <item><see cref="WriteFormulaColumnAndSave"/>: <c>ExcelCell.SetFormula</c> in column D of every data row.</item>
+/// <item><see cref="WriteFormulaInlineAndSave"/>: the same <c>SetFormula</c> calls and the same saved
+/// content as <see cref="WriteFormulaColumnAndSave"/>. It differs only in when the formulas are
+/// written: each row's column D formula is set in the same loop pass as that row's three values,
+/// not in a second pass after all rows.</item>
 /// <item><see cref="WriteReadBackAndSave"/>: <c>ExcelCell.GetValue&lt;T&gt;()</c> on every written data cell.
 /// A date reads back as its serial number, because <c>GetValue&lt;DateTime&gt;()</c> cannot convert one,
 /// so the benchmark reads a <c>double</c> and converts it with <c>DateTime.FromOADate</c>.</item>
@@ -39,6 +43,22 @@ public class OfficeImoMixedBenchmarks
     {
         using var output = new MemoryStream();
         FormulaColumn(output);
+        return output.Length;
+    }
+
+    [GlobalSetup(Target = nameof(WriteFormulaInlineAndSave))]
+    public void SetupFormulaInline()
+    {
+        using var output = new MemoryStream();
+        FormulaInline(output);
+        MixedCheck.VerifyFormulaColumn(Library, output.ToArray());
+    }
+
+    [Benchmark]
+    public long WriteFormulaInlineAndSave()
+    {
+        using var output = new MemoryStream();
+        FormulaInline(output);
         return output.Length;
     }
 
@@ -96,6 +116,30 @@ public class OfficeImoMixedBenchmarks
 
         for (var row = MixedData.FirstDataRow; row <= MixedData.LastDataRow; row++)
             ws.Cell(row, MixedData.FormulaColumn).SetFormula(MixedData.Formula(row));
+
+        doc.Save(output);
+    }
+
+    private static void FormulaInline(Stream output)
+    {
+        using var doc = ExcelDocument.Create();
+        var ws = doc.AddSheet("Data");
+
+        ws.Cell(1, 1).SetValue("Name");
+        ws.Cell(1, 2).SetValue("Amount");
+        ws.Cell(1, 3).SetValue("Date");
+
+        for (var i = 0; i < TestData.WriteRowCount; i++)
+        {
+            var row = i + 2;
+            ws.Cell(row, 1).SetValue(TestData.Strings[i]);
+            ws.Cell(row, 2).SetValue(TestData.Numbers[i]);
+            ws.Cell(row, 3).SetValue(TestData.Dates[i]);
+            ws.Cell(row, MixedData.FormulaColumn).SetFormula(MixedData.Formula(row));
+        }
+
+        ws.Cell(MixedData.TotalRow, 1).SetValue("Total");
+        ws.Cell(MixedData.TotalRow, 2).SetFormula(MixedData.TotalFormula);
 
         doc.Save(output);
     }
