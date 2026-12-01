@@ -336,6 +336,10 @@ namespace XLBench
             ("InsertColumnsAndRecalculate", "Edit · insert 2 columns + recalculate"),
             ("ChangePricesAndRecalculate", "Calc · change prices + recalculate lookups and SUMIFS"),
             ("FillTemplateAndSave", "Template · fill Excel-authored template + save"),
+            ("WriteFormulaColumnAndSave", "Mixed · write + formula column + save"),
+            ("WriteReadBackAndSave", "Mixed · write + read every cell back + save"),
+            ("WriteStyledAndSave", "Mixed · write + bold and filled rows + save"),
+            ("WriteInsertRowAndSave", "Mixed · write + insert a row + save"),
         ];
 
         /// <summary>
