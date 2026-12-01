@@ -306,6 +306,44 @@ It also counts schema errors beyond the template's own.
 
 MiniExcel and Sylvan do not take part. MiniExcel fills templates through `{{placeholder}}` tags, which needs a different template. Sylvan cannot edit an existing workbook.
 
+### Mixed
+
+`CreateAndSave` measures one job: write values into a new sheet and save it. Real code often does one more thing to a large sheet before it saves. It adds a formula column, reads a value back, styles some rows or inserts a row. A library can store fresh values in a different way from cells it must later read or change, so the cost of that extra step can be very different from the cost of the write. These five benchmarks measure it.
+
+Each benchmark writes the same 50,000 rows as `CreateAndSave`, with the same header and `SUM` total row. Then it does one more thing and saves to a `MemoryStream`:
+
+| Benchmark | The extra step |
+| --- | --- |
+| `WriteFormulaColumnAndSave` | Writes the formula `B{row}*1.1` into column D of every data row. |
+| `WriteFormulaInlineAndSave` | The same output as `WriteFormulaColumnAndSave`, written in one pass. Each row's column D formula is set right after that row's three values, in the same loop, instead of in a second pass after all rows. The two benchmarks differ only in when the formulas are written. |
+| `WriteReadBackAndSave` | Reads every written data cell back through the per-cell API and adds up a checksum: the sum of the numbers, the total text length and the sum of the day numbers. The benchmark returns the checksum. |
+| `WriteStyledAndSave` | While it writes, makes every 10th data row bold and gives alternate rows a light fill (`#F2F2F2`). The date column keeps its date format. |
+| `WriteInsertRowAndSave` | Inserts one row at row 2, just below the header, and writes its three cells. |
+
+Compare each result with the same library's `CreateAndSave`. The difference is the cost of the extra step. Each step adds little work: 50,000 formulas, 150,000 reads, 30,000 styled cells or one row. A result far above `CreateAndSave` plus that work shows that the step changed how the library handles the rest of the sheet.
+
+Only ClosedXML, XLibur and OfficeIMO take part for now.
+
+Each library uses its normal API:
+
+| Library | Formula (both patterns) | Read back | Bold and fill | Insert row |
+| --- | --- | --- | --- | --- |
+| ClosedXML, XLibur | `FormulaA1` | `GetString()`, `GetDouble()`, `GetDateTime()` | `Range(row, 1, row, 3).Style.Font.Bold`, `.Style.Fill.BackgroundColor` | `Row(2).InsertRowsAbove(1)` |
+| OfficeIMO | `SetFormula` | `GetValue<string>()`, `GetValue<double>()` | `Range(row, 1, row, 3).SetBold()`, `.SetFillColor(...)` | `InsertRows(2, 1)` |
+
+OfficeIMO's README asks for a block of cells to be styled through its range, not cell by cell. All three libraries therefore style each row's three cells through one range.
+
+OfficeIMO reads a date back as its serial number. `GetValue<DateTime>()` cannot convert a serial number, so the benchmark reads a `double` and converts it with `DateTime.FromOADate`.
+
+Each benchmark's `[GlobalSetup]` runs it once, outside the measured region, and reopens the saved bytes with ClosedXML. The setup fails with the library and the cell it found if:
+
+* D2 or the last D cell does not hold its formula (both formula benchmarks, with the same check),
+* the read-back checksum does not equal the value calculated from `TestData`,
+* row 11 is not bold, row 2 is not filled, or the date cells lost their date format,
+* row 2 does not hold the inserted values, or the old row 2 did not move to row 3.
+
+The filter `*Write*` also matches these benchmarks, because their names start with `Write`. Use `*WriteBenchmarks*` to run only `CreateAndSave`, and `*Mixed*` to run only this scenario.
+
 Every benchmark uses `[MemoryDiagnoser]`, so results include allocations and Gen0/1/2 collections as well as time.
 
 ## Report scenario — capability matrix
@@ -1082,6 +1120,7 @@ src/XLBench/
   Benchmarks/Report/*
   Benchmarks/Edit/*
   Benchmarks/Insert/*
+  Benchmarks/Mixed/*             # ClosedXML, XLibur and OfficeIMO only; Data/MixedData.cs, Data/MixedCheck.cs
 
 src/XLBench.IronXL/              # IronXL benchmarks, in a separate project (see above)
   Program.cs                     # runs the benchmarks and writes snapshots/ironxl.json
