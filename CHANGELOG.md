@@ -5,6 +5,47 @@ Significant performance swings between published full-fidelity runs. A swing is 
 as caused by a version bump only when it is larger than the drift seen in libraries whose version
 did not change in the same run.
 
+## 2026-12-11 — Bump XLibur, MiniExcel, Telerik and IronXL
+
+This is the first publish since #76. It adds the five Mixed scenarios (`WriteFormulaColumnAndSave`,
+`WriteFormulaInlineAndSave`, `WriteReadBackAndSave`, `WriteStyledAndSave`,
+`WriteInsertRowAndSave`), which have no baseline.
+
+**Versions:** XLibur 0.901.0 → 0.910.0, MiniExcel 2.0.0 → 2.0.1, Telerik.Documents.Spreadsheet and
+.FormatProviders.OpenXml 2026.4.1127 → 2026.4.1207, IronXL.Excel 2026.11.1 → 2026.12.1, and the
+System.Security.Cryptography.Xml pin 11.0.0 → 11.0.1. Held back: none.
+**Not measured:** IronXL is replayed from the 2026.8.1 snapshot (no licence key). The pinned
+version is 2026.12.1.
+**Environment:** same host (Ryzen 9 5950X). The OS changed from Windows 11 23H2 (10.0.22631.6199) to
+10.0.26300.10248, the .NET runtime from 10.0.15 to 10.0.16, and the SDK from 10.0.404 to 10.0.405.
+The run took 1 h 44 min.
+
+### Significant swings
+
+| Scenario | Library | Version | Time | Allocated |
+| --- | --- | --- | --- | --- |
+| OpenAmendPropertiesAndSave | XLibur | 0.901.0 → 0.910.0 | 4.48 → 0.38 ms (−92%) | 1.32 → 0.62 MB (−53%) |
+| CreateAndSave | XLibur | 0.901.0 → 0.910.0 | 179.17 → 46.34 ms (−74%) | 57.92 → 19.41 MB (−66%) |
+| CreateStockReport | XLibur | 0.901.0 → 0.910.0 | 7.53 → 5.47 ms (−27%) | 3.00 → 2.05 MB (−32%) |
+| FillTemplateAndSave | XLibur | 0.901.0 → 0.910.0 | 18.07 → 13.73 ms (−24%) | 6.91 → 7.63 MB (+10%) |
+| OpenRecalculateAndSave | XLibur | 0.901.0 → 0.910.0 | 1396.87 → 1164.69 ms (−17%) | 308.17 → 343.33 MB (+11%) |
+
+Every library whose version did not change was slower in time, by +11% to +31%. The largest drift
+was +30.8% (ClosedXML, `InsertColumnsAndRecalculate`). No unchanged library moved in allocation,
+so the drift comes from the host change and not from the benchmarks. The five XLibur rows above
+moved against the drift, and each also moved in allocation.
+
+These swings on bumped libraries fall within the drift:
+
+- Telerik: every row was +12% to +22% in time, with allocation unchanged.
+- XLibur: `OpenAndReadAll` (+18%), `OpenAndReadAllSheets` (+16%), `EditAndRecalculate` (+24%),
+  `InsertColumnsAndRecalculate` (+20%) and `ChangePricesAndRecalculate` (+26%). Allocation moved
+  less than 10% on each.
+- MiniExcel: `OpenAndReadAll` (+28%).
+
+MiniExcel `OpenAndReadAllSheets` was +32.6% in time (1153.19 → 1528.60 ms), with allocation
+unchanged. This is just past the largest drift, so the run cannot attribute it to 2.0.1.
+
 ## 2026-11-29 — Bump XLibur 0.900.0 → 0.901.0
 
 This is the first publish since #70 and #71. #70 now saves the read workbook with its formula
