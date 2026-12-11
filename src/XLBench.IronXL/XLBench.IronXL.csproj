@@ -37,9 +37,9 @@
 
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
-    <PackageReference Include="IronXL.Excel" Version="2026.11.1" />
+    <PackageReference Include="IronXL.Excel" Version="2026.12.1" />
     <!-- Transitive pin: overrides a vulnerable 10.0.7 pulled in by the Excel libraries. -->
-    <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.0" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.1" />
   </ItemGroup>
 
 </Project>
