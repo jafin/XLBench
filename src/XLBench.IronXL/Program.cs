@@ -39,7 +39,7 @@ var summaries = BenchmarkSwitcher
     .Run(args, BenchmarkConfigCore.Create());
 
 var version = VersionOf(typeof(IronXL.WorkBook));
-var saved = SnapshotRecorder.Save("IronXL", version, summaries);
+var saved = SnapshotRecorder.Save(summaries, _ => version);
 Console.WriteLine(saved > 0
     ? $"[XLBench.IronXL] Saved {saved} result(s) for IronXL {version} to {LibrarySnapshot.PathFor("IronXL")}. Commit it."
     : "[XLBench.IronXL] No results to save.");

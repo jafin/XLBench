@@ -25,6 +25,8 @@ IronXL lives in its own project, `src/XLBench.IronXL`, so its dependencies canno
 
 A bump can break NuGet restore with `NU1107` when a library's new transitive dependency falls outside another library's declared range. Example: IronXL 2026.11.1 needs SixLabors.Fonts ≥ 3.2, and ClosedXML 0.105.1 caps it below 3.0. IronXL is isolated in `src/XLBench.IronXL` for this reason, so that pair no longer conflicts. If two libraries in `src/XLBench` conflict, hold the bumped library at its previous version, or move it to its own project the way IronXL was. Pinning the transitive package outside a library's range lets the restore pass but can break that library at runtime, which corrupts its numbers. Note every held-back package for the PR and changelog.
 
+`update-libraries.ps1 -Apply` ends by printing the libraries whose packages changed and a ready-to-run `run-benchmarks.ps1 -FullFidelity -Library ...` line. Keep that line for step 4.
+
 Done when the Release build has 0 errors and every package is either bumped or recorded as held back with its reason.
 
 ## 3. Update the version tables
@@ -35,13 +37,19 @@ Done when every library row in both tables matches the csproj.
 
 ## 4. Run the suite at full fidelity
 
+Run only the bumped libraries plus the control library, using the command step 2 printed:
+
 ```powershell
-./scripts/run-benchmarks.ps1 -FullFidelity
+./scripts/run-benchmarks.ps1 -FullFidelity -Library XLibur,MiniExcel,OpenXML
 ```
 
-Start the run in the background. It takes about 25 minutes on the maintainer's Ryzen 9 5950X, and you will be notified when it exits. With no `XLBENCH_IRONXL_KEY`, IronXL is replayed from `snapshots/ironxl.json` and marked ⧗. Its numbers then describe the snapshot's version, not the pinned one. Say so in the PR. If the key is set, commit the refreshed snapshot.
+The libraries left out are carried over from `snapshots/<library>.json` and marked ⧗. The full suite takes about 25 minutes on the maintainer's Ryzen 9 5950X; a partial run takes a fraction of that.
 
-Done when the run exits 0 and `docs/results.md` / `docs/results-data.js` carry today's timestamp. Then check convergence: any row whose Error is above ~5% of its Mean has not settled. List those rows in the PR as low-confidence.
+Run the full suite instead (`./scripts/run-benchmarks.ps1 -FullFidelity`) when the OS build, .NET SDK or runtime, or hardware changed since the snapshots were taken, or when the stale guard fires. The guard refuses to publish a carried-over row from another host, runtime or job, or one whose library version no longer matches the csproj, and it prints each offending library and method. Do not reach for `-AllowStale` to get past it.
+
+Start the run in the background; you will be notified when it exits. With no `XLBENCH_IRONXL_KEY`, IronXL is replayed from `snapshots/ironxl.json` and its numbers describe the snapshot's version, not the pinned one. Say so in the PR. If the key is set and IronXL is selected (or no `-Library` is given), the run refreshes its snapshot.
+
+Done when the run exits 0 and `docs/results.md` / `docs/results-data.js` carry today's timestamp. Then check convergence: any live row whose Error is above ~5% of its Mean has not settled. List those rows in the PR as low-confidence.
 
 ## 5. Find the swings
 
@@ -49,9 +57,9 @@ Done when the run exits 0 and `docs/results.md` / `docs/results-data.js` carry t
 ./.claude/skills/bump-and-benchmark/compare-results.ps1
 ```
 
-It compares the new `docs/results-data.js` with the copy on `origin/main` (the last publish). It flags rows that moved by ≥10% in time (beyond the combined Error) or in allocation. `SIGNIFICANT` rows belong to libraries whose version changed. `drift` rows belong to unchanged libraries, and their size is the noise floor for this run. A `SIGNIFICANT` time swing no larger than the drift is not attributable to the bump. Allocation is close to deterministic, so an allocation swing on a bumped library is attributable even when time drifts. Also diff the environment block in `docs/results.md`: a .NET runtime or SDK change is a likely source of drift and belongs in the changelog.
+It compares the new `docs/results-data.js` with the copy on `origin/main` (the last publish). It flags rows that moved by ≥10% in time (beyond the combined Error) or in allocation. `SIGNIFICANT` rows belong to libraries whose version changed. `drift` rows belong to unchanged libraries, and their size is the noise floor for this run. In a partial run only the control library is re-measured, so the control is the whole drift measurement; carried-over rows show as `snapshot` and are never flagged. A `SIGNIFICANT` time swing no larger than the drift is not attributable to the bump. Allocation is close to deterministic, so an allocation swing on a bumped library is attributable even when time drifts. Also diff the environment block in `docs/results.md`: a .NET runtime or SDK change is a likely source of drift and belongs in the changelog.
 
-Done when every flagged row is classified as attributable, within drift, or snapshot.
+Done when every flagged row is classified as attributable, within drift, or snapshot. If the control library moved well beyond its Error, the host has drifted: re-run the full suite rather than trusting a partial one.
 
 ## 6. Write the changelog entry
 
@@ -61,7 +69,7 @@ Add an entry at the top of `CHANGELOG.md` at the repo root (create it with a `# 
 ## YYYY-MM-DD — <one-line summary of the bumps>
 
 **Versions:** <Library old → new, …>. Held back: <package (reason)> or none.
-**Not measured:** <IronXL replayed from snapshot <version>, …> or none.
+**Not measured:** <libraries carried over from snapshots, each with its snapshot version, e.g. IronXL 2026.8.1> or none.
 **Environment:** <.NET runtime/SDK old → new, same host> or unchanged.
 
 ### Significant swings
@@ -79,6 +87,6 @@ Done when the entry names every bumped and held-back package and every attributa
 
 ## 7. Commit and open the PR
 
-Commit the csproj, `README.md`, `docs/index.md`, `docs/results.md`, `docs/results-data.js`, `CHANGELOG.md` and any refreshed snapshot. Leave out `docs/charts.html`. Push and `gh pr create` against `main`. Title: `Bump <libraries> and publish full-fidelity results`. Body: the versions, the held-back packages, the swing table and drift note from the changelog, low-confidence rows, and what was not measured.
+Commit the csproj, `README.md`, `docs/index.md`, `docs/results.md`, `docs/results-data.js`, `CHANGELOG.md` and the refreshed `snapshots/*.json`. The snapshots are what later partial runs carry over, so they must land with the numbers they back. Leave out `docs/charts.html`. Push and `gh pr create` against `main`. Title: `Bump <libraries> and publish full-fidelity results`. Body: the versions, the held-back packages, the swing table and drift note from the changelog, low-confidence rows, and what was not measured.
 
 Done when the PR URL is reported back to the user.

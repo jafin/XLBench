@@ -6,6 +6,22 @@
 .PARAMETER Filter
     BenchmarkDotNet glob(s) selecting which benchmarks to run. Default: everything.
     Examples: '*Read*', '*Write*', '*Report*', '*Edit*', '*ClosedXml*'.
+    Cannot be combined with -Library.
+
+.PARAMETER Library
+    Re-run only these libraries, by name (case-insensitive): ClosedXML, EPPlus, OpenXML
+    (also OpenXmlSdk or "OpenXML SDK"), NPOI, MiniExcel, Sylvan, XLibur, OfficeIMO, Telerik,
+    IronXL. Every library not listed is carried over from its last measurement in snapshots/
+    and marked in the results, so a library bump does not need the full 25 minutes.
+
+    Include at least one library that did not change as a control: the main project needs a
+    live run for the environment block, and the control's drift shows whether the host moved
+    since the snapshots were taken. Publishing refuses carried-over rows that are stale (another
+    host, .NET runtime or job, or a library version that no longer matches the csproj). Re-run
+    those libraries, or the whole suite, or pass -AllowStale.
+
+.PARAMETER AllowStale
+    Publish carried-over rows even when they are stale. Sets XLBENCH_ALLOW_STALE=1 for the run.
 
 .PARAMETER Job
     Optional BenchmarkDotNet job preset to trade fidelity for speed, e.g. 'short' or 'dry'.
@@ -56,31 +72,80 @@
     alongside ClosedXML's (NU1107 on SixLabors.Fonts). That project reads the scenario inputs
     from inputs/, which this script has the main project generate first. A run that has a key
     refreshes snapshots/ironxl.json; runs without one replay that snapshot into the results,
-    marked with the carried-over symbol. Commit the refreshed snapshot.
+    marked with the carried-over symbol. A -Library run that leaves IronXL out does not run it.
+    Commit the refreshed snapshots/*.json together with docs/.
 
 .EXAMPLE
     ./scripts/run-benchmarks.ps1
     ./scripts/run-benchmarks.ps1 -Filter '*Write*'
     ./scripts/run-benchmarks.ps1 -FullFidelity
+    ./scripts/run-benchmarks.ps1 -FullFidelity -Library XLibur,MiniExcel,OpenXML
+    ./scripts/run-benchmarks.ps1 -Library Sylvan,OpenXML -Job short -AllowStale
     ./scripts/run-benchmarks.ps1 -Filter '*Read*' -Job short
     ./scripts/run-benchmarks.ps1 -MinIterationCount 10 -MaxIterationCount 20
 #>
 param(
-    [string]$Filter = '*',
+    [string[]]$Filter = @('*'),
+    [string[]]$Library = @(),
     [string]$Job = '',
     [int]$MinWarmupCount = 3,
     [int]$MaxWarmupCount = 10,
     [int]$MinIterationCount = 5,
     [int]$MaxIterationCount = 15,
-    [switch]$FullFidelity
+    [switch]$FullFidelity,
+    [switch]$AllowStale
 )
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 
+# Friendly name -> benchmark class-name prefix (see LibraryNames.FromTypeName). Keys are
+# lower-cased with spaces, dashes and underscores removed, so "OpenXML SDK" and "openxml-sdk" agree.
+$libraryPrefixes = [ordered]@{
+    'closedxml'  = @{ Name = 'ClosedXML';   Prefix = 'ClosedXml' }
+    'epplus'     = @{ Name = 'EPPlus';      Prefix = 'EpPlus' }
+    'openxml'    = @{ Name = 'OpenXML SDK'; Prefix = 'OpenXml' }
+    'openxmlsdk' = @{ Name = 'OpenXML SDK'; Prefix = 'OpenXml' }
+    'npoi'       = @{ Name = 'NPOI';        Prefix = 'Npoi' }
+    'miniexcel'  = @{ Name = 'MiniExcel';   Prefix = 'MiniExcel' }
+    'sylvan'     = @{ Name = 'Sylvan';      Prefix = 'Sylvan' }
+    'xlibur'     = @{ Name = 'XLibur';      Prefix = 'XLibur' }
+    'officeimo'  = @{ Name = 'OfficeIMO';   Prefix = 'OfficeImo' }
+    'telerik'    = @{ Name = 'Telerik';     Prefix = 'Telerik' }
+    'ironxl'     = @{ Name = 'IronXL';      Prefix = 'IronXl' }
+}
+
+$filterGlobs = @($Filter)
+$selected = @()
+# `pwsh -File` hands a comma list over as one string, so split it here.
+$Library = @($Library | ForEach-Object { $_ -split ',' } | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
+if ($Library.Count -gt 0) {
+    if ($PSBoundParameters.ContainsKey('Filter') -and -not ($filterGlobs.Count -eq 1 -and $filterGlobs[0] -eq '*')) {
+        throw '-Library and -Filter cannot be combined: -Library already builds the filter.'
+    }
+
+    $selected = @(foreach ($name in $Library) {
+        $key = ($name -replace '[\s_-]', '').ToLowerInvariant()
+        if (-not $libraryPrefixes.Contains($key)) {
+            $valid = ($libraryPrefixes.Values | ForEach-Object { $_.Name } | Select-Object -Unique) -join ', '
+            throw "Unknown library '$name'. Valid names: $valid (OpenXML also accepts OpenXmlSdk)."
+        }
+        $libraryPrefixes[$key]
+    }) | Sort-Object { $_.Name } -Unique
+
+    if (-not ($selected | Where-Object { $_.Name -ne 'IronXL' })) {
+        throw 'Include at least one library besides IronXL as a control: the main project needs a live run for the environment block.'
+    }
+    $filterGlobs = @($selected | ForEach-Object { "*$($_.Prefix)*" })
+}
+$runIronXl = $env:XLBENCH_IRONXL_KEY -and ($selected.Count -eq 0 -or ($selected | Where-Object { $_.Name -eq 'IronXL' }))
+
+$previousAllowStale = $env:XLBENCH_ALLOW_STALE
 Push-Location $repoRoot
 try {
-    $runArgs = @('--filter', $Filter)
+    if ($AllowStale) { $env:XLBENCH_ALLOW_STALE = '1' }
+
+    $runArgs = @('--filter') + $filterGlobs
     if ($Job) { $runArgs += @('--job', $Job) }
 
     if (-not $FullFidelity) {
@@ -103,12 +168,15 @@ try {
 
     # IronXL is measured by its own project (it cannot share a package graph with ClosedXML) and
     # goes first, so the snapshot it writes is the one the main run replays into the tables.
-    if ($env:XLBENCH_IRONXL_KEY) {
+    if ($runIronXl) {
         Write-Host 'Measuring IronXL (XLBench.IronXL)...' -ForegroundColor Cyan
         dotnet run -c Release --project src/XLBench -- inputs
         if ($LASTEXITCODE -ne 0) { throw 'Generating the scenario inputs failed.' }
         dotnet run -c Release --project src/XLBench.IronXL -- @runArgs
         if ($LASTEXITCODE -ne 0) { throw 'The IronXL run failed.' }
+    }
+    elseif ($env:XLBENCH_IRONXL_KEY) {
+        Write-Host 'IronXL not selected by -Library: replayed from snapshots/ironxl.json.' -ForegroundColor DarkYellow
     }
     else {
         Write-Host 'XLBENCH_IRONXL_KEY not set: IronXL is replayed from snapshots/ironxl.json.' -ForegroundColor DarkYellow
@@ -119,14 +187,13 @@ try {
         Write-Host 'Reduced warmup/iteration counts are in effect; pass -FullFidelity for publication numbers.' -ForegroundColor DarkYellow
     }
     dotnet run -c Release --project src/XLBench -- @runArgs
+    if ($LASTEXITCODE -ne 0) { throw "The benchmark run exited with code $LASTEXITCODE; nothing was published." }
 
     Write-Host ''
     Write-Host 'Done. Results written to docs/results.md.' -ForegroundColor Green
-    Write-Host 'Commit and push docs/ to update GitHub Pages.' -ForegroundColor Green
-    if ($env:XLBENCH_IRONXL_KEY) {
-        Write-Host 'IronXL ran: commit the refreshed snapshots/ironxl.json too.' -ForegroundColor Green
-    }
+    Write-Host 'Commit and push docs/ and the refreshed snapshots/*.json to update GitHub Pages.' -ForegroundColor Green
 }
 finally {
+    $env:XLBENCH_ALLOW_STALE = $previousAllowStale
     Pop-Location
 }

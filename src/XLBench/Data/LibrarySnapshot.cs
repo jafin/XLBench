@@ -1,23 +1,25 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace XLBench.Data;
 
 /// <summary>
-/// Persisted results for a library that cannot participate in every run.
+/// Persisted results for one library, carried over into runs that did not re-measure it.
 /// </summary>
 /// <remarks>
-/// IronXL is commercial and throws without a licence key (see
-/// <c>IronXlLicense</c> in the XLBench.IronXL project), so most runs cannot measure it. Rather than
-/// dropping it from the comparison entirely, a run that <em>does</em> have a key writes its
-/// IronXL results to <c>snapshots/ironxl.json</c>, and later keyless runs fold that snapshot
-/// back into the published tables and charts, clearly marked as carried over.
+/// A library is absent from a run when it was filtered out (so a library bump re-runs only the
+/// bumped packages) or when it needs a licence the run lacked (IronXL always, since it is measured
+/// by its own project; Telerik when unlicensed). Each authoritative run writes the libraries it
+/// measured to <c>snapshots/&lt;library&gt;.json</c>, and later runs fold those files back into the
+/// published tables and charts, clearly marked as carried over.
 ///
 /// Entries are merged per method, so a filtered run (<c>--filter *Read*</c>) refreshes only the
 /// methods it measured instead of discarding the rest. Each entry carries its own provenance —
-/// library version, host, job and capture time — because a snapshot is by definition numbers
-/// from a different run, and possibly a different machine or package version.
+/// library version, host, runtime, job and capture time — because a snapshot is by definition
+/// numbers from a different run; <see cref="SnapshotStaleness"/> decides whether they are still
+/// comparable.
 /// </remarks>
 public sealed class LibrarySnapshot
 {
@@ -34,6 +36,9 @@ public sealed class LibrarySnapshot
         [JsonPropertyName("version")] public string Version { get; set; } = string.Empty;
         [JsonPropertyName("capturedUtc")] public string CapturedUtc { get; set; } = string.Empty;
         [JsonPropertyName("host")] public string Host { get; set; } = string.Empty;
+
+        /// <summary>The .NET runtime the numbers were measured on; absent in snapshots that predate it.</summary>
+        [JsonPropertyName("runtime")] public string? Runtime { get; set; }
         [JsonPropertyName("job")] public string Job { get; set; } = string.Empty;
 
         [JsonPropertyName("timeMs")] public double? TimeMs { get; set; }
@@ -70,12 +75,33 @@ public sealed class LibrarySnapshot
             : Path.Combine(RepoRootOrCurrent(), "snapshots");
 
     public static string PathFor(string library) =>
-        Path.Combine(Directory, $"{library.ToLowerInvariant()}.json");
+        Path.Combine(Directory, $"{FileNameFor(library)}.json");
+
+    /// <summary>Lower-case, file-system-safe stem: "IronXL" is <c>ironxl</c>, "OpenXML SDK" is <c>openxml-sdk</c>.</summary>
+    public static string FileNameFor(string library) =>
+        Regex.Replace(library.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+
+    /// <summary>Every readable snapshot in <see cref="Directory"/>, ordered by library name.</summary>
+    public static IReadOnlyList<LibrarySnapshot> LoadAll()
+    {
+        if (!System.IO.Directory.Exists(Directory)) return [];
+
+        return System.IO.Directory.GetFiles(Directory, "*.json")
+            .Select(LoadFile)
+            .OfType<LibrarySnapshot>()
+            .Where(s => s.Library.Length > 0)
+            .OrderBy(s => s.Library, StringComparer.Ordinal)
+            .ToList();
+    }
 
     /// <summary>Loads the snapshot for a library, or <c>null</c> when there is none (or it is unreadable).</summary>
     public static LibrarySnapshot? Load(string library)
     {
-        var path = PathFor(library);
+        return LoadFile(PathFor(library));
+    }
+
+    private static LibrarySnapshot? LoadFile(string path)
+    {
         if (!File.Exists(path)) return null;
 
         try
