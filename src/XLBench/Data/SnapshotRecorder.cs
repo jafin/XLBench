@@ -1,66 +1,81 @@
 using System.Globalization;
 using BenchmarkDotNet.Reports;
+using XLBench.Config;
 
 namespace XLBench.Data;
 
 /// <summary>
-/// Writes a library's measured results into <c>snapshots/</c> so that <see cref="LibrarySnapshot"/>
+/// Writes each measured library's results into <c>snapshots/</c> so that <see cref="LibrarySnapshot"/>
 /// can replay them in a later run, plus the markdown helpers the main run shares with it.
 /// </summary>
 /// <remarks>
 /// IronXL cannot share a package graph with the other libraries (see <c>XLBench.IronXL</c>), so
 /// it is measured by its own project, in its own process, and that project calls
-/// <see cref="Save"/> once the run finishes. The main project only ever replays the snapshot.
+/// <see cref="Save"/> once the run finishes. The main project saves the libraries it measured
+/// itself and only replays IronXL's snapshot.
 /// </remarks>
 internal static class SnapshotRecorder
 {
-    /// <summary>Snapshots every report in <paramref name="summaries"/> as <paramref name="library"/>.</summary>
-    public static int Save(string library, string version, IEnumerable<Summary> summaries)
+    /// <summary>
+    /// Snapshots every library that has reports in <paramref name="summaries"/>, each under the
+    /// version <paramref name="versionOf"/> gives for it. Returns the number of results saved.
+    /// </summary>
+    public static int Save(IEnumerable<Summary> summaries, Func<string, string?> versionOf)
     {
         var summaryList = summaries.ToList();
-        var host = HostOf(summaryList);
-        var job = summaryList
-            .SelectMany(s => s.BenchmarksCases)
-            .Select(c => c.Job.ResolvedId)
-            .FirstOrDefault() ?? string.Empty;
+        var run = RunEnvironment.From(summaryList);
         var capturedUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
 
-        // Pair each measured method with the markdown row BenchmarkDotNet rendered for it,
-        // so a later run can reproduce the same table cells rather than inventing them.
-        var (header, rowsByMethod) = ExtractMarkdownRows(summaryList, library);
+        var saved = 0;
+        var byLibrary = summaryList
+            .SelectMany(s => s.Reports)
+            .GroupBy(r => LibraryNames.FromTypeName(r.BenchmarkCase.Descriptor.Type.Name));
 
-        var entries = new Dictionary<string, LibrarySnapshot.SnapshotEntry>();
-        foreach (var report in summaryList.SelectMany(s => s.Reports))
+        foreach (var group in byLibrary)
         {
-            var method = report.BenchmarkCase.Descriptor.WorkloadMethod.Name;
+            var library = group.Key;
+            var version = versionOf(library) is { Length: > 0 } known ? known : "unknown";
 
-            // All statistics are in nanoseconds. They can be NaN/Infinity for degenerate runs;
-            // Finite() maps those to null so JSON serialization cannot fail.
-            var stats = report.ResultStatistics;
-            var allocMetric = report.Metrics.Values
-                .FirstOrDefault(m => m.Descriptor.Id.Contains("Allocated", StringComparison.OrdinalIgnoreCase));
+            // Pair each measured method with the markdown row BenchmarkDotNet rendered for it,
+            // so a later run can reproduce the same table cells rather than inventing them.
+            var (header, rowsByMethod) = ExtractMarkdownRows(summaryList, library);
 
-            var timeMs = Finite(stats?.Mean is { } ns ? ns / 1_000_000.0 : null);
-            if (timeMs is null) continue;
-
-            entries[method] = new LibrarySnapshot.SnapshotEntry
+            var entries = new Dictionary<string, LibrarySnapshot.SnapshotEntry>();
+            foreach (var report in group)
             {
-                Version = version,
-                CapturedUtc = capturedUtc,
-                Host = host,
-                Job = job,
-                TimeMs = timeMs,
-                AllocMb = Finite(allocMetric is not null ? allocMetric.Value / (1024.0 * 1024.0) : null),
-                ErrorMs = Finite(stats is not null ? stats.ConfidenceInterval.Margin / 1_000_000.0 : null),
-                StdDevMs = Finite(stats is not null ? stats.StandardDeviation / 1_000_000.0 : null),
-                TableHeader = header,
-                TableRow = rowsByMethod.GetValueOrDefault(method),
-            };
+                var method = report.BenchmarkCase.Descriptor.WorkloadMethod.Name;
+
+                // All statistics are in nanoseconds. They can be NaN/Infinity for degenerate runs;
+                // Finite() maps those to null so JSON serialization cannot fail.
+                var stats = report.ResultStatistics;
+                var allocMetric = report.Metrics.Values
+                    .FirstOrDefault(m => m.Descriptor.Id.Contains("Allocated", StringComparison.OrdinalIgnoreCase));
+
+                var timeMs = Finite(stats?.Mean is { } ns ? ns / 1_000_000.0 : null);
+                if (timeMs is null) continue;
+
+                entries[method] = new LibrarySnapshot.SnapshotEntry
+                {
+                    Version = version,
+                    CapturedUtc = capturedUtc,
+                    Host = run.Host,
+                    Runtime = run.Runtime,
+                    Job = run.Job,
+                    TimeMs = timeMs,
+                    AllocMb = Finite(allocMetric is not null ? allocMetric.Value / (1024.0 * 1024.0) : null),
+                    ErrorMs = Finite(stats is not null ? stats.ConfidenceInterval.Margin / 1_000_000.0 : null),
+                    StdDevMs = Finite(stats is not null ? stats.StandardDeviation / 1_000_000.0 : null),
+                    TableHeader = header,
+                    TableRow = rowsByMethod.GetValueOrDefault(method),
+                };
+            }
+
+            if (entries.Count == 0) continue;
+            LibrarySnapshot.Merge(library, entries);
+            saved += entries.Count;
         }
 
-        if (entries.Count > 0)
-            LibrarySnapshot.Merge(library, entries);
-        return entries.Count;
+        return saved;
     }
 
     /// <summary>Maps NaN/Infinity (which are not valid JSON) to null; passes finite values through.</summary>

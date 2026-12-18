@@ -108,6 +108,11 @@ var summaries = BenchmarkSwitcher
     .FromAssembly(typeof(Program).Assembly)
     .Run(args, config);
 
+// Only the authoritative publish refreshes snapshots; a CI run (separate basename) must never
+// write to snapshots/, or its noisy numbers would be carried into later authoritative results.
+if (ResultsPublisher.IsAuthoritative)
+    SnapshotRecorder.Save(summaries, LibraryVersions.For);
+
 ResultsPublisher.Publish(summaries);
 
 namespace XLBench
@@ -135,6 +140,12 @@ namespace XLBench
                 try { File.Delete(f); } catch (IOException) { /* best effort */ }
             }
         }
+
+        /// <summary>Output name; anything other than <c>results</c> (CI) is a non-authoritative publish.</summary>
+        private static string Basename =>
+            Environment.GetEnvironmentVariable("XLBENCH_RESULTS_BASENAME") ?? "results";
+
+        public static bool IsAuthoritative => Basename == "results";
 
         public static void Publish(IEnumerable<Summary> summaries)
         {
@@ -174,7 +185,7 @@ namespace XLBench
             // A configurable output name + optional CI banner let a noisy CI run publish to a
             // separate results-ci.md without clobbering the authoritative results.md or the
             // interactive-chart data.
-            var basename = Environment.GetEnvironmentVariable("XLBENCH_RESULTS_BASENAME") ?? "results";
+            var basename = Basename;
             var ciBanner = Environment.GetEnvironmentVariable("XLBENCH_CI_BANNER");
 
             // YAML front matter ensures Jekyll processes this page through the theme layout.
