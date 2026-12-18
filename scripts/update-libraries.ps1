@@ -28,8 +28,10 @@
     channel there would be a downgrade in intent.
 
 .NOTES
-    A bump changes what the published results describe, so re-run the suite afterwards:
-        ./scripts/run-benchmarks.ps1
+    A bump changes what the published results describe. After -Apply the script prints a
+    run-benchmarks.ps1 command that re-runs only the libraries whose packages changed, plus
+    OpenXML as an unchanged control; the other libraries are carried over from snapshots/.
+    Run the full suite instead when the host, OS build or .NET runtime changed.
 
 .EXAMPLE
     ./scripts/update-libraries.ps1
@@ -70,6 +72,23 @@ $librariesUnderTest = @(
     'Telerik.Documents.Spreadsheet'
     'Telerik.Documents.Spreadsheet.FormatProviders.OpenXml'
 )
+
+# Package id -> the friendly name run-benchmarks.ps1 -Library takes.
+$libraryNames = @{
+    'ClosedXML'                                              = 'ClosedXML'
+    'EPPlus'                                                 = 'EPPlus'
+    'DocumentFormat.OpenXml'                                 = 'OpenXML'
+    'NPOI'                                                   = 'NPOI'
+    'MiniExcel'                                              = 'MiniExcel'
+    'Sylvan.Data.Excel'                                      = 'Sylvan'
+    'Sylvan.Data'                                            = 'Sylvan'
+    'XLibur.Bundle'                                          = 'XLibur'
+    'OfficeIMO.Excel'                                        = 'OfficeIMO'
+    'IronXL.Excel'                                           = 'IronXL'
+    'Telerik.Documents.Spreadsheet'                          = 'Telerik'
+    'Telerik.Documents.Spreadsheet.FormatProviders.OpenXml'  = 'Telerik'
+}
+$controlLibrary = 'OpenXML'
 
 # --- NuGet version comparison -------------------------------------------------------------
 # SemVer 2.0 ordering, which is what NuGet uses: numeric release parts first, then a release
@@ -257,8 +276,13 @@ try {
 
     Write-Host ''
     Write-Host "Updated $($outdated.Count) package(s)." -ForegroundColor Green
-    if ($outdated | Where-Object IsLibrary) {
-        Write-Host 'Libraries under test changed — re-run ./scripts/run-benchmarks.ps1 before publishing.' -ForegroundColor Green
+    $changed = @($outdated | Where-Object IsLibrary | ForEach-Object { $libraryNames[$_.Id] } | Select-Object -Unique)
+    if ($changed) {
+        Write-Host "Libraries changed: $($changed -join ', ')" -ForegroundColor Green
+        $toRun = if ($changed -contains $controlLibrary) { $changed } else { $changed + $controlLibrary }
+        Write-Host 'Re-run just those, with an unchanged control, before publishing:' -ForegroundColor Green
+        Write-Host "    ./scripts/run-benchmarks.ps1 -FullFidelity -Library $($toRun -join ',')" -ForegroundColor Green
+        Write-Host 'Run the full suite instead if the OS build, .NET runtime or hardware changed since the snapshots.' -ForegroundColor Green
     }
 }
 finally {
