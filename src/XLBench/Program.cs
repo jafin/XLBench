@@ -221,6 +221,12 @@ namespace XLBench
 
             var scenarios = ExtractScenarios(summaryList);
 
+            if (!PassesStaleGuard(RunEnvironment.From(summaryList)))
+            {
+                Environment.ExitCode = 1;
+                return;
+            }
+
             var outFile = Path.Combine(docsDir, $"{basename}.md");
             using (var writer = new StreamWriter(outFile, append: false))
             {
@@ -354,15 +360,10 @@ namespace XLBench
             ("WriteInsertRowAndSave", "Mixed · write + insert a row + save"),
         ];
 
-        /// <summary>
-        /// Libraries that cannot run without external credentials, so their results are carried
-        /// between runs in <c>snapshots/</c>. See <see cref="LibrarySnapshot"/>.
-        /// </summary>
-        private static readonly string[] SnapshotLibraries = ["IronXL"];
-
         private static List<Scenario> ExtractScenarios(IEnumerable<Summary> summaries)
         {
             SnapshotRows.Clear();
+            LiveMethods.Clear();
 
             // Flatten every report into (library, method, time, allocated).
             var rows = new List<(string Library, string Method, double? TimeMs, double? AllocMb, double? ErrorMs, double? StdDevMs, string? SnapshotOf)>();
@@ -388,14 +389,15 @@ namespace XLBench
                 rows.Add((lib, method, timeMs, allocMb, errorMs, stdDevMs, null));
             }
 
-            // A library that ran this time replaces its snapshot; one that did not is restored
-            // from it, so the comparison stays complete across runs that lack a licence key.
-            foreach (var library in SnapshotLibraries)
-            {
-                // IronXL is measured by the separate XLBench.IronXL project, which writes its own
-                // snapshot (see SnapshotRecorder); this process only ever replays it.
-                rows.AddRange(RestoreSnapshot(library));
-            }
+            foreach (var row in rows)
+                LiveMethods.Add((row.Library, row.Method));
+
+            // A (library, method) measured this run wins over its snapshot; every other snapshotted
+            // result is replayed, so the comparison stays complete when a run covers only some
+            // libraries or lacks a licence key. IronXL is measured by the separate XLBench.IronXL
+            // project, which writes its own snapshot (see SnapshotRecorder).
+            foreach (var snapshot in LibrarySnapshot.LoadAll())
+                rows.AddRange(RestoreSnapshot(snapshot));
 
             var scenarios = new List<Scenario>();
             foreach (var (key, label) in MethodLabels)
@@ -411,29 +413,84 @@ namespace XLBench
             return scenarios;
         }
 
-        // ---- Snapshots for licence-gated libraries -----------------------------------
+        // ---- Snapshots for libraries this run did not measure ------------------------
 
         /// <summary>Rows replayed from a snapshot, keyed for merging back into the live set.</summary>
         private static IEnumerable<(string Library, string Method, double? TimeMs, double? AllocMb, double? ErrorMs, double? StdDevMs, string? SnapshotOf)>
-            RestoreSnapshot(string library)
+            RestoreSnapshot(LibrarySnapshot snapshot)
         {
-            var snapshot = LibrarySnapshot.Load(library);
-            if (snapshot is null) yield break;
+            var replayed = snapshot.Methods
+                .Where(kv => !LiveMethods.Contains((snapshot.Library, kv.Key)))
+                .ToList();
+            if (replayed.Count == 0) yield break;
 
             Console.WriteLine(
-                $"[XLBench] {library} did not run; replaying {snapshot.Methods.Count} snapshotted result(s) " +
-                $"from {LibrarySnapshot.PathFor(library)}.");
+                $"[XLBench] {snapshot.Library}: replaying {replayed.Count} snapshotted result(s) not measured " +
+                $"in this run from {LibrarySnapshot.PathFor(snapshot.Library)}.");
 
-            foreach (var (method, entry) in snapshot.Methods)
+            foreach (var (method, entry) in replayed)
             {
-                SnapshotRows[(library, method)] = entry;
-                yield return (library, method, entry.TimeMs, entry.AllocMb, entry.ErrorMs,
+                SnapshotRows[(snapshot.Library, method)] = entry;
+                yield return (snapshot.Library, method, entry.TimeMs, entry.AllocMb, entry.ErrorMs,
                     entry.StdDevMs, LibrarySnapshot.Describe(entry));
             }
         }
 
         /// <summary>Snapshot entries in play for this publish, so the tables can replay their rows.</summary>
         private static readonly Dictionary<(string Library, string Method), LibrarySnapshot.SnapshotEntry> SnapshotRows = [];
+
+        /// <summary>(library, method) pairs with a report from this run.</summary>
+        private static readonly HashSet<(string Library, string Method)> LiveMethods = [];
+
+        // ---- Stale guard -------------------------------------------------------------
+
+        /// <summary>
+        /// Libraries whose snapshot is expected to stand in for a live run: IronXL is measured by its
+        /// own project and only with a key, and Telerik is excluded from the run when unlicensed.
+        /// </summary>
+        private static bool IsLicenceGated(string library) => library switch
+        {
+            "IronXL" => true,
+            "Telerik" => !Libraries.TelerikLicense.IsLicensed,
+            _ => false,
+        };
+
+        /// <summary>
+        /// Refuses (returns false) to publish when replayed rows are stale, so a partial run cannot
+        /// quietly mix in numbers from another host, runtime, job or library version. Only the
+        /// authoritative page fails; CI warns. <c>XLBENCH_ALLOW_STALE=1</c> downgrades the failure to a warning.
+        /// </summary>
+        private static bool PassesStaleGuard(RunEnvironment run)
+        {
+            var stale = SnapshotRows
+                .Where(kv => !IsLicenceGated(kv.Key.Library))
+                .Select(kv => (kv.Key.Library, kv.Key.Method,
+                    Reasons: SnapshotStaleness.Check(kv.Value, run, CurrentVersionOf(kv.Key.Library))))
+                .Where(x => x.Reasons.Count > 0)
+                .OrderBy(x => x.Library, StringComparer.Ordinal)
+                .ThenBy(x => x.Method, StringComparer.Ordinal)
+                .ToList();
+            if (stale.Count == 0) return true;
+
+            var allowed = Environment.GetEnvironmentVariable("XLBENCH_ALLOW_STALE") == "1";
+            var blocking = IsAuthoritative && !allowed;
+            Console.WriteLine(
+                $"[XLBench] {(blocking ? "ERROR" : "WARNING")}: {stale.Count} replayed result(s) are stale " +
+                "and not comparable with this run:");
+            foreach (var (library, method, reasons) in stale)
+                Console.WriteLine($"  {library}.{method}: {string.Join("; ", reasons)}");
+
+            if (!blocking) return true;
+
+            Console.WriteLine(
+                "[XLBench] Nothing was published. Re-run those libraries (scripts/run-benchmarks.ps1 -Library ...) " +
+                "or the full suite, or set XLBENCH_ALLOW_STALE=1 (-AllowStale) to publish them anyway.");
+            return false;
+        }
+
+        /// <summary>The version the csproj references now, or null for a library this project does not reference.</summary>
+        private static string? CurrentVersionOf(string library) =>
+            LibraryVersions.All.Any(x => x.Library == library) ? LibraryVersions.For(library) : null;
 
         // ---- Library versions --------------------------------------------------------
 
@@ -443,19 +500,30 @@ namespace XLBench
             sb.AppendLine("## Libraries under test").AppendLine();
             sb.AppendLine("| Library | Version | Source |");
             sb.AppendLine("| --- | --- | --- |");
-            foreach (var (lib, ver) in LibraryVersions.All)
-                sb.AppendLine($"| {lib} | {ver} | this run |");
 
-            // Snapshotted libraries did not run, so report the version their numbers came from
-            // rather than the version currently referenced.
-            foreach (var library in SnapshotLibraries)
+            var referenced = LibraryVersions.All.ToDictionary(x => x.Library, x => x.Version);
+            var libraries = referenced.Keys
+                .Concat(SnapshotRows.Keys.Select(k => k.Library).Except(referenced.Keys).Order(StringComparer.Ordinal))
+                .Distinct();
+
+            foreach (var library in libraries)
             {
-                var entry = SnapshotRows
-                    .Where(kv => kv.Key.Library == library)
-                    .Select(kv => kv.Value)
-                    .FirstOrDefault();
-                if (entry is not null)
-                    sb.AppendLine($"| {library} {SnapshotMarker} | {entry.Version} | snapshot ({LibrarySnapshot.Describe(entry)}) |");
+                var measured = LiveMethods.Any(k => k.Library == library);
+                var replayed = SnapshotRows.Where(kv => kv.Key.Library == library).Select(kv => kv.Value).ToList();
+
+                if (replayed.Count == 0)
+                {
+                    sb.AppendLine($"| {library} | {referenced[library]} | {(measured ? "this run" : "not measured")} |");
+                    continue;
+                }
+
+                // A library that ran for some methods only still reports its referenced version; one
+                // that did not run at all reports the version its carried-over numbers came from.
+                var provenance = LibrarySnapshot.Describe(replayed[0]);
+                if (measured)
+                    sb.AppendLine($"| {library} | {referenced[library]} | this run, {replayed.Count} method(s) from snapshot ({provenance}) |");
+                else
+                    sb.AppendLine($"| {library} {SnapshotMarker} | {replayed[0].Version} | snapshot ({provenance}) |");
             }
 
             sb.AppendLine();
@@ -480,10 +548,10 @@ namespace XLBench
             var sb = new StringBuilder();
             sb.AppendLine(
                 $"> {SnapshotMarker} **Carried over from an earlier run.** The rows and chart points below " +
-                "marked with this symbol were not measured here — the library is commercial and needs a " +
-                "licence key this run did not have — so they are replayed from `snapshots/`. Compare them " +
-                "as indicative rather than like-for-like, and see the repository README for how to refresh " +
-                "a snapshot.");
+                "marked with this symbol were not re-measured in this run (they were filtered out, or the " +
+                "library needs a licence this run lacked), so they are replayed from `snapshots/`. Compare " +
+                "them as indicative rather than like-for-like unless the line below says same hardware, and " +
+                "see the repository README for how to refresh a snapshot.");
             sb.AppendLine(">");
 
             foreach (var library in libraries)
@@ -554,7 +622,8 @@ namespace XLBench
             {
                 if (entry.TableRow is not { Length: > 0 } row) continue;
                 if (entry.TableHeader is not { } storedHeader) continue;
-                if (!byMethod.TryGetValue(method, out var list)) continue;
+                if (!byMethod.TryGetValue(method, out var list))
+                    byMethod[method] = list = [];
 
                 if (ProjectOntoColumns(row, storedHeader, headers) is not { } projected)
                 {
@@ -566,7 +635,9 @@ namespace XLBench
                 }
                 row = projected;
 
-                var liveUnit = UnitOf(SnapshotRecorder.SplitRow(list[0]).ElementAtOrDefault(meanCol));
+                var liveUnit = list.Count > 0
+                    ? UnitOf(SnapshotRecorder.SplitRow(list[0]).ElementAtOrDefault(meanCol))
+                    : null;
                 var snapshotUnit = UnitOf(SnapshotRecorder.SplitRow(row).ElementAtOrDefault(meanCol));
                 if (meanCol >= 0 && liveUnit is not null && snapshotUnit is not null && liveUnit != snapshotUnit)
                 {
@@ -713,14 +784,15 @@ namespace XLBench
 
         private static void WriteChartData(string docsDir, IReadOnlyList<Scenario> scenarios)
         {
-            // Snapshotted libraries are absent from LibraryVersions (they did not run), but the
-            // chart page derives its canonical library order — and therefore its colour
-            // assignment and legend — from this dictionary, so they have to appear here too.
+            // Libraries absent from LibraryVersions (IronXL, an unlicensed Telerik) have to appear
+            // here too: the chart page derives its canonical library order, and therefore its colour
+            // assignment and legend, from this dictionary.
             var versions = LibraryVersions.All.ToDictionary(x => x.Library, x => x.Version);
             var snapshots = new Dictionary<string, string>();
             foreach (var (key, entry) in SnapshotRows)
             {
-                versions[key.Library] = entry.Version;
+                if (!LiveMethods.Any(k => k.Library == key.Library))
+                    versions[key.Library] = entry.Version;
                 snapshots[key.Library] = LibrarySnapshot.Describe(entry);
             }
 
