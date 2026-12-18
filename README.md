@@ -723,7 +723,7 @@ Two checks prevent an incompatible snapshot row from being used in a table:
 * the table columns must still match,
 * the `Mean` unit must still match.
 
-Publishing also refuses stale carried-over numbers. A replayed result is stale when its host, .NET runtime or job differs from this run, or its library version no longer matches the one in the csproj. The run then prints each stale library and method with the reasons, exits non-zero, and writes nothing. Re-run those libraries (or the full suite), or set `XLBENCH_ALLOW_STALE=1` (`-AllowStale`) to publish them anyway. IronXL, and Telerik without a licence, are exempt because they cannot be re-measured without a key. A CI run only warns.
+Publishing also refuses stale carried-over numbers. A replayed result is stale when its host, .NET runtime or job differs from this run, or its library version no longer matches the one in the csproj. The run then prints each stale library and method with the reasons, exits non-zero, and writes nothing. Re-run those libraries (or the full suite), or set `XLBENCH_ALLOW_STALE=1` (`-AllowStale`) to publish them anyway. It also refuses a run that leaves out a library with no snapshot yet, which would otherwise drop that library from the page, so the first run after a fresh clone must be a full one. IronXL, and Telerik without a licence, are exempt because they cannot be re-measured without a key. A CI run only warns.
 
 Chart values are stored separately in milliseconds.
 
