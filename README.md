@@ -702,28 +702,28 @@ This keeps IronXL visible in the comparison without requiring every contributor 
 
 ### How snapshots work
 
-A run **with** a valid key measures IronXL (in `src/XLBench.IronXL`) and updates `snapshots/ironxl.json`.
+Every library has its own file in `snapshots/` (`closedxml.json`, `openxml-sdk.json`, `ironxl.json`, and so on). An authoritative run (one that writes `docs/results.md`) saves each library it measured. CI runs never write snapshots. IronXL is the exception to "the main project saves": it is measured by `src/XLBench.IronXL`, which writes `snapshots/ironxl.json`.
 
-The snapshot stores:
+A snapshot entry stores:
 
 * timings,
 * allocations,
 * BenchmarkDotNet table rows,
-* IronXL version,
-* machine information,
+* the library version,
+* machine information and the .NET runtime,
 * job,
 * capture time.
 
-The main project never measures IronXL. It inserts the saved results into the generated tables and charts.
-
-Snapshot values are marked **⧗**.
+When a run does not measure a library or a method (it was filtered out, or needs a licence the run lacked), the published tables and charts replay its snapshot instead. Replayed values are marked **⧗**. This is what makes a partial run possible after a library bump: re-run only the bumped libraries and the rest are carried over.
 
 Partial runs update only the methods that were measured.
 
-Two checks prevent an incompatible snapshot row from being used:
+Two checks prevent an incompatible snapshot row from being used in a table:
 
 * the table columns must still match,
 * the `Mean` unit must still match.
+
+Publishing also refuses stale carried-over numbers. A replayed result is stale when its host, .NET runtime or job differs from this run, or its library version no longer matches the one in the csproj. The run then prints each stale library and method with the reasons, exits non-zero, and writes nothing. Re-run those libraries (or the full suite), or set `XLBENCH_ALLOW_STALE=1` (`-AllowStale`) to publish them anyway. IronXL, and Telerik without a licence, are exempt because they cannot be re-measured without a key. A CI run only warns.
 
 Chart values are stored separately in milliseconds.
 
@@ -741,9 +741,9 @@ dotnet run -c Release --project src/XLBench.IronXL -- --filter '*Read*'
 dotnet run -c Release --project src/XLBench
 ```
 
-Afterwards, commit both `docs/` and `snapshots/ironxl.json`.
+Afterwards, commit both `docs/` and the refreshed `snapshots/*.json`.
 
-Snapshots may come from different hardware and may become stale after an IronXL version update. The generated page clearly marks them as snapshots.
+IronXL snapshots may come from different hardware and may become stale after an IronXL version update. The generated page marks every carried-over number as a snapshot.
 
 ### Report findings
 
@@ -827,11 +827,7 @@ The licensing task also contacts Telerik during the build.
 
 ### Snapshots
 
-Telerik results are not currently stored in `snapshots/`.
-
-A licensed run includes Telerik. An unlicensed run simply leaves it out.
-
-It could be added to the existing snapshot system later if required.
+A licensed authoritative run stores Telerik in `snapshots/telerik.json` like any other library. An unlicensed run cannot re-measure it, so it replays that snapshot (marked **⧗**) without the stale-guard failure.
 
 ### Telerik API notes
 
@@ -924,7 +920,7 @@ If an output workbook is already open in Excel, saving is skipped with a warning
 * IronXL snapshot numbers may have been measured on another machine and are marked **⧗**.
 * IronXL builds the conditional-format rule but fails to save the requested fill colour.
 * Telerik's report benchmark has high variance because it allocates around 430 MB per operation and triggers Gen2 collections. Its result should be read as roughly **160 ms ±25 ms**, not as an exact value.
-* Telerik results only appear when the run is licensed.
+* Telerik is only measured when the run is licensed; otherwise its snapshot is replayed.
 * XLBench uses the latest stable release of each library.
 
 ## Best-effort implementations
@@ -966,6 +962,11 @@ Documentation corrections are also welcome. If a capability or API note is wrong
 
 # Run part of the suite
 ./scripts/run-benchmarks.ps1 -Filter '*Write*'
+
+# Re-run only some libraries (after a bump) and carry the rest over from snapshots/.
+# Include one unchanged library as a control. Names: ClosedXML, EPPlus, OpenXML, NPOI,
+# MiniExcel, Sylvan, XLibur, OfficeIMO, Telerik, IronXL.
+./scripts/run-benchmarks.ps1 -FullFidelity -Library XLibur,MiniExcel,OpenXML
 ./scripts/run-benchmarks.ps1 -Filter '*Read*' -Job short
 
 # BenchmarkDotNet's normal higher-accuracy settings
@@ -1106,10 +1107,11 @@ src/XLBench/
   Data/EditData.cs               # edit data and source workbook
   Data/InsertData.cs             # insert scenario
   Data/SavedSheet.cs             # reads saved cells directly from OOXML
-  Data/LibrarySnapshot.cs        # saved results for licence-gated libraries
+  Data/LibrarySnapshot.cs        # saved results per library, carried into runs that skip it
+  Data/SnapshotStaleness.cs      # why a snapshot is not comparable with the current run
 
   Data/PregeneratedInputs.cs     # scenario workbooks handed to XLBench.IronXL via inputs/
-  Data/SnapshotRecorder.cs       # writes snapshots (used by XLBench.IronXL)
+  Data/SnapshotRecorder.cs       # writes snapshots (also used by XLBench.IronXL)
 
   Libraries/EpPlusLicense.cs
   Libraries/TelerikLicense.cs
@@ -1129,7 +1131,7 @@ src/XLBench.IronXL/              # IronXL benchmarks, in a separate project (see
 
 tools/charts-app/                 # the interactive charts page (Preact + TypeScript), built to docs/charts.html
 docs/                            # GitHub Pages content
-snapshots/                       # saved results for licence-gated libraries
+snapshots/                       # last measurement of each library, replayed by partial runs
 scripts/run-benchmarks.ps1       # run benchmarks and publish results
 scripts/update-libraries.ps1     # check and update NuGet packages
 ```

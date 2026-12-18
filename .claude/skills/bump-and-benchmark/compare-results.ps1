@@ -16,7 +16,8 @@
 .NOTES
     A time swing is only flagged when it also exceeds the two runs' combined Error, so noise on
     a wide-error row is not reported as a regression. Rows replayed from snapshots/ (marked
-    snapshot) were not measured in one or both runs and are never flagged.
+    snapshot) were not re-measured in one or both runs (a partial run carries unchanged libraries
+    over) and are never flagged.
 
     SIGNIFICANT marks a swing on a library whose version changed. drift marks a swing on a
     library whose version did not, which points at the host (thermals, background load, runtime
