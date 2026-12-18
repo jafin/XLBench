@@ -470,15 +470,33 @@ namespace XLBench
                 .OrderBy(x => x.Library, StringComparer.Ordinal)
                 .ThenBy(x => x.Method, StringComparer.Ordinal)
                 .ToList();
-            if (stale.Count == 0) return true;
+
+            // A referenced library with neither live rows nor a snapshot would silently vanish from
+            // the page, e.g. the first partial run before a full run has committed its snapshots.
+            var missing = LibraryVersions.All
+                .Select(x => x.Library)
+                .Where(l => !IsLicenceGated(l)
+                            && !LiveMethods.Any(k => k.Library == l)
+                            && !SnapshotRows.Keys.Any(k => k.Library == l))
+                .ToList();
+            if (stale.Count == 0 && missing.Count == 0) return true;
 
             var allowed = Environment.GetEnvironmentVariable("XLBENCH_ALLOW_STALE") == "1";
             var blocking = IsAuthoritative && !allowed;
-            Console.WriteLine(
-                $"[XLBench] {(blocking ? "ERROR" : "WARNING")}: {stale.Count} replayed result(s) are stale " +
-                "and not comparable with this run:");
-            foreach (var (library, method, reasons) in stale)
-                Console.WriteLine($"  {library}.{method}: {string.Join("; ", reasons)}");
+            var level = blocking ? "ERROR" : "WARNING";
+            if (stale.Count > 0)
+            {
+                Console.WriteLine(
+                    $"[XLBench] {level}: {stale.Count} replayed result(s) are stale and not comparable with this run:");
+                foreach (var (library, method, reasons) in stale)
+                    Console.WriteLine($"  {library}.{method}: {string.Join("; ", reasons)}");
+            }
+            if (missing.Count > 0)
+            {
+                Console.WriteLine(
+                    $"[XLBench] {level}: not measured and no snapshot, so absent from the results: {string.Join(", ", missing)}. " +
+                    "Run the full suite once to create their snapshots.");
+            }
 
             if (!blocking) return true;
 
