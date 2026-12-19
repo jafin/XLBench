@@ -1,0 +1,122 @@
+{
+  "library": "Telerik",
+  "methods": {
+    "EditAndRecalculate": {
+      "version": "2026.4.1207.100",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 6064.721178571428,
+      "allocMb": 16593.53968811035,
+      "errorMs": 100.73419123560791,
+      "stdDevMs": 89.29823673926498,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| Telerik     | TelerikEditBenchmarks       | EditAndRecalculate          |  6,064.7212 ms | 100.7342 ms |    89.2982 ms |  6,059.4308 ms | 1051000.0000 | 245000.0000 | 81000.0000 | 16593.54 MB |"
+    },
+    "InsertColumnsAndRecalculate": {
+      "version": "2026.4.1207.100",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 177.80275945945945,
+      "allocMb": 272.74620819091797,
+      "errorMs": 3.497284401687468,
+      "stdDevMs": 5.93865480566187,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| Telerik     | TelerikInsertBenchmarks     | InsertColumnsAndRecalculate |    177.8028 ms |   3.4973 ms |     5.9387 ms |    177.1584 ms |   17000.0000 |   6000.0000 |  2000.0000 |   272.75 MB |"
+    },
+    "OpenAmendPropertiesAndSave": {
+      "version": "2026.4.1207.100",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 91.09773813131314,
+      "allocMb": 182.7271270751953,
+      "errorMs": 2.3677811898104957,
+      "stdDevMs": 6.944292856006209,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| Telerik     | TelerikReadBenchmarks       | OpenAmendPropertiesAndSave  |     91.0977 ms |   2.3678 ms |     6.9443 ms |     90.8921 ms |   10500.0000 |    750.0000 |   500.0000 |   182.73 MB |"
+    },
+    "CreateStockReport": {
+      "version": "2026.4.1207.100",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 164.66053608247424,
+      "allocMb": 427.5423889160156,
+      "errorMs": 6.5484675645334205,
+      "stdDevMs": 18.99829318161012,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| Telerik     | TelerikReportBenchmarks     | CreateStockReport           |    164.6605 ms |   6.5485 ms |    18.9983 ms |    163.0128 ms |   28000.0000 |   8000.0000 |  3000.0000 |   427.54 MB |"
+    },
+    "OpenAndReadAllSheets": {
+      "version": "2026.4.1207.100",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 2635.8104904761904,
+      "allocMb": 2377.766571044922,
+      "errorMs": 49.687514998853125,
+      "stdDevMs": 114.16533710649054,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| Telerik     | TelerikSheetsBenchmarks     | OpenAndReadAllSheets        |  2,635.8105 ms |  49.6875 ms |   114.1653 ms |  2,612.7465 ms |  143000.0000 |  22000.0000 |  5000.0000 |  2377.77 MB |"
+    },
+    "FillTemplateAndSave": {
+      "version": "2026.4.1207.100",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 470.1784903225806,
+      "allocMb": 853.4420013427734,
+      "errorMs": 9.339053015759303,
+      "stdDevMs": 26.49334090110957,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| Telerik     | TelerikTemplateBenchmarks   | FillTemplateAndSave         |    470.1785 ms |   9.3391 ms |    26.4933 ms |    467.0761 ms |   54000.0000 |  12000.0000 |  3000.0000 |   853.44 MB |"
+    },
+    "CreateAndSave": {
+      "version": "2026.4.1207.100",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 1892.727457142857,
+      "allocMb": 1999.1169052124023,
+      "errorMs": 37.165849940941754,
+      "stdDevMs": 44.2433044820408,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| Telerik     | TelerikWriteBenchmarks      | CreateAndSave               |  1,892.7275 ms |  37.1658 ms |    44.2433 ms |  1,893.2962 ms |  124000.0000 |  14000.0000 |  5000.0000 |  1999.12 MB |"
+    },
+    "OpenRecalculateAndSave": {
+      "version": "2026.4.1207.100",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 10616.722982142857,
+      "allocMb": 5591.373649597168,
+      "errorMs": 206.40734619817295,
+      "stdDevMs": 296.02327274491637,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| Telerik     | TelerikReadBenchmarks       | OpenRecalculateAndSave      | 10,616.7230 ms | 206.4073 ms |   296.0233 ms | 10,628.2330 ms |  330000.0000 |  83000.0000 |  7000.0000 |  5591.37 MB |"
+    },
+    "OpenAndReadAll": {
+      "version": "2026.4.1207.100",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 6204.45258902439,
+      "allocMb": 3934.6841735839844,
+      "errorMs": 123.9354910990703,
+      "stdDevMs": 328.65936482848844,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| Telerik     | TelerikReadBenchmarks       | OpenAndReadAll              |  6,204.4526 ms | 123.9355 ms |   328.6594 ms |  6,157.1688 ms |  239000.0000 |  48000.0000 |  6000.0000 |  3934.68 MB |"
+    }
+  }
+}

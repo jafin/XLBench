@@ -1,0 +1,44 @@
+{
+  "library": "Sylvan",
+  "methods": {
+    "OpenAndReadAll": {
+      "version": "0.5.8",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 338.48340909090905,
+      "allocMb": 27.296646118164062,
+      "errorMs": 9.48054127139571,
+      "stdDevMs": 27.804788426119035,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| Sylvan      | SylvanReadBenchmarks        | OpenAndReadAll              |    338.4834 ms |   9.4805 ms |    27.8048 ms |    334.6194 ms |    1000.0000 |           - |          - |     27.3 MB |"
+    },
+    "OpenAndReadAllSheets": {
+      "version": "0.5.8",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 123.0093,
+      "allocMb": 21.59705352783203,
+      "errorMs": 4.378259759626912,
+      "stdDevMs": 12.909398622090823,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| Sylvan      | SylvanSheetsBenchmarks      | OpenAndReadAllSheets        |    123.0093 ms |   4.3783 ms |    12.9094 ms |    122.5165 ms |    1000.0000 |           - |          - |     21.6 MB |"
+    },
+    "CreateAndSave": {
+      "version": "0.5.8",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 46.89406981818182,
+      "allocMb": 13.273359298706055,
+      "errorMs": 1.2490078089217709,
+      "stdDevMs": 3.6827279724603112,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| Sylvan      | SylvanWriteBenchmarks       | CreateAndSave               |     46.8941 ms |   1.2490 ms |     3.6827 ms |     46.2340 ms |    1818.1818 |   1727.2727 |  1545.4545 |    13.27 MB |"
+    }
+  }
+}
