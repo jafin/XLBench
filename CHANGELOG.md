@@ -5,6 +5,28 @@ Significant performance swings between published full-fidelity runs. A swing is 
 as caused by a version bump only when it is larger than the drift seen in libraries whose version
 did not change in the same run.
 
+## 2026-12-19 — Bump XLibur, EPPlus, NPOI and Telerik
+
+The first bump published from a partial run. Only the four bumped libraries were re-measured
+(`run-benchmarks.ps1 -FullFidelity -Library EPPlus,NPOI,Telerik,XLibur`, 54 benchmarks in 55 min).
+The others were carried over from their snapshots, taken earlier the same day on the same host.
+No unchanged control library was run, so this run has no drift measurement of its own.
+
+**Versions:** XLibur 0.910.0 → 0.951.0, EPPlus 8.7.3 → 8.7.4, NPOI 2.8.1 → 2.8.2,
+Telerik.Documents.Spreadsheet and .FormatProviders.OpenXml 2026.4.1207 → 2026.4.1214. Held back: none.
+**Not measured:** ClosedXML 0.105.1, OpenXML SDK 3.5.1, MiniExcel 2.0.1, Sylvan 0.5.8 and OfficeIMO
+3.6.2, carried over from snapshots taken on 2026-12-19 with the same versions. IronXL is replayed from
+the 2026.8.1 snapshot (no licence key); the pinned version is 2026.12.1.
+**Environment:** unchanged (same host, Windows 10.0.26300.10253, .NET 10.0.16, SDK 10.0.405).
+
+### Significant swings
+
+None attributable to a bump. Ten rows on bumped libraries moved 10–25% in time, from NPOI
+`CreateStockReport` −18% to NPOI `ChangePricesAndRecalculate` +25%, with no change in allocation.
+Earlier the same day, re-measuring unchanged versions moved timings by up to ±27% on this host, and
+EPPlus and NPOI `ChangePricesAndRecalculate` swung −26% and −22% then, against +22% and +25% now.
+All ten are within that noise.
+
 ## 2026-12-11 — Bump XLibur, MiniExcel, Telerik and IronXL
 
 This is the first publish since #76. It adds the five Mixed scenarios (`WriteFormulaColumnAndSave`,
