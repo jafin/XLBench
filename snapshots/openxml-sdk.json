@@ -1,0 +1,122 @@
+{
+  "library": "OpenXML SDK",
+  "methods": {
+    "EditAndRecalculate": {
+      "version": "3.5.1",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 29.70878614285714,
+      "allocMb": 9.800439834594727,
+      "errorMs": 0.8954473454737113,
+      "stdDevMs": 2.6402468931624687,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| OpenXML SDK | OpenXmlEditBenchmarks       | EditAndRecalculate          |     29.7088 ms |   0.8954 ms |     2.6402 ms |     30.0066 ms |     714.2857 |    571.4286 |   142.8571 |      9.8 MB |"
+    },
+    "InsertColumnsAndRecalculate": {
+      "version": "3.5.1",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 32.786366666666666,
+      "allocMb": 13.046191215515137,
+      "errorMs": 0.33712746562537443,
+      "stdDevMs": 0.28151670244508653,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| OpenXML SDK | OpenXmlInsertBenchmarks     | InsertColumnsAndRecalculate |     32.7864 ms |   0.3371 ms |     0.2815 ms |     32.6704 ms |    1066.6667 |    933.3333 |   400.0000 |    13.05 MB |"
+    },
+    "OpenAmendPropertiesAndSave": {
+      "version": "3.5.1",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 0.40638346240234374,
+      "allocMb": 0.34229183197021484,
+      "errorMs": 0.00865116648263131,
+      "stdDevMs": 0.025508161416141227,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| OpenXML SDK | OpenXmlReadBenchmarks       | OpenAmendPropertiesAndSave  |      0.4064 ms |   0.0087 ms |     0.0255 ms |      0.4100 ms |      28.3203 |     18.0664 |    14.6484 |     0.34 MB |"
+    },
+    "CreateStockReport": {
+      "version": "3.5.1",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 10.100604971590908,
+      "allocMb": 4.9205322265625,
+      "errorMs": 0.21171415878699737,
+      "stdDevMs": 0.6209210237444183,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| OpenXML SDK | OpenXmlReportBenchmarks     | CreateStockReport           |     10.1006 ms |   0.2117 ms |     0.6209 ms |      9.9740 ms |     375.0000 |    359.3750 |   187.5000 |     4.92 MB |"
+    },
+    "OpenAndReadAllSheets": {
+      "version": "3.5.1",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 568.2393581632654,
+      "allocMb": 162.81405639648438,
+      "errorMs": 14.908509762186007,
+      "stdDevMs": 43.48882590569278,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| OpenXML SDK | OpenXmlSheetsBenchmarks     | OpenAndReadAllSheets        |    568.2394 ms |  14.9085 ms |    43.4888 ms |    557.2542 ms |   11000.0000 |   6000.0000 |  1000.0000 |   162.81 MB |"
+    },
+    "FillTemplateAndSave": {
+      "version": "3.5.1",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 23.64506546875,
+      "allocMb": 13.48055648803711,
+      "errorMs": 0.5948684276151187,
+      "stdDevMs": 1.7539831077620525,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| OpenXML SDK | OpenXmlTemplateBenchmarks   | FillTemplateAndSave         |     23.6451 ms |   0.5949 ms |     1.7540 ms |     23.2333 ms |    1187.5000 |   1125.0000 |   500.0000 |    13.48 MB |"
+    },
+    "CreateAndSave": {
+      "version": "3.5.1",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 218.10936258503403,
+      "allocMb": 134.19140911102295,
+      "errorMs": 5.637110490374644,
+      "stdDevMs": 16.443717087596507,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| OpenXML SDK | OpenXmlWriteBenchmarks      | CreateAndSave               |    218.1094 ms |   5.6371 ms |    16.4437 ms |    220.0183 ms |    9000.0000 |   2333.3333 |  2333.3333 |   134.19 MB |"
+    },
+    "OpenRecalculateAndSave": {
+      "version": "3.5.1",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 4844.961682417583,
+      "allocMb": 906.2640075683594,
+      "errorMs": 137.63865918464057,
+      "stdDevMs": 385.95358499699677,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| OpenXML SDK | OpenXmlReadBenchmarks       | OpenRecalculateAndSave      |  4,844.9617 ms | 137.6387 ms |   385.9536 ms |  4,753.0293 ms |   54000.0000 |  44000.0000 |  5000.0000 |   906.26 MB |"
+    },
+    "OpenAndReadAll": {
+      "version": "3.5.1",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 1471.9567353846155,
+      "allocMb": 633.1954193115234,
+      "errorMs": 29.14185952674861,
+      "stdDevMs": 68.11816222093285,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| OpenXML SDK | OpenXmlReadBenchmarks       | OpenAndReadAll              |  1,471.9567 ms |  29.1419 ms |    68.1182 ms |  1,469.5681 ms |   40000.0000 |   6000.0000 |  1000.0000 |    633.2 MB |"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "library": "MiniExcel",
+  "methods": {
+    "OpenAndReadAll": {
+      "version": "2.0.1",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 642.82035,
+      "allocMb": 226.36700439453125,
+      "errorMs": 30.68944486740776,
+      "stdDevMs": 84.52765008034936,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| MiniExcel   | MiniExcelReadBenchmarks     | OpenAndReadAll              |    642.8203 ms |  30.6894 ms |    84.5277 ms |    599.7864 ms |   14000.0000 |   3000.0000 |  1000.0000 |   226.37 MB |"
+    },
+    "OpenAndReadAllSheets": {
+      "version": "2.0.1",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 1405.867776,
+      "allocMb": 499.7221374511719,
+      "errorMs": 62.210038358628985,
+      "stdDevMs": 183.4277150187948,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| MiniExcel   | MiniExcelSheetsBenchmarks   | OpenAndReadAllSheets        |  1,405.8678 ms |  62.2100 ms |   183.4277 ms |  1,458.5355 ms |   31000.0000 |  10000.0000 |          - |   499.72 MB |"
+    },
+    "CreateAndSave": {
+      "version": "2.0.1",
+      "capturedUtc": "2026-12-19T02:11:58.2296029Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 67.52803166666664,
+      "allocMb": 81.81393718719482,
+      "errorMs": 1.6183400842723616,
+      "stdDevMs": 4.771712598377269,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean           | Error       | StdDev        | Median         | Gen0         | Gen1        | Gen2       | Allocated   |",
+      "tableRow": "| MiniExcel   | MiniExcelWriteBenchmarks    | CreateAndSave               |     67.5280 ms |   1.6183 ms |     4.7717 ms |     66.7218 ms |    5333.3333 |   1333.3333 |  1333.3333 |    81.81 MB |"
+    }
+  }
+}
