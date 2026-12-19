@@ -76,6 +76,8 @@ Each library uses its normal API:
 
 Random `Cell(row, col)` access is avoided where it is not the library's normal usage pattern.
 
+OfficeIMO's result measures a streaming read, not an editable workbook. `ExcelDocument.Load` keeps the package unopened, and `EnumerateCells()` streams the values from a read-only snapshot of the worksheet XML. Its editable cell model is never built. Compare it with MiniExcel, Sylvan and the OpenXML SDK. ClosedXML, XLibur, EPPlus, NPOI and Telerik load every cell into an editable model before the read. Once an OfficeIMO workbook is edited, enumeration reads the edited cells instead. A ShortRun probe on 2026-12-19 measured one `SetValue` followed by `EnumerateCells()` at about 1.45 s and 549 MB, against about 210 ms and 51 MB for this benchmark. The same applies to `OpenAndReadAllSheets`.
+
 #### `OpenRecalculateAndSave`
 
 Opens the same workbook as `OpenAndReadAll` and measures the whole round trip:

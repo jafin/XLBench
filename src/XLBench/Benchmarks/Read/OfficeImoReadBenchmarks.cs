@@ -6,10 +6,13 @@ using XLBench.Data;
 namespace XLBench.Benchmarks.Read;
 
 /// <summary>
-/// Both benchmarks open the workbook as an editable <c>ExcelDocument</c>, like the other
-/// object-model libraries. <see cref="OpenAndReadAll"/> walks the sheet with
-/// <c>ExcelSheet.EnumerateCells()</c>, which streams the non-empty cells without probing every
-/// coordinate in the used range — the counterpart of ClosedXML's <c>CellsUsed()</c>.
+/// Both benchmarks open the workbook with <c>ExcelDocument.Load</c>, OfficeIMO's normal entry point.
+/// <see cref="OpenAndReadAll"/> walks the sheet with <c>ExcelSheet.EnumerateCells()</c>. That makes
+/// it a streaming read, not a read of an editable model: <c>Load</c> keeps the package unopened, and
+/// <c>EnumerateCells()</c> streams the values from a read-only snapshot of the worksheet XML without
+/// building OfficeIMO's cell model. Compare it with MiniExcel and Sylvan, not with ClosedXML's
+/// <c>CellsUsed()</c>, which walks a model the load has already built. Once the workbook has been
+/// edited, enumeration reads the edited cells instead and costs several times more.
 ///
 /// <para>OfficeIMO also has a forward-only <c>ExcelDocument.OpenDataReader</c>, closer in kind to
 /// MiniExcel's reader. It is not used here because it answers a different question: rows through
