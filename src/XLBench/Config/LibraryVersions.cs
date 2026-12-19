@@ -1,3 +1,5 @@
+extern alias XLiburOpenXml;
+
 using System.Reflection;
 
 namespace XLBench.Config;
@@ -23,6 +25,7 @@ public static class LibraryVersions
         ("Sylvan", VersionOf(typeof(Sylvan.Data.Excel.ExcelDataReader))),
             ("XLibur", VersionOf(typeof(XLibur.Excel.XLWorkbook))),
             ("OfficeIMO", VersionOf(typeof(OfficeIMO.Excel.ExcelDocument))),
+            ("XLibur OpenXML", VersionOf(typeof(XLiburOpenXml::DocumentFormat.OpenXml.Packaging.SpreadsheetDocument))),
         ];
 
         // Telerik, like IronXL, is only "under test" when it is licensed — unlicensed it

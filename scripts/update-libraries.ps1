@@ -65,6 +65,9 @@ $librariesUnderTest = @(
     'Sylvan.Data.Excel'
     'Sylvan.Data'
     'XLibur.Bundle'
+    # XLibur's OpenXML SDK fork: two packages, versioned in lockstep.
+    'XLibur.DocumentFormat.OpenXml'
+    'XLibur.DocumentFormat.OpenXml.Framework'
     'OfficeIMO.Excel'
     'IronXL.Excel'
     # Two packages, one library: the RadSpreadProcessing model and its .xlsx format provider.
@@ -83,6 +86,8 @@ $libraryNames = @{
     'Sylvan.Data.Excel'                                      = 'Sylvan'
     'Sylvan.Data'                                            = 'Sylvan'
     'XLibur.Bundle'                                          = 'XLibur'
+    'XLibur.DocumentFormat.OpenXml'                          = 'XLiburOpenXml'
+    'XLibur.DocumentFormat.OpenXml.Framework'                = 'XLiburOpenXml'
     'OfficeIMO.Excel'                                        = 'OfficeIMO'
     'IronXL.Excel'                                           = 'IronXL'
     'Telerik.Documents.Spreadsheet'                          = 'Telerik'

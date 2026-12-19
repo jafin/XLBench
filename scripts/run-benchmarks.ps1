@@ -10,8 +10,8 @@
 
 .PARAMETER Library
     Re-run only these libraries, by name (case-insensitive): ClosedXML, EPPlus, OpenXML
-    (also OpenXmlSdk or "OpenXML SDK"), NPOI, MiniExcel, Sylvan, XLibur, OfficeIMO, Telerik,
-    IronXL. Every library not listed is carried over from its last measurement in snapshots/
+    (also OpenXmlSdk or "OpenXML SDK"), NPOI, MiniExcel, Sylvan, XLibur, "XLibur OpenXML",
+    OfficeIMO, Telerik, IronXL. Every library not listed is carried over from its last measurement in snapshots/
     and marked in the results, so a library bump does not need the full suite (about 2.5 hours at -FullFidelity).
 
     Include at least one library that did not change as a control: the main project needs a
@@ -112,6 +112,7 @@ $libraryPrefixes = [ordered]@{
     'xlibur'     = @{ Name = 'XLibur';      Prefix = 'XLibur' }
     'officeimo'  = @{ Name = 'OfficeIMO';   Prefix = 'OfficeImo' }
     'telerik'    = @{ Name = 'Telerik';     Prefix = 'Telerik' }
+    'xliburopenxml' = @{ Name = 'XLibur OpenXML'; Prefix = 'XlOpenXml' }
     'ironxl'     = @{ Name = 'IronXL';      Prefix = 'IronXl' }
 }
 
@@ -136,7 +137,8 @@ if ($Library.Count -gt 0) {
     if (-not ($selected | Where-Object { $_.Name -ne 'IronXL' })) {
         throw 'Include at least one library besides IronXL as a control: the main project needs a live run for the environment block.'
     }
-    $filterGlobs = @($selected | ForEach-Object { "*$($_.Prefix)*" })
+    # Anchored on the class name: a bare *OpenXml* would also select XlOpenXml*.
+    $filterGlobs = @($selected | ForEach-Object { "*.$($_.Prefix)*" })
 }
 $runIronXl = $env:XLBENCH_IRONXL_KEY -and ($selected.Count -eq 0 -or ($selected | Where-Object { $_.Name -eq 'IronXL' }))
 

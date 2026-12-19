@@ -21,6 +21,7 @@ internal static class ReadArtifacts
         var npoi = new NpoiReadBenchmarks();
         var officeImo = new OfficeImoReadBenchmarks();
         var openXml = new OpenXmlReadBenchmarks();
+        var xlOpenXml = new XlOpenXmlReadBenchmarks();
         var sylvan = new SylvanReadBenchmarks();
         var miniExcel = new MiniExcelReadBenchmarks();
         var telerik = new TelerikReadBenchmarks();
@@ -33,6 +34,7 @@ internal static class ReadArtifacts
             new("NPOI", npoi.Setup, npoi.ColumnO, npoi.OpenAndReadAll, npoi.SetupRecalculate),
             new("OfficeIMO", officeImo.Setup, officeImo.ColumnO, officeImo.OpenAndReadAll, officeImo.SetupRecalculate),
             new("OpenXML SDK", openXml.Setup, openXml.ColumnO, openXml.OpenAndReadAll, openXml.SetupRecalculate),
+            new("XLibur OpenXML", xlOpenXml.Setup, xlOpenXml.ColumnO, xlOpenXml.OpenAndReadAll, xlOpenXml.SetupRecalculate),
             new("Sylvan", sylvan.Setup, sylvan.ColumnO, sylvan.OpenAndReadAll, null),
             new("MiniExcel", miniExcel.Setup, miniExcel.ColumnO, miniExcel.OpenAndReadAll, null),
             new("Telerik", telerik.Setup, telerik.ColumnO, telerik.OpenAndReadAll, telerik.SetupRecalculate),
