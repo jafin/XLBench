@@ -73,6 +73,7 @@ public static class TemplateArtifacts
             ("EPPlus", "epplus", EpPlusTemplateBenchmarks.WriteArtifact),
             ("NPOI", "npoi", NpoiTemplateBenchmarks.WriteArtifact),
             ("OpenXML SDK", "openxml", OpenXmlTemplateBenchmarks.WriteArtifact),
+            ("XLibur OpenXML", "xlibur-openxml", XlOpenXmlTemplateBenchmarks.WriteArtifact),
             ("XLibur", "xlibur", XLiburTemplateBenchmarks.WriteArtifact),
             ("OfficeIMO", "officeimo", OfficeImoTemplateBenchmarks.WriteArtifact),
             ("Telerik", "telerik", TelerikTemplateBenchmarks.WriteArtifact),

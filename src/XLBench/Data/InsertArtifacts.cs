@@ -54,6 +54,7 @@ public static class InsertArtifacts
             ("EPPlus", "epplus", EpPlusInsertBenchmarks.WriteArtifact),
             ("NPOI", "npoi", NpoiInsertBenchmarks.WriteArtifact),
             ("OpenXML SDK", "openxml", OpenXmlInsertBenchmarks.WriteArtifact),
+            ("XLibur OpenXML", "xlibur-openxml", XlOpenXmlInsertBenchmarks.WriteArtifact),
             ("XLibur", "xlibur", XLiburInsertBenchmarks.WriteArtifact),
             ("OfficeIMO", "officeimo", OfficeImoInsertBenchmarks.WriteArtifact),
             ("Telerik", "telerik", TelerikInsertBenchmarks.WriteArtifact),

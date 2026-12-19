@@ -48,6 +48,7 @@ public static class SheetsArtifacts
             }),
             ("NPOI", NpoiSheetsBenchmarks.Read),
             ("OpenXML SDK", OpenXmlSheetsBenchmarks.Read),
+            ("XLibur OpenXML", XlOpenXmlSheetsBenchmarks.Read),
             ("MiniExcel", MiniExcelSheetsBenchmarks.Read),
             ("Sylvan", SylvanSheetsBenchmarks.Read),
             ("XLibur", XLiburSheetsBenchmarks.Read),

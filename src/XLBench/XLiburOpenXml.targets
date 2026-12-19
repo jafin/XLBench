@@ -1,0 +1,54 @@
+<Project>
+
+  <!--
+    XLibur's fork of the OpenXML SDK runs the same benchmarks as the official SDK. Both packages use the
+    DocumentFormat.OpenXml namespaces, so XLBench.csproj references the fork under an extern alias, and
+    its benchmark classes are generated from Benchmarks/**/OpenXml*Benchmarks.cs at build time: SDK
+    references are rewritten to the alias, the class prefix becomes XlOpenXml (LibraryNames maps it), and
+    the "OpenXML SDK" / "openxml" literals become "XLibur OpenXML" / "xlibur-openxml".
+    Edit the OpenXml sources; the generated copies follow.
+  -->
+  <ItemGroup>
+    <XLiburOpenXmlSource Include="Benchmarks\**\OpenXml*Benchmarks.cs" />
+  </ItemGroup>
+
+  <UsingTask TaskName="GenerateXLiburOpenXmlBenchmarks" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Sources ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <OutputDirectory ParameterType="System.String" Required="true" />
+      <Generated ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Directory.CreateDirectory(OutputDirectory);
+        var generated = new List<ITaskItem>();
+        foreach (var source in Sources)
+        {
+            var text = File.ReadAllText(source.ItemSpec);
+            text = Regex.Replace(text, @"(?<![\w.:])DocumentFormat\.OpenXml\b", "XLiburOpenXml::DocumentFormat.OpenXml");
+            text = Regex.Replace(text, @"\bOpenXml(\w*Benchmarks)\b", "XlOpenXml$1");
+            text = text.Replace("\"OpenXML SDK\"", "\"XLibur OpenXML\"").Replace("\"openxml\"", "\"xlibur-openxml\"");
+            text = "// Generated from " + source.GetMetadata("RecursiveDir") + source.GetMetadata("Filename")
+                 + ".cs by XLiburOpenXml.targets. Do not edit.\n#nullable enable\nextern alias XLiburOpenXml;\n" + text;
+
+            var path = Path.Combine(OutputDirectory, "Xl" + source.GetMetadata("Filename") + ".g.cs");
+            if (!File.Exists(path) || File.ReadAllText(path) != text)
+                File.WriteAllText(path, text);
+            generated.Add(new TaskItem(path));
+        }
+        Generated = generated.ToArray();
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="GenerateXLiburOpenXmlBenchmarks" BeforeTargets="CoreCompile">
+    <GenerateXLiburOpenXmlBenchmarks Sources="@(XLiburOpenXmlSource)"
+                                     OutputDirectory="$(IntermediateOutputPath)XLiburOpenXml">
+      <Output TaskParameter="Generated" ItemName="Compile" />
+    </GenerateXLiburOpenXmlBenchmarks>
+  </Target>
+
+</Project>

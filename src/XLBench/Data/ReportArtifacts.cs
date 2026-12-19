@@ -26,6 +26,7 @@ public static class ReportArtifacts
             ("EPPlus", EpPlusReportBenchmarks.WriteArtifact),
             ("NPOI", NpoiReportBenchmarks.WriteArtifact),
             ("OpenXML SDK", OpenXmlReportBenchmarks.WriteArtifact),
+            ("XLibur OpenXML", XlOpenXmlReportBenchmarks.WriteArtifact),
             ("XLibur", XLiburReportBenchmarks.WriteArtifact),
             ("OfficeIMO", OfficeImoReportBenchmarks.WriteArtifact),
             ("Telerik", TelerikReportBenchmarks.WriteArtifact),

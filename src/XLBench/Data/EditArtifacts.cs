@@ -46,6 +46,7 @@ public static class EditArtifacts
             ("EPPlus", EpPlusEditBenchmarks.WriteArtifact),
             ("NPOI", NpoiEditBenchmarks.WriteArtifact),
             ("OpenXML SDK", OpenXmlEditBenchmarks.WriteArtifact),
+            ("XLibur OpenXML", XlOpenXmlEditBenchmarks.WriteArtifact),
             ("XLibur", XLiburEditBenchmarks.WriteArtifact),
             ("OfficeIMO", OfficeImoEditBenchmarks.WriteArtifact),
             ("Telerik", TelerikEditBenchmarks.WriteArtifact),
