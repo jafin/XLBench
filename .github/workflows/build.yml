@@ -33,6 +33,9 @@ jobs:
       # It produces no trustworthy numbers (published results come from local runs).
       - name: Smoke-run write benchmarks (Dry)
         run: dotnet run -c Release --project src/XLBench --no-build -- --filter '*Write*' --job Dry
+        # Not a publish: keeps the run from writing snapshots or failing the stale guard on this host.
+        env:
+          XLBENCH_RESULTS_BASENAME: results-smoke
 
   # The interactive charts page (tools/charts-app). docs-charts.yml builds and commits it after a merge;
   # this job makes sure a change to the page, or to results-data.js, still type-checks and builds first.
