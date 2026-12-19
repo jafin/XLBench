@@ -1,5 +1,5 @@
 window.XLBENCH_DATA = {
-  "updated": "2026-12-19 15:05:21Z",
+  "updated": "2026-12-20 08:27:34Z",
   "versions": {
     "ClosedXML": "0.105.1",
     "EPPlus": "8.7.4",
@@ -9,6 +9,7 @@ window.XLBENCH_DATA = {
     "Sylvan": "0.5.8",
     "XLibur": "0.951.0",
     "OfficeIMO": "3.6.2",
+    "XLibur OpenXML": "3.5.102",
     "Telerik": "2026.4.1214.100",
     "IronXL": "2026.8.1"
   },
@@ -18,11 +19,14 @@ window.XLBENCH_DATA = {
   ],
   "snapshots": {
     "ClosedXML": "0.105.1, DefaultJob, captured 2026-12-19",
+    "EPPlus": "8.7.4, DefaultJob, captured 2026-12-19",
     "IronXL": "2026.8.1, Job-HTCPYF, captured 2026-08-03",
     "MiniExcel": "2.0.1, DefaultJob, captured 2026-12-19",
+    "NPOI": "2.8.2, DefaultJob, captured 2026-12-19",
     "OfficeIMO": "3.6.2, DefaultJob, captured 2026-12-19",
-    "OpenXML SDK": "3.5.1, DefaultJob, captured 2026-12-19",
-    "Sylvan": "0.5.8, DefaultJob, captured 2026-12-19"
+    "Sylvan": "0.5.8, DefaultJob, captured 2026-12-19",
+    "Telerik": "2026.4.1214.100, DefaultJob, captured 2026-12-19",
+    "XLibur": "0.951.0, DefaultJob, captured 2026-12-19"
   },
   "scenarios": [
     {
@@ -30,6 +34,7 @@ window.XLBENCH_DATA = {
       "label": "Read \u00B7 open \u002B set properties \u002B save",
       "libraries": [
         "OpenXML SDK",
+        "XLibur OpenXML",
         "XLibur",
         "OfficeIMO",
         "NPOI",
@@ -39,16 +44,18 @@ window.XLBENCH_DATA = {
         "IronXL"
       ],
       "snapshotOf": [
-        "3.5.1, DefaultJob, captured 2026-12-19",
         null,
+        null,
+        "0.951.0, DefaultJob, captured 2026-12-19",
         "3.6.2, DefaultJob, captured 2026-12-19",
-        null,
-        null,
+        "2.8.2, DefaultJob, captured 2026-12-19",
+        "8.7.4, DefaultJob, captured 2026-12-19",
         "0.105.1, DefaultJob, captured 2026-12-19",
-        null,
+        "2026.4.1214.100, DefaultJob, captured 2026-12-19",
         "2026.8.1, Job-HTCPYF, captured 2026-08-03"
       ],
       "timeMs": [
+        0.35,
         0.4,
         0.41,
         0.47,
@@ -59,6 +66,7 @@ window.XLBENCH_DATA = {
         208.75
       ],
       "allocMb": [
+        0.34,
         0.34,
         0.61,
         0.47,
@@ -72,6 +80,7 @@ window.XLBENCH_DATA = {
         0.01,
         0.01,
         0.01,
+        0.01,
         0.2,
         0.55,
         0.93,
@@ -79,7 +88,8 @@ window.XLBENCH_DATA = {
         155.76
       ],
       "stdDevMs": [
-        0.029,
+        0.034,
+        0.026,
         0.031,
         0.038,
         0.478,
@@ -97,6 +107,7 @@ window.XLBENCH_DATA = {
         "Sylvan",
         "XLibur",
         "MiniExcel",
+        "XLibur OpenXML",
         "EPPlus",
         "OpenXML SDK",
         "NPOI",
@@ -107,13 +118,14 @@ window.XLBENCH_DATA = {
       "snapshotOf": [
         "3.6.2, DefaultJob, captured 2026-12-19",
         "0.5.8, DefaultJob, captured 2026-12-19",
-        null,
+        "0.951.0, DefaultJob, captured 2026-12-19",
         "2.0.1, DefaultJob, captured 2026-12-19",
         null,
-        "3.5.1, DefaultJob, captured 2026-12-19",
+        "8.7.4, DefaultJob, captured 2026-12-19",
         null,
+        "2.8.2, DefaultJob, captured 2026-12-19",
         "0.105.1, DefaultJob, captured 2026-12-19",
-        null,
+        "2026.4.1214.100, DefaultJob, captured 2026-12-19",
         "2026.8.1, Job-HTCPYF, captured 2026-08-03"
       ],
       "timeMs": [
@@ -121,8 +133,9 @@ window.XLBENCH_DATA = {
         338.48,
         639.1,
         642.82,
+        731.09,
         1435.34,
-        1497.02,
+        1497.57,
         2887.5,
         2899.87,
         5951.93,
@@ -133,6 +146,7 @@ window.XLBENCH_DATA = {
         27.3,
         93.76,
         226.37,
+        270.99,
         931.35,
         633.2,
         1086.26,
@@ -145,8 +159,9 @@ window.XLBENCH_DATA = {
         9.48,
         13.65,
         30.69,
+        17.72,
         28.48,
-        29.76,
+        29.91,
         54.97,
         57.65,
         99.92,
@@ -157,8 +172,9 @@ window.XLBENCH_DATA = {
         27.805,
         39.823,
         84.528,
+        52.26,
         57.534,
-        55.164,
+        71.089,
         51.414,
         155.849,
         93.468,
@@ -171,6 +187,7 @@ window.XLBENCH_DATA = {
       "libraries": [
         "XLibur",
         "OfficeIMO",
+        "XLibur OpenXML",
         "EPPlus",
         "NPOI",
         "OpenXML SDK",
@@ -178,26 +195,29 @@ window.XLBENCH_DATA = {
         "ClosedXML"
       ],
       "snapshotOf": [
-        null,
+        "0.951.0, DefaultJob, captured 2026-12-19",
         "3.6.2, DefaultJob, captured 2026-12-19",
         null,
+        "8.7.4, DefaultJob, captured 2026-12-19",
+        "2.8.2, DefaultJob, captured 2026-12-19",
         null,
-        "3.5.1, DefaultJob, captured 2026-12-19",
-        null,
+        "2026.4.1214.100, DefaultJob, captured 2026-12-19",
         "0.105.1, DefaultJob, captured 2026-12-19"
       ],
       "timeMs": [
         1058.4,
         1138.91,
+        2321.22,
         3204.78,
         4464.65,
-        4555.2,
+        4582.14,
         10219.14,
         11703.7
       ],
       "allocMb": [
         308.41,
         386.08,
+        455.33,
         1363.03,
         1613.88,
         906.26,
@@ -207,18 +227,20 @@ window.XLBENCH_DATA = {
       "errorMs": [
         21.03,
         22.66,
+        46.06,
         62.36,
         75.32,
-        88.02,
+        89.67,
         180.13,
         529.36
       ],
       "stdDevMs": [
         53.136,
         63.552,
+        67.515,
         61.242,
         70.458,
-        114.45,
+        125.712,
         159.682,
         1560.817
       ]
@@ -229,6 +251,7 @@ window.XLBENCH_DATA = {
       "libraries": [
         "OfficeIMO",
         "Sylvan",
+        "XLibur OpenXML",
         "XLibur",
         "NPOI",
         "OpenXML SDK",
@@ -241,19 +264,21 @@ window.XLBENCH_DATA = {
         "3.6.2, DefaultJob, captured 2026-12-19",
         "0.5.8, DefaultJob, captured 2026-12-19",
         null,
+        "0.951.0, DefaultJob, captured 2026-12-19",
+        "2.8.2, DefaultJob, captured 2026-12-19",
         null,
-        "3.5.1, DefaultJob, captured 2026-12-19",
-        null,
+        "8.7.4, DefaultJob, captured 2026-12-19",
         "2.0.1, DefaultJob, captured 2026-12-19",
-        null,
+        "2026.4.1214.100, DefaultJob, captured 2026-12-19",
         "0.105.1, DefaultJob, captured 2026-12-19"
       ],
       "timeMs": [
         68.94,
         123.01,
+        255.49,
         415.58,
         462.59,
-        549.43,
+        549.17,
         559.18,
         1405.87,
         2327.42,
@@ -262,6 +287,7 @@ window.XLBENCH_DATA = {
       "allocMb": [
         12.03,
         21.6,
+        76.13,
         131.3,
         211.8,
         162.81,
@@ -273,9 +299,10 @@ window.XLBENCH_DATA = {
       "errorMs": [
         2.88,
         4.38,
+        7.68,
         9.15,
         9.21,
-        11.53,
+        13.18,
         11.05,
         62.21,
         44.44,
@@ -284,9 +311,10 @@ window.XLBENCH_DATA = {
       "stdDevMs": [
         8.489,
         12.909,
+        22.513,
         26.833,
         24.748,
-        34.005,
+        38.653,
         26.054,
         183.428,
         47.556,
@@ -301,6 +329,7 @@ window.XLBENCH_DATA = {
         "XLibur",
         "Sylvan",
         "MiniExcel",
+        "XLibur OpenXML",
         "OpenXML SDK",
         "ClosedXML",
         "EPPlus",
@@ -310,22 +339,24 @@ window.XLBENCH_DATA = {
       ],
       "snapshotOf": [
         "3.6.2, DefaultJob, captured 2026-12-19",
-        null,
+        "0.951.0, DefaultJob, captured 2026-12-19",
         "0.5.8, DefaultJob, captured 2026-12-19",
         "2.0.1, DefaultJob, captured 2026-12-19",
-        "3.5.1, DefaultJob, captured 2026-12-19",
+        null,
+        null,
         "0.105.1, DefaultJob, captured 2026-12-19",
-        null,
-        null,
+        "8.7.4, DefaultJob, captured 2026-12-19",
+        "2.8.2, DefaultJob, captured 2026-12-19",
         "2026.8.1, Job-HTCPYF, captured 2026-08-03",
-        null
+        "2026.4.1214.100, DefaultJob, captured 2026-12-19"
       ],
       "timeMs": [
         24.56,
         46.43,
         46.89,
         67.53,
-        190.91,
+        117.99,
+        161.79,
         458.29,
         526.52,
         758.73,
@@ -337,6 +368,7 @@ window.XLBENCH_DATA = {
         19.25,
         13.27,
         81.81,
+        83.45,
         134.19,
         181.09,
         322.83,
@@ -349,7 +381,8 @@ window.XLBENCH_DATA = {
         1.21,
         1.25,
         1.62,
-        3.79,
+        2.26,
+        3.1,
         8.83,
         10.44,
         14.83,
@@ -361,7 +394,8 @@ window.XLBENCH_DATA = {
         3.518,
         3.683,
         4.772,
-        9.925,
+        2.935,
+        3.445,
         25.622,
         25.203,
         25.189,
@@ -375,6 +409,7 @@ window.XLBENCH_DATA = {
       "libraries": [
         "OfficeIMO",
         "XLibur",
+        "XLibur OpenXML",
         "OpenXML SDK",
         "EPPlus",
         "ClosedXML",
@@ -384,18 +419,20 @@ window.XLBENCH_DATA = {
       ],
       "snapshotOf": [
         "3.6.2, DefaultJob, captured 2026-12-19",
+        "0.951.0, DefaultJob, captured 2026-12-19",
         null,
-        "3.5.1, DefaultJob, captured 2026-12-19",
         null,
+        "8.7.4, DefaultJob, captured 2026-12-19",
         "0.105.1, DefaultJob, captured 2026-12-19",
-        null,
-        null,
+        "2.8.2, DefaultJob, captured 2026-12-19",
+        "2026.4.1214.100, DefaultJob, captured 2026-12-19",
         "2026.8.1, Job-HTCPYF, captured 2026-08-03"
       ],
       "timeMs": [
         4.89,
         6.05,
-        10.71,
+        8.27,
+        9.8,
         17.99,
         20.44,
         36.87,
@@ -405,6 +442,7 @@ window.XLBENCH_DATA = {
       "allocMb": [
         2.92,
         1.86,
+        4.16,
         4.92,
         13.92,
         8.27,
@@ -415,7 +453,8 @@ window.XLBENCH_DATA = {
       "errorMs": [
         0.18,
         0.12,
-        0.24,
+        0.18,
+        0.19,
         0.63,
         0.46,
         0.96,
@@ -425,7 +464,8 @@ window.XLBENCH_DATA = {
       "stdDevMs": [
         0.544,
         0.271,
-        0.697,
+        0.533,
+        0.518,
         1.75,
         1.3,
         2.79,
@@ -439,6 +479,7 @@ window.XLBENCH_DATA = {
       "libraries": [
         "XLibur",
         "OfficeIMO",
+        "XLibur OpenXML",
         "OpenXML SDK",
         "EPPlus",
         "ClosedXML",
@@ -447,19 +488,21 @@ window.XLBENCH_DATA = {
         "Telerik"
       ],
       "snapshotOf": [
-        null,
+        "0.951.0, DefaultJob, captured 2026-12-19",
         "3.6.2, DefaultJob, captured 2026-12-19",
-        "3.5.1, DefaultJob, captured 2026-12-19",
         null,
+        null,
+        "8.7.4, DefaultJob, captured 2026-12-19",
         "0.105.1, DefaultJob, captured 2026-12-19",
-        null,
+        "2.8.2, DefaultJob, captured 2026-12-19",
         "2026.8.1, Job-HTCPYF, captured 2026-08-03",
-        null
+        "2026.4.1214.100, DefaultJob, captured 2026-12-19"
       ],
       "timeMs": [
         7.75,
         8.08,
-        30.27,
+        12.73,
+        25.31,
         105.77,
         428.1,
         455.13,
@@ -469,6 +512,7 @@ window.XLBENCH_DATA = {
       "allocMb": [
         2.45,
         3.63,
+        5.72,
         9.8,
         142.52,
         340.69,
@@ -479,7 +523,8 @@ window.XLBENCH_DATA = {
       "errorMs": [
         0.18,
         0.2,
-        0.71,
+        0.18,
+        0.48,
         3.65,
         9.73,
         12.89,
@@ -489,7 +534,8 @@ window.XLBENCH_DATA = {
       "stdDevMs": [
         0.529,
         0.576,
-        2.002,
+        0.163,
+        0.453,
         10.7,
         28.383,
         37.199,
@@ -504,6 +550,7 @@ window.XLBENCH_DATA = {
         "OfficeIMO",
         "XLibur",
         "EPPlus",
+        "XLibur OpenXML",
         "ClosedXML",
         "OpenXML SDK",
         "NPOI",
@@ -512,20 +559,22 @@ window.XLBENCH_DATA = {
       ],
       "snapshotOf": [
         "3.6.2, DefaultJob, captured 2026-12-19",
-        null,
+        "0.951.0, DefaultJob, captured 2026-12-19",
+        "8.7.4, DefaultJob, captured 2026-12-19",
         null,
         "0.105.1, DefaultJob, captured 2026-12-19",
-        "3.5.1, DefaultJob, captured 2026-12-19",
         null,
+        "2.8.2, DefaultJob, captured 2026-12-19",
         "2026.8.1, Job-HTCPYF, captured 2026-08-03",
-        null
+        "2026.4.1214.100, DefaultJob, captured 2026-12-19"
       ],
       "timeMs": [
         7.51,
         9.28,
         17.97,
+        21.57,
         32.24,
-        39,
+        32.7,
         40.37,
         113.28,
         196.73
@@ -534,6 +583,7 @@ window.XLBENCH_DATA = {
         3.48,
         2.41,
         11.45,
+        8.19,
         14.02,
         13.05,
         30.72,
@@ -544,8 +594,9 @@ window.XLBENCH_DATA = {
         0.14,
         0.51,
         0.87,
+        0.39,
         1.36,
-        1.08,
+        0.65,
         1.34,
         41.97,
         6.69
@@ -554,8 +605,9 @@ window.XLBENCH_DATA = {
         0.148,
         1.51,
         2.536,
+        0.347,
         3.963,
-        3.162,
+        0.722,
         3.878,
         27.764,
         19.729
@@ -573,10 +625,10 @@ window.XLBENCH_DATA = {
       ],
       "snapshotOf": [
         "3.6.2, DefaultJob, captured 2026-12-19",
-        null,
-        null,
+        "0.951.0, DefaultJob, captured 2026-12-19",
+        "8.7.4, DefaultJob, captured 2026-12-19",
         "0.105.1, DefaultJob, captured 2026-12-19",
-        null
+        "2.8.2, DefaultJob, captured 2026-12-19"
       ],
       "timeMs": [
         45.44,
@@ -612,6 +664,7 @@ window.XLBENCH_DATA = {
       "label": "Template \u00B7 fill Excel-authored template \u002B save",
       "libraries": [
         "XLibur",
+        "XLibur OpenXML",
         "OfficeIMO",
         "OpenXML SDK",
         "NPOI",
@@ -620,18 +673,20 @@ window.XLBENCH_DATA = {
         "Telerik"
       ],
       "snapshotOf": [
+        "0.951.0, DefaultJob, captured 2026-12-19",
         null,
         "3.6.2, DefaultJob, captured 2026-12-19",
-        "3.5.1, DefaultJob, captured 2026-12-19",
         null,
+        "2.8.2, DefaultJob, captured 2026-12-19",
         "0.105.1, DefaultJob, captured 2026-12-19",
-        null,
-        null
+        "8.7.4, DefaultJob, captured 2026-12-19",
+        "2026.4.1214.100, DefaultJob, captured 2026-12-19"
       ],
       "timeMs": [
         13.59,
+        16.74,
         17.84,
-        23.29,
+        21.26,
         29.1,
         32.32,
         40.97,
@@ -639,6 +694,7 @@ window.XLBENCH_DATA = {
       ],
       "allocMb": [
         5.08,
+        9.3,
         6.49,
         13.48,
         21.08,
@@ -648,8 +704,9 @@ window.XLBENCH_DATA = {
       ],
       "errorMs": [
         0.27,
+        0.76,
         0.35,
-        0.84,
+        0.79,
         0.9,
         2.01,
         1.16,
@@ -657,8 +714,9 @@ window.XLBENCH_DATA = {
       ],
       "stdDevMs": [
         0.658,
+        2.219,
         1.03,
-        2.467,
+        2.318,
         2.626,
         5.934,
         3.358,
@@ -676,11 +734,11 @@ window.XLBENCH_DATA = {
         "NPOI"
       ],
       "snapshotOf": [
-        null,
+        "0.951.0, DefaultJob, captured 2026-12-19",
         "0.105.1, DefaultJob, captured 2026-12-19",
-        null,
+        "8.7.4, DefaultJob, captured 2026-12-19",
         "3.6.2, DefaultJob, captured 2026-12-19",
-        null
+        "2.8.2, DefaultJob, captured 2026-12-19"
       ],
       "timeMs": [
         88.93,
@@ -717,6 +775,7 @@ window.XLBENCH_DATA = {
       "libraries": [
         "OfficeIMO",
         "XLibur",
+        "XLibur OpenXML",
         "OpenXML SDK",
         "ClosedXML",
         "EPPlus",
@@ -724,16 +783,18 @@ window.XLBENCH_DATA = {
       ],
       "snapshotOf": [
         "3.6.2, DefaultJob, captured 2026-12-19",
+        "0.951.0, DefaultJob, captured 2026-12-19",
         null,
-        "3.5.1, DefaultJob, captured 2026-12-19",
+        null,
         "0.105.1, DefaultJob, captured 2026-12-19",
-        null,
-        null
+        "8.7.4, DefaultJob, captured 2026-12-19",
+        "2.8.2, DefaultJob, captured 2026-12-19"
       ],
       "timeMs": [
         42.48,
         95,
-        245.39,
+        172.54,
+        228.86,
         671.33,
         703.1,
         936.1
@@ -741,6 +802,7 @@ window.XLBENCH_DATA = {
       "allocMb": [
         14.24,
         36.61,
+        101.71,
         158.56,
         234.02,
         415.54,
@@ -749,7 +811,8 @@ window.XLBENCH_DATA = {
       "errorMs": [
         1.48,
         2.55,
-        4.81,
+        3.31,
+        5.19,
         16.26,
         14.22,
         18.71
@@ -757,7 +820,8 @@ window.XLBENCH_DATA = {
       "stdDevMs": [
         4.321,
         7.412,
-        10.153,
+        9.441,
+        15.301,
         47.937,
         41.264,
         35.604
@@ -774,10 +838,10 @@ window.XLBENCH_DATA = {
         "OfficeIMO"
       ],
       "snapshotOf": [
-        null,
-        null,
+        "0.951.0, DefaultJob, captured 2026-12-19",
+        "8.7.4, DefaultJob, captured 2026-12-19",
         "0.105.1, DefaultJob, captured 2026-12-19",
-        null,
+        "2.8.2, DefaultJob, captured 2026-12-19",
         "3.6.2, DefaultJob, captured 2026-12-19"
       ],
       "timeMs": [
@@ -814,6 +878,7 @@ window.XLBENCH_DATA = {
       "label": "Mixed \u00B7 write \u002B bold and filled rows \u002B save",
       "libraries": [
         "XLibur",
+        "XLibur OpenXML",
         "OpenXML SDK",
         "EPPlus",
         "NPOI",
@@ -821,16 +886,18 @@ window.XLBENCH_DATA = {
         "OfficeIMO"
       ],
       "snapshotOf": [
+        "0.951.0, DefaultJob, captured 2026-12-19",
         null,
-        "3.5.1, DefaultJob, captured 2026-12-19",
         null,
-        null,
+        "8.7.4, DefaultJob, captured 2026-12-19",
+        "2.8.2, DefaultJob, captured 2026-12-19",
         "0.105.1, DefaultJob, captured 2026-12-19",
         "3.6.2, DefaultJob, captured 2026-12-19"
       ],
       "timeMs": [
         125.48,
-        229.28,
+        160.12,
+        224.37,
         669.93,
         699.11,
         743.62,
@@ -838,6 +905,7 @@ window.XLBENCH_DATA = {
       ],
       "allocMb": [
         40.18,
+        85.31,
         136.05,
         675.93,
         248.58,
@@ -846,7 +914,8 @@ window.XLBENCH_DATA = {
       ],
       "errorMs": [
         2.71,
-        4.4,
+        3.2,
+        4.45,
         13.31,
         13.26,
         18.85,
@@ -854,7 +923,8 @@ window.XLBENCH_DATA = {
       ],
       "stdDevMs": [
         7.984,
-        9.384,
+        8.09,
+        12.992,
         37.103,
         27.959,
         53.159,
@@ -872,10 +942,10 @@ window.XLBENCH_DATA = {
         "OfficeIMO"
       ],
       "snapshotOf": [
-        null,
-        null,
+        "0.951.0, DefaultJob, captured 2026-12-19",
+        "8.7.4, DefaultJob, captured 2026-12-19",
         "0.105.1, DefaultJob, captured 2026-12-19",
-        null,
+        "2.8.2, DefaultJob, captured 2026-12-19",
         "3.6.2, DefaultJob, captured 2026-12-19"
       ],
       "timeMs": [
