@@ -12,7 +12,7 @@
     Re-run only these libraries, by name (case-insensitive): ClosedXML, EPPlus, OpenXML
     (also OpenXmlSdk or "OpenXML SDK"), NPOI, MiniExcel, Sylvan, XLibur, OfficeIMO, Telerik,
     IronXL. Every library not listed is carried over from its last measurement in snapshots/
-    and marked in the results, so a library bump does not need the full 25 minutes.
+    and marked in the results, so a library bump does not need the full suite (about 2.5 hours at -FullFidelity).
 
     Include at least one library that did not change as a control: the main project needs a
     live run for the environment block, and the control's drift shows whether the host moved

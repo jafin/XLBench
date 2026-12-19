@@ -43,11 +43,11 @@ Run only the bumped libraries plus the control library, using the command step 2
 ./scripts/run-benchmarks.ps1 -FullFidelity -Library XLibur,MiniExcel,OpenXML
 ```
 
-The libraries left out are carried over from `snapshots/<library>.json` and marked ⧗. The full suite takes about 25 minutes on the maintainer's Ryzen 9 5950X; a partial run takes a fraction of that.
+The libraries left out are carried over from `snapshots/<library>.json` and marked ⧗. The full suite (89 benchmarks) took 2 h 34 min on the maintainer's Ryzen 9 5950X in December 2026. Telerik's `OpenRecalculateAndSave` alone runs at about 12 s per operation. A partial run takes a fraction of that.
 
 Run the full suite instead (`./scripts/run-benchmarks.ps1 -FullFidelity`) when the OS build, .NET SDK or runtime, or hardware changed since the snapshots were taken, or when the stale guard fires. The guard refuses to publish a carried-over row from another host, runtime or job, or one whose library version no longer matches the csproj, and it prints each offending library and method. Do not reach for `-AllowStale` to get past it.
 
-Start the run in the background; you will be notified when it exits. With no `XLBENCH_IRONXL_KEY`, IronXL is replayed from `snapshots/ironxl.json` and its numbers describe the snapshot's version, not the pinned one. Say so in the PR. If the key is set and IronXL is selected (or no `-Library` is given), the run refreshes its snapshot.
+A full run outlasts the 2-hour cap on a background shell command, so start it as a detached process (`Start-Process pwsh -ArgumentList '-NoProfile','-File','scripts/run-benchmarks.ps1','-FullFidelity' -RedirectStandardOutput <log> -PassThru`) and poll for the process to exit. A partial run fits in a normal background command. With no `XLBENCH_IRONXL_KEY`, IronXL is replayed from `snapshots/ironxl.json` and its numbers describe the snapshot's version, not the pinned one. Say so in the PR. If the key is set and IronXL is selected (or no `-Library` is given), the run refreshes its snapshot.
 
 Done when the run exits 0 and `docs/results.md` / `docs/results-data.js` carry today's timestamp. Then check convergence: any live row whose Error is above ~5% of its Mean has not settled. List those rows in the PR as low-confidence.
 
