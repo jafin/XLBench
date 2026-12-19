@@ -322,7 +322,7 @@ Each benchmark writes the same 50,000 rows as `CreateAndSave`, with the same hea
 
 Compare each result with the same library's `CreateAndSave`. The difference is the cost of the extra step. Each step adds little work: 50,000 formulas, 150,000 reads, 30,000 styled cells or one row. A result far above `CreateAndSave` plus that work shows that the step changed how the library handles the rest of the sheet.
 
-Only ClosedXML, XLibur and OfficeIMO take part for now.
+ClosedXML, XLibur, OfficeIMO, NPOI and EPPlus run all five. The OpenXML SDK runs `WriteFormulaInlineAndSave` and `WriteStyledAndSave` only. Its `CreateAndSave` uses the forward-only `OpenXmlWriter`, which keeps no sheet in memory. A second formula pass, a read-back or a row insert would need the SDK's DOM, a different and slower write path, so its results would no longer compare with its own `CreateAndSave`.
 
 Each library uses its normal API:
 
@@ -330,8 +330,11 @@ Each library uses its normal API:
 | --- | --- | --- | --- | --- |
 | ClosedXML, XLibur | `FormulaA1` | `GetString()`, `GetDouble()`, `GetDateTime()` | `Range(row, 1, row, 3).Style.Font.Bold`, `.Style.Fill.BackgroundColor` | `Row(2).InsertRowsAbove(1)` |
 | OfficeIMO | `SetFormula` | `GetValue<string>()`, `GetValue<double>()` | `Range(row, 1, row, 3).SetBold()`, `.SetFillColor(...)` | `InsertRows(2, 1)` |
+| EPPlus | `Formula` | `GetValue<string>()`, `GetValue<double>()`, `GetValue<DateTime>()` | `Cells[row, 1, row, 3].Style.Font.Bold`, `.Style.Fill` (solid) | `InsertRow(2, 1)` |
+| OpenXML SDK | `CellFormula`, written with the row | (not run) | A `StyleIndex` per cell into a stylesheet with each bold, fill and date combination | (not run) |
+| NPOI | `SetCellFormula` | `StringCellValue`, `NumericCellValue`, `DateCellValue` | Shared `ICellStyle`s with a bold `IFont` and a solid `XSSFColor` fill, assigned per cell | `ShiftRows(1, LastRowNum, 1)`, then `CreateRow(1)` |
 
-OfficeIMO's README asks for a block of cells to be styled through its range, not cell by cell. All three libraries therefore style each row's three cells through one range.
+OfficeIMO's README asks for a block of cells to be styled through its range, not cell by cell. ClosedXML, XLibur, OfficeIMO and EPPlus therefore style each row's three cells through one range. NPOI has no range styling: a cell style is a workbook-level object meant to be shared, so the benchmark creates one style per bold, fill and date-format combination up front and assigns it to each cell.
 
 OfficeIMO reads a date back as its serial number. `GetValue<DateTime>()` cannot convert a serial number, so the benchmark reads a `double` and converts it with `DateTime.FromOADate`.
 
@@ -1122,7 +1125,7 @@ src/XLBench/
   Benchmarks/Report/*
   Benchmarks/Edit/*
   Benchmarks/Insert/*
-  Benchmarks/Mixed/*             # ClosedXML, XLibur and OfficeIMO only; Data/MixedData.cs, Data/MixedCheck.cs
+  Benchmarks/Mixed/*             # ClosedXML, XLibur, OfficeIMO, NPOI, EPPlus; OpenXML SDK (2 of 5); Data/MixedData.cs, Data/MixedCheck.cs
 
 src/XLBench.IronXL/              # IronXL benchmarks, in a separate project (see above)
   Program.cs                     # runs the benchmarks and writes snapshots/ironxl.json
