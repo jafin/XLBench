@@ -5,6 +5,34 @@ Significant performance swings between published full-fidelity runs. A swing is 
 as caused by a version bump only when it is larger than the drift seen in libraries whose version
 did not change in the same run.
 
+## 2026-12-20 — Stream NPOI and XLibur writes where the test allows it
+
+A method change, not a version bump (#88). NPOI's `CreateAndSave`, `WriteFormulaInlineAndSave` and
+`WriteStyledAndSave` now write through its streaming `SXSSFWorkbook`. XLibur's
+`WriteFormulaInlineAndSave` and `WriteStyledAndSave` now write through its streaming
+`XLStreamingWorkbook`. XLibur's `CreateAndSave` stays on `XLWorkbook`: measured in one run, the
+streaming writer took 63 ms against 48 ms, at half the allocation. Mixed tests that go back to rows
+already written keep the in-memory workbook.
+
+Re-measured with `run-benchmarks.ps1 -FullFidelity -Library NPOI,XLibur,OpenXML`, then XLibur again
+after its `CreateAndSave` was restored. The other libraries are carried over from their snapshots.
+**Versions:** unchanged (NPOI 2.8.2, XLibur 0.951.0, OpenXML SDK 3.5.1).
+**Environment:** unchanged (same host, Windows 10.0.26300.10253, .NET 10.0.16).
+
+### Significant swings
+
+| Benchmark | Library | Time | Allocated |
+| --- | --- | --- | --- |
+| CreateAndSave | NPOI | 758.73 → 259.92 ms (−66%) | 246.26 → 93.04 MB (−62%) |
+| WriteFormulaInlineAndSave | NPOI | 936.10 → 299.15 ms (−68%) | 404.43 → 132.24 MB (−67%) |
+| WriteStyledAndSave | NPOI | 699.11 → 244.13 ms (−65%) | 248.58 → 89.45 MB (−64%) |
+| WriteFormulaInlineAndSave | XLibur | 95.00 → 73.59 ms (−23%) | 36.61 → 15.38 MB (−58%) |
+| WriteStyledAndSave | XLibur | 125.48 → 83.65 ms (−33%) | 40.18 → 13.18 MB (−67%) |
+
+The unchanged OpenXML SDK control moved −16% to +23% in time with identical allocation, so only the
+swings above, which come with matching allocation drops, are attributed to the change. Unchanged NPOI
+and XLibur tests moved by at most ±12%, with identical allocation.
+
 ## 2026-12-19 — Bump XLibur, EPPlus, NPOI and Telerik
 
 The first bump published from a partial run. Only the four bumped libraries were re-measured

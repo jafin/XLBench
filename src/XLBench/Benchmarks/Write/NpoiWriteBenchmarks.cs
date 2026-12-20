@@ -1,16 +1,20 @@
 using BenchmarkDotNet.Attributes;
-using NPOI.SS.UserModel;
-using NPOI.XSSF.UserModel;
+using NPOI.XSSF.Streaming;
 using XLBench.Data;
 
 namespace XLBench.Benchmarks.Write;
 
+/// <summary>
+/// Writes through <c>SXSSFWorkbook</c>, NPOI's streaming writer: rows outside its 100-row window are
+/// flushed to a temporary file, so the sheet is never held in memory. Text is written inline, the
+/// writer's default. Disposing the workbook deletes the temporary file.
+/// </summary>
 public class NpoiWriteBenchmarks
 {
     [Benchmark]
     public void CreateAndSave()
     {
-        using var wb = new XSSFWorkbook();
+        using var wb = new SXSSFWorkbook();
         var sheet = wb.CreateSheet("Data");
 
         var dateStyle = wb.CreateCellStyle();

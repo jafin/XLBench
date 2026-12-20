@@ -148,6 +148,14 @@ Creates a 50,000-row workbook containing strings, numbers, dates and a final `SU
 
 Each library builds the workbook and saves it to a `MemoryStream`.
 
+Libraries with a streaming writer use it, because each row is written once, in order, and never revisited:
+
+* OpenXML SDK: `OpenXmlWriter`
+* NPOI: `SXSSFWorkbook`, which flushes rows outside its 100-row window to a temporary file
+* MiniExcel and Sylvan: their row writers, which are the only way they write
+
+ClosedXML, EPPlus, XLibur, OfficeIMO, IronXL and Telerik build the whole sheet in their workbook model and then save it. XLibur also has a streaming writer, `XLStreamingWorkbook`, but on this sheet it was about 30% slower than XLibur's in-memory save (63 ms against 48 ms, measured in the same run), although it allocated half as much, so `CreateAndSave` uses the in-memory save. Telerik sells a separate streaming package, RadSpreadStreamProcessing, which this suite does not reference.
+
 ### Report
 
 #### `CreateStockReport`
@@ -329,17 +337,23 @@ Compare each result with the same library's `CreateAndSave`. The difference is t
 
 ClosedXML, XLibur, OfficeIMO, NPOI and EPPlus run all five. The OpenXML SDK runs `WriteFormulaInlineAndSave` and `WriteStyledAndSave` only. Its `CreateAndSave` uses the forward-only `OpenXmlWriter`, which keeps no sheet in memory. A second formula pass, a read-back or a row insert would need the SDK's DOM, a different and slower write path, so its results would no longer compare with its own `CreateAndSave`.
 
+NPOI and XLibur have a streaming writer and an in-memory workbook, so they run all five, and the two benchmarks that write each row once, in order, use the streaming writer:
+
+* NPOI streams `CreateAndSave`, `WriteFormulaInlineAndSave` and `WriteStyledAndSave` through `SXSSFWorkbook`. Its `WriteFormulaColumnAndSave`, `WriteReadBackAndSave` and `WriteInsertRowAndSave` go back to rows already written, which a streaming writer cannot do, so they build an `XSSFWorkbook`. Their difference from `CreateAndSave` is the extra step plus the cost of holding the sheet in memory, so compare them with each other and with the other libraries rather than with `CreateAndSave`.
+* XLibur streams `WriteFormulaInlineAndSave` and `WriteStyledAndSave` through `XLStreamingWorkbook`, because both measured faster that way than through `XLWorkbook`. Its other three benchmarks and its `CreateAndSave` use `XLWorkbook`, which is faster for the plain write. Its two streamed results use a different writer from its `CreateAndSave`, so compare them with the other libraries rather than with `CreateAndSave`.
+
 Each library uses its normal API:
 
 | Library | Formula (both patterns) | Read back | Bold and fill | Insert row |
 | --- | --- | --- | --- | --- |
-| ClosedXML, XLibur | `FormulaA1` | `GetString()`, `GetDouble()`, `GetDateTime()` | `Range(row, 1, row, 3).Style.Font.Bold`, `.Style.Fill.BackgroundColor` | `Row(2).InsertRowsAbove(1)` |
+| ClosedXML | `FormulaA1` | `GetString()`, `GetDouble()`, `GetDateTime()` | `Range(row, 1, row, 3).Style.Font.Bold`, `.Style.Fill.BackgroundColor` | `Row(2).InsertRowsAbove(1)` |
+| XLibur | `FormulaA1` (second pass); `XLStreamingRow.Formula` (written with the row) | `GetString()`, `GetDouble()`, `GetDateTime()` | Shared streaming styles from `CreateStyle()` with `Font.Bold` and `Fill.BackgroundColor`, passed with each cell | `Row(2).InsertRowsAbove(1)` |
 | OfficeIMO | `SetFormula` | `GetValue<string>()`, `GetValue<double>()` | `Range(row, 1, row, 3).SetBold()`, `.SetFillColor(...)` | `InsertRows(2, 1)` |
 | EPPlus | `Formula` | `GetValue<string>()`, `GetValue<double>()`, `GetValue<DateTime>()` | `Cells[row, 1, row, 3].Style.Font.Bold`, `.Style.Fill` (solid) | `InsertRow(2, 1)` |
 | OpenXML SDK | `CellFormula`, written with the row | (not run) | A `StyleIndex` per cell into a stylesheet with each bold, fill and date combination | (not run) |
-| NPOI | `SetCellFormula` | `StringCellValue`, `NumericCellValue`, `DateCellValue` | Shared `ICellStyle`s with a bold `IFont` and a solid `XSSFColor` fill, assigned per cell | `ShiftRows(1, LastRowNum, 1)`, then `CreateRow(1)` |
+| NPOI | `SetCellFormula` (the inline pattern on `SXSSFWorkbook`) | `StringCellValue`, `NumericCellValue`, `DateCellValue` | Shared `ICellStyle`s with a bold `IFont` and a solid `XSSFColor` fill, assigned per cell on `SXSSFWorkbook` | `ShiftRows(1, LastRowNum, 1)`, then `CreateRow(1)` |
 
-OfficeIMO's README asks for a block of cells to be styled through its range, not cell by cell. ClosedXML, XLibur, OfficeIMO and EPPlus therefore style each row's three cells through one range. NPOI has no range styling: a cell style is a workbook-level object meant to be shared, so the benchmark creates one style per bold, fill and date-format combination up front and assigns it to each cell.
+OfficeIMO's README asks for a block of cells to be styled through its range, not cell by cell. ClosedXML, OfficeIMO and EPPlus therefore style each row's three cells through one range. NPOI has no range styling: a cell style is a workbook-level object meant to be shared, so the benchmark creates one style per bold, fill and date-format combination up front and assigns it to each cell. XLibur's streaming writer has no ranges either, so the benchmark creates one style per bold and fill combination and passes it with each of the row's three cells; the writer adds the date format to date cells itself.
 
 OfficeIMO reads a date back as its serial number. `GetValue<DateTime>()` cannot convert a serial number, so the benchmark reads a `double` and converts it with `DateTime.FromOADate`.
 

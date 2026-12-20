@@ -1,5 +1,6 @@
 using BenchmarkDotNet.Attributes;
 using XLibur.Excel;
+using XLibur.Excel.Streaming;
 using XLBench.Data;
 
 namespace XLBench.Benchmarks.Mixed;
@@ -20,6 +21,11 @@ namespace XLBench.Benchmarks.Mixed;
 /// <item><see cref="WriteInsertRowAndSave"/>: <c>Row(2).InsertRowsAbove(1)</c>, then the new row's three
 /// cells.</item>
 /// </list>
+/// <see cref="WriteFormulaInlineAndSave"/> and <see cref="WriteStyledAndSave"/> write each row once, in
+/// order, so they stream through <c>XLStreamingWorkbook</c>, styling each of a row's three cells; both
+/// measured faster that way than through <c>XLWorkbook</c>. The other three go back to rows already
+/// written, which the streaming writer cannot do, so they build an <c>XLWorkbook</c>, as
+/// <c>CreateAndSave</c> does.
 /// Each <c>[GlobalSetup]</c> runs its benchmark once and checks the saved bytes (<see cref="MixedCheck"/>).
 /// </summary>
 public class XLiburMixedBenchmarks
@@ -118,26 +124,22 @@ public class XLiburMixedBenchmarks
 
     private static void FormulaInline(Stream output)
     {
-        using var wb = new XLWorkbook();
+        using var wb = XLStreamingWorkbook.Create(output);
         var ws = wb.AddWorksheet("Data");
 
-        ws.Cell(1, 1).Value = "Name";
-        ws.Cell(1, 2).Value = "Amount";
-        ws.Cell(1, 3).Value = "Date";
+        ws.AppendRow("Name", "Amount", "Date");
 
         for (var i = 0; i < TestData.WriteRowCount; i++)
         {
-            var row = i + 2;
-            ws.Cell(row, 1).Value = TestData.Strings[i];
-            ws.Cell(row, 2).Value = TestData.Numbers[i];
-            ws.Cell(row, 3).Value = TestData.Dates[i];
-            ws.Cell(row, MixedData.FormulaColumn).FormulaA1 = MixedData.Formula(row);
+            using var row = ws.AddRow();
+            row.Cell(TestData.Strings[i]);
+            row.Cell(TestData.Numbers[i]);
+            row.Cell(TestData.Dates[i]);
+            row.Formula(MixedData.Formula(row.RowNumber));
         }
 
-        ws.Cell(MixedData.TotalRow, 1).Value = "Total";
-        ws.Cell(MixedData.TotalRow, 2).FormulaA1 = MixedData.TotalFormula;
-
-        wb.SaveAs(output);
+        WriteTotal(ws);
+        wb.Finish();
     }
 
     private static MixedData.ReadBackChecksum ReadBack(Stream output)
@@ -155,31 +157,40 @@ public class XLiburMixedBenchmarks
 
     private static void Styled(Stream output)
     {
-        using var wb = new XLWorkbook();
+        using var wb = XLStreamingWorkbook.Create(output);
         var ws = wb.AddWorksheet("Data");
         var fill = XLColor.FromHtml(MixedData.FillHex);
 
-        ws.Cell(1, 1).Value = "Name";
-        ws.Cell(1, 2).Value = "Amount";
-        ws.Cell(1, 3).Value = "Date";
+        // Indexed by bold | fill << 1; slot 0 is the default style.
+        var styles = new IXLStyle?[4];
+        for (var variant = 1; variant < 4; variant++)
+        {
+            var style = wb.CreateStyle();
+            if ((variant & 1) != 0) style.Font.Bold = true;
+            if ((variant & 2) != 0) style.Fill.BackgroundColor = fill;
+            styles[variant] = style;
+        }
+
+        ws.AppendRow("Name", "Amount", "Date");
 
         for (var i = 0; i < TestData.WriteRowCount; i++)
         {
-            var row = i + 2;
-            ws.Cell(row, 1).Value = TestData.Strings[i];
-            ws.Cell(row, 2).Value = TestData.Numbers[i];
-            ws.Cell(row, 3).Value = TestData.Dates[i];
-
-            if (MixedData.IsBoldRow(row))
-                ws.Range(row, 1, row, 3).Style.Font.Bold = true;
-            if (MixedData.IsFilledRow(row))
-                ws.Range(row, 1, row, 3).Style.Fill.BackgroundColor = fill;
+            using var row = ws.AddRow();
+            var style = styles[(MixedData.IsBoldRow(row.RowNumber) ? 1 : 0) | (MixedData.IsFilledRow(row.RowNumber) ? 2 : 0)];
+            row.Cell(TestData.Strings[i], style);
+            row.Cell(TestData.Numbers[i], style);
+            row.Cell(TestData.Dates[i], style);
         }
 
-        ws.Cell(MixedData.TotalRow, 1).Value = "Total";
-        ws.Cell(MixedData.TotalRow, 2).FormulaA1 = MixedData.TotalFormula;
+        WriteTotal(ws);
+        wb.Finish();
+    }
 
-        wb.SaveAs(output);
+    private static void WriteTotal(XLStreamingWorksheet ws)
+    {
+        using var total = ws.AddRow();
+        total.Cell("Total");
+        total.Formula(MixedData.TotalFormula);
     }
 
     private static void InsertRow(Stream output)
