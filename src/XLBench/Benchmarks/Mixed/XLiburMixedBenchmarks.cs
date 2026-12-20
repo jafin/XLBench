@@ -22,9 +22,10 @@ namespace XLBench.Benchmarks.Mixed;
 /// cells.</item>
 /// </list>
 /// <see cref="WriteFormulaInlineAndSave"/> and <see cref="WriteStyledAndSave"/> write each row once, in
-/// order, so they stream through <c>XLStreamingWorkbook</c> like <c>CreateAndSave</c>, and style each of
-/// a row's three cells. The other three go back to rows already written, which the streaming writer
-/// cannot do, so they build an <c>XLWorkbook</c>.
+/// order, so they stream through <c>XLStreamingWorkbook</c>, styling each of a row's three cells; both
+/// measured faster that way than through <c>XLWorkbook</c>. The other three go back to rows already
+/// written, which the streaming writer cannot do, so they build an <c>XLWorkbook</c>, as
+/// <c>CreateAndSave</c> does.
 /// Each <c>[GlobalSetup]</c> runs its benchmark once and checks the saved bytes (<see cref="MixedCheck"/>).
 /// </summary>
 public class XLiburMixedBenchmarks
@@ -205,7 +206,7 @@ public class XLiburMixedBenchmarks
         wb.SaveAs(output);
     }
 
-    /// <summary>The rows <c>XLiburWriteBenchmarks.CreateAndSave</c> writes, in an in-memory workbook.</summary>
+    /// <summary>The body of <c>XLiburWriteBenchmarks.CreateAndSave</c>, up to the save.</summary>
     private static IXLWorksheet WriteData(XLWorkbook wb)
     {
         var ws = wb.AddWorksheet("Data");
