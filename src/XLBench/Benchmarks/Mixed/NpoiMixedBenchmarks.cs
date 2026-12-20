@@ -1,5 +1,6 @@
 using BenchmarkDotNet.Attributes;
 using NPOI.SS.UserModel;
+using NPOI.XSSF.Streaming;
 using NPOI.XSSF.UserModel;
 using XLBench.Data;
 
@@ -22,6 +23,9 @@ namespace XLBench.Benchmarks.Mixed;
 /// <item><see cref="WriteInsertRowAndSave"/>: <c>ShiftRows</c> moves everything below the header down
 /// one row, then the new row's three cells are created.</item>
 /// </list>
+/// <see cref="WriteFormulaInlineAndSave"/> and <see cref="WriteStyledAndSave"/> write each row once, in
+/// order, so they stream through <c>SXSSFWorkbook</c> like <c>CreateAndSave</c>. The other three go back
+/// to rows already written, which the streaming writer has flushed, so they build an <c>XSSFWorkbook</c>.
 /// Each <c>[GlobalSetup]</c> runs its benchmark once and checks the saved bytes (<see cref="MixedCheck"/>).
 /// </summary>
 public class NpoiMixedBenchmarks
@@ -121,7 +125,7 @@ public class NpoiMixedBenchmarks
 
     private static void FormulaInline(Stream output)
     {
-        using var wb = new XSSFWorkbook();
+        using var wb = new SXSSFWorkbook();
         var sheet = wb.CreateSheet("Data");
         var dateStyle = DateStyle(wb);
         WriteHeader(sheet);
@@ -162,7 +166,7 @@ public class NpoiMixedBenchmarks
 
     private static void Styled(Stream output)
     {
-        using var wb = new XSSFWorkbook();
+        using var wb = new SXSSFWorkbook();
         var sheet = wb.CreateSheet("Data");
 
         var boldFont = wb.CreateFont();
@@ -229,7 +233,7 @@ public class NpoiMixedBenchmarks
         wb.Write(output, leaveOpen: true);
     }
 
-    /// <summary>The body of <c>NpoiWriteBenchmarks.CreateAndSave</c>, up to the save.</summary>
+    /// <summary>The body of <c>NpoiWriteBenchmarks.CreateAndSave</c>, up to the save, in an in-memory workbook.</summary>
     private static ISheet WriteData(XSSFWorkbook wb)
     {
         var sheet = wb.CreateSheet("Data");
@@ -250,7 +254,7 @@ public class NpoiMixedBenchmarks
         return sheet;
     }
 
-    private static ICellStyle DateStyle(XSSFWorkbook wb)
+    private static ICellStyle DateStyle(IWorkbook wb)
     {
         var style = wb.CreateCellStyle();
         style.DataFormat = wb.CreateDataFormat().GetFormat(DateFormat);
