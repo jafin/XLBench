@@ -16,7 +16,7 @@ Independent **performance and memory benchmarks** for .NET Excel libraries.
 | [NPOI](https://github.com/nissl-lab/npoi)                                              | [`NPOI`](https://www.nuget.org/packages/NPOI)                                                                                                                                                                        | 2.8.2      | [Apache-2.0](https://licenses.nuget.org/Apache-2.0) ᴮ                                                  |
 | [MiniExcel](https://github.com/mini-software/MiniExcel)                                | [`MiniExcel`](https://www.nuget.org/packages/MiniExcel)                                                                                                                                                              | 2.0.1      | [Apache-2.0](https://licenses.nuget.org/Apache-2.0)                                                    |
 | [Sylvan](https://github.com/MarkPflug/Sylvan.Data.Excel)                               | [`Sylvan.Data.Excel`](https://www.nuget.org/packages/Sylvan.Data.Excel)                                                                                                                                              | 0.5.8      | [MIT](https://licenses.nuget.org/MIT)                                                                  |
-| [XLibur](https://github.com/XLibur/XLibur)                                             | [`XLibur.Bundle`](https://www.nuget.org/packages/XLibur.Bundle)                                                                                                                                                      | 0.951.0    | [MIT](https://licenses.nuget.org/MIT)                                                                  |
+| [XLibur](https://github.com/XLibur/XLibur)                                             | [`XLibur.Bundle`](https://www.nuget.org/packages/XLibur.Bundle)                                                                                                                                                      | 0.952.0    | [MIT](https://licenses.nuget.org/MIT)                                                                  |
 | [XLibur OpenXML](https://github.com/XLibur/Open-XML-SDK) | [`XLibur.DocumentFormat.OpenXml`](https://www.nuget.org/packages/XLibur.DocumentFormat.OpenXml) | 3.5.102 | [MIT](https://licenses.nuget.org/MIT) |
 | [OfficeIMO](https://github.com/EvotecIT/OfficeIMO)                                     | [`OfficeIMO.Excel`](https://www.nuget.org/packages/OfficeIMO.Excel)                                                                                                                                                  | 3.6.2      | [MIT](https://licenses.nuget.org/MIT)                                                                  |
 | [IronXL](https://ironsoftware.com/csharp/excel/)                                       | [`IronXL.Excel`](https://www.nuget.org/packages/IronXL.Excel)                                                                                                                                                        | 2026.12.1  | [Proprietary EULA](https://ironsoftware.com/csharp/excel/licensing/)                                   |
@@ -71,7 +71,8 @@ Each library's `[GlobalSetup]` checks this once, outside the measured region. It
 
 Each library uses its normal API:
 
-* ClosedXML/XLibur: `CellsUsed()`
+* ClosedXML: `CellsUsed()`
+* XLibur: `XLStreamingReader`, row by row
 * OfficeIMO: `ExcelSheet.EnumerateCells()`
 * EPPlus: `Cells`
 * NPOI: row enumeration
@@ -79,7 +80,7 @@ Each library uses its normal API:
 
 Random `Cell(row, col)` access is avoided where it is not the library's normal usage pattern.
 
-OfficeIMO's result measures a streaming read, not an editable workbook. `ExcelDocument.Load` keeps the package unopened, and `EnumerateCells()` streams the values from a read-only snapshot of the worksheet XML. Its editable cell model is never built. Compare it with MiniExcel, Sylvan and the OpenXML SDK. ClosedXML, XLibur, EPPlus, NPOI and Telerik load every cell into an editable model before the read. Once an OfficeIMO workbook is edited, enumeration reads the edited cells instead. A ShortRun probe on 2026-12-19 measured one `SetValue` followed by `EnumerateCells()` at about 1.45 s and 549 MB, against about 210 ms and 51 MB for this benchmark. The same applies to `OpenAndReadAllSheets`.
+OfficeIMO's result measures a streaming read, not an editable workbook. `ExcelDocument.Load` keeps the package unopened, and `EnumerateCells()` streams the values from a read-only snapshot of the worksheet XML. Its editable cell model is never built. Compare it with MiniExcel, Sylvan, the OpenXML SDK and XLibur, whose `XLStreamingReader` also reads values without building its cell model. ClosedXML, EPPlus, NPOI and Telerik load every cell into an editable model before the read. Once an OfficeIMO workbook is edited, enumeration reads the edited cells instead. A ShortRun probe on 2026-12-19 measured one `SetValue` followed by `EnumerateCells()` at about 1.45 s and 549 MB, against about 210 ms and 51 MB for this benchmark. The same applies to `OpenAndReadAllSheets`.
 
 #### `OpenRecalculateAndSave`
 
@@ -125,7 +126,8 @@ Libraries render numbers and dates differently, so the checksum uses only text. 
 
 Each library uses its normal API for listing sheets:
 
-* ClosedXML/XLibur: `Worksheets` and `CellsUsed()`
+* ClosedXML: `Worksheets` and `CellsUsed()`
+* XLibur: `XLStreamingReader.Worksheets`, then `OpenWorksheet` and `ReadRow()` per sheet
 * EPPlus: `Workbook.Worksheets` and `Cells`
 * NPOI: the workbook's sheet enumerator, then rows
 * OfficeIMO: `Sheets` and `EnumerateCells()`
@@ -152,9 +154,10 @@ Libraries with a streaming writer use it, because each row is written once, in o
 
 * OpenXML SDK: `OpenXmlWriter`
 * NPOI: `SXSSFWorkbook`, which flushes rows outside its 100-row window to a temporary file
+* XLibur: `XLStreamingWorkbook`. Before XLibur 0.952 its in-memory save was faster on this sheet (48 ms against 63 ms), so that was measured instead; 0.952 made the streaming writer the faster of the two.
 * MiniExcel and Sylvan: their row writers, which are the only way they write
 
-ClosedXML, EPPlus, XLibur, OfficeIMO, IronXL and Telerik build the whole sheet in their workbook model and then save it. XLibur also has a streaming writer, `XLStreamingWorkbook`, but on this sheet it was about 30% slower than XLibur's in-memory save (63 ms against 48 ms, measured in the same run), although it allocated half as much, so `CreateAndSave` uses the in-memory save. Telerik sells a separate streaming package, RadSpreadStreamProcessing, which this suite does not reference.
+ClosedXML, EPPlus, OfficeIMO, IronXL and Telerik build the whole sheet in their workbook model and then save it. Telerik sells a separate streaming package, RadSpreadStreamProcessing, which this suite does not reference.
 
 ### Report
 
@@ -337,10 +340,10 @@ Compare each result with the same library's `CreateAndSave`. The difference is t
 
 ClosedXML, XLibur, OfficeIMO, NPOI and EPPlus run all five. The OpenXML SDK runs `WriteFormulaInlineAndSave` and `WriteStyledAndSave` only. Its `CreateAndSave` uses the forward-only `OpenXmlWriter`, which keeps no sheet in memory. A second formula pass, a read-back or a row insert would need the SDK's DOM, a different and slower write path, so its results would no longer compare with its own `CreateAndSave`.
 
-NPOI and XLibur have a streaming writer and an in-memory workbook, so they run all five, and the two benchmarks that write each row once, in order, use the streaming writer:
+NPOI and XLibur have a streaming writer and an in-memory workbook, so they run all five. Their `CreateAndSave` and the two Mixed benchmarks that write each row once, in order, use the streaming writer:
 
 * NPOI streams `CreateAndSave`, `WriteFormulaInlineAndSave` and `WriteStyledAndSave` through `SXSSFWorkbook`. Its `WriteFormulaColumnAndSave`, `WriteReadBackAndSave` and `WriteInsertRowAndSave` go back to rows already written, which a streaming writer cannot do, so they build an `XSSFWorkbook`. Their difference from `CreateAndSave` is the extra step plus the cost of holding the sheet in memory, so compare them with each other and with the other libraries rather than with `CreateAndSave`.
-* XLibur streams `WriteFormulaInlineAndSave` and `WriteStyledAndSave` through `XLStreamingWorkbook`, because both measured faster that way than through `XLWorkbook`. Its other three benchmarks and its `CreateAndSave` use `XLWorkbook`, which is faster for the plain write. Its two streamed results use a different writer from its `CreateAndSave`, so compare them with the other libraries rather than with `CreateAndSave`.
+* XLibur streams `CreateAndSave`, `WriteFormulaInlineAndSave` and `WriteStyledAndSave` through `XLStreamingWorkbook`. Its other three benchmarks go back to rows already written, so they build an `XLWorkbook`. As with NPOI, compare those three with each other and with the other libraries rather than with `CreateAndSave`.
 
 Each library uses its normal API:
 
