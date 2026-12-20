@@ -2,7 +2,7 @@
 
 Independent **performance and memory benchmarks** for .NET Excel libraries.
 
-📊 **Results:** are publish here https://jafin.github.io/XLBench/
+📊 **Interactive chart results:** are publish here https://jafin.github.io/XLBench/
 
 📝 **Changelog:** significant performance swings between published runs are logged in [CHANGELOG.md](CHANGELOG.md).
 
