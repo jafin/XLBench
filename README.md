@@ -2,8 +2,6 @@
 
 Independent **performance and memory benchmarks** for .NET Excel libraries.
 
-Libraries are installed from NuGet and tested on **.NET 10** using [BenchmarkDotNet](https://benchmarkdotnet.org/). 
-
 📊 **Results:** are publish here https://jafin.github.io/XLBench/
 
 📝 **Changelog:** significant performance swings between published runs are logged in [CHANGELOG.md](CHANGELOG.md).
@@ -40,6 +38,8 @@ Important licence notes:
 * **IronXL:** proprietary commercial software with a trial and no permanent free tier.
 
 This is only a summary of the terms shipped with the versions used by XLBench. Check the current licence before choosing a library for your own project.
+
+Libraries are installed from NuGet and tested on **.NET 10** using [BenchmarkDotNet](https://benchmarkdotnet.org/). 
 
 ## Scenarios
 
