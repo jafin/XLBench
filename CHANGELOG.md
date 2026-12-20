@@ -5,6 +5,49 @@ Significant performance swings between published full-fidelity runs. A swing is 
 as caused by a version bump only when it is larger than the drift seen in libraries whose version
 did not change in the same run.
 
+## 2026-12-20 — Bump XLibur to 0.952.0 and stream its write and read tests
+
+XLibur 0.952 made `XLStreamingWorkbook` faster than `XLWorkbook.SaveAs` (XLibur #1473) and added
+`XLStreamingReader`, a forward-only reader that reads values without building the cell model
+(XLibur #1467). Both change the method as well as the version:
+
+* `CreateAndSave` now writes through `XLStreamingWorkbook`. Under 0.951 it stayed on `XLWorkbook`,
+  which was faster then (48 ms against 63 ms).
+* `OpenAndReadAll` and `OpenAndReadAllSheets` now read through `XLStreamingReader`, row by row. The
+  checksums are unchanged (8,595,371; 120,240 cells and 2,027,821 characters), and column O still reads
+  the stored `SUM(D:H)` results.
+
+The three Mixed tests that go back to rows already written, and the tests that edit a workbook, still
+use `XLWorkbook`.
+
+Re-measured with `run-benchmarks.ps1 -FullFidelity -Library XLibur,OpenXML`.
+**Versions:** XLibur.Bundle 0.951.0 → 0.952.0. The XLibur OpenXML fork stays at 3.5.102, which 0.952
+depends on. Held back: none.
+**Not measured:** ClosedXML 0.105.1, EPPlus 8.7.4, NPOI 2.8.2, MiniExcel 2.0.1, Sylvan 0.5.8,
+OfficeIMO 3.6.2, Telerik 2026.4.1214 and XLibur OpenXML 3.5.102, carried over from snapshots taken on
+2026-12-19 and 2026-12-20 with the same versions. IronXL is replayed from the 2026.8.1 snapshot (no
+licence key); the pinned version is 2026.12.1.
+**Environment:** unchanged (same host, Windows 10.0.26300.10253, .NET 10.0.16).
+
+### Significant swings
+
+| Benchmark | Library | Version | Time | Allocated |
+| --- | --- | --- | --- | --- |
+| OpenAndReadAllSheets | XLibur | 0.951.0 → 0.952.0 | 448.82 → 47.67 ms (−89%) | 131.30 → 7.81 MB (−94%) |
+| OpenAndReadAll | XLibur | 0.951.0 → 0.952.0 | 478.73 → 219.19 ms (−54%) | 93.77 → 30.36 MB (−68%) |
+| WriteFormulaInlineAndSave | XLibur | 0.951.0 → 0.952.0 | 73.59 → 40.64 ms (−45%) | 15.38 → 15.22 MB (−1%) |
+| CreateAndSave | XLibur | 0.951.0 → 0.952.0 | 46.11 → 31.33 ms (−32%) | 19.25 → 13.01 MB (−32%) |
+| WriteStyledAndSave | XLibur | 0.951.0 → 0.952.0 | 83.65 → 64.38 ms (−23%) | 13.18 → 13.02 MB (−1%) |
+| CreateStockReport | XLibur | 0.951.0 → 0.952.0 | 4.54 → 5.65 ms (+24%) | 1.86 → 1.86 MB (0%) |
+
+The first two rows and `CreateAndSave` measure the switch to the streaming reader and writer. The two
+Mixed rows already streamed, so their gain comes from 0.952's faster writer. The unchanged OpenXML SDK
+control moved −4% to +21% in time with identical allocation (`WriteFormulaInlineAndSave` 191.43 →
+230.67 ms). `WriteStyledAndSave` (−23%) and `CreateStockReport` (+24%) are only just outside that
+range. `WriteStyledAndSave` uses the same writer as the −45% inline test. `CreateStockReport` has no
+allocation change and no matching change in the 0.952 release notes, so treat it as likely drift.
+XLibur's `InsertColumnsAndRecalculate` (+11%) and `FillTemplateAndSave` (+14%) fall within drift.
+
 ## 2026-12-20 — Stream NPOI and XLibur writes where the test allows it
 
 A method change, not a version bump (#88). NPOI's `CreateAndSave`, `WriteFormulaInlineAndSave` and

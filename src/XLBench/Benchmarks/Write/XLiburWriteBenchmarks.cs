@@ -1,39 +1,39 @@
 using BenchmarkDotNet.Attributes;
 using XLBench.Data;
-using XLibur.Excel;
+using XLibur.Excel.Streaming;
 
 namespace XLBench.Benchmarks.Write;
 
 /// <summary>
-/// Builds the sheet in an <c>XLWorkbook</c> and saves it. XLibur also has a forward-only writer,
-/// <c>XLStreamingWorkbook</c>, but on this sheet it measured about 30% slower than this path (63 ms against
-/// 48 ms, at half the allocation), so the faster in-memory save is the one measured.
+/// Writes the sheet through XLibur's forward-only <c>XLStreamingWorkbook</c>, because each row is written once,
+/// in order. Before XLibur 0.952 the in-memory <c>XLWorkbook</c> save was faster on this sheet (48 ms against
+/// 63 ms), so it was the one measured; 0.952 made the streaming writer faster than <c>SaveAs</c>.
 /// </summary>
 public class XLiburWriteBenchmarks
 {
     [Benchmark]
     public void CreateAndSave()
     {
-        using var wb = new XLWorkbook();
+        using var ms = new MemoryStream();
+        using var wb = XLStreamingWorkbook.Create(ms);
         var ws = wb.AddWorksheet("Data");
 
-        ws.Cell(1, 1).Value = "Name";
-        ws.Cell(1, 2).Value = "Amount";
-        ws.Cell(1, 3).Value = "Date";
+        ws.AppendRow("Name", "Amount", "Date");
 
         for (var i = 0; i < TestData.WriteRowCount; i++)
         {
-            var row = i + 2;
-            ws.Cell(row, 1).Value = TestData.Strings[i];
-            ws.Cell(row, 2).Value = TestData.Numbers[i];
-            ws.Cell(row, 3).Value = TestData.Dates[i];
+            using var row = ws.AddRow();
+            row.Cell(TestData.Strings[i]);
+            row.Cell(TestData.Numbers[i]);
+            row.Cell(TestData.Dates[i]);
         }
 
-        var sumRow = TestData.WriteRowCount + 2;
-        ws.Cell(sumRow, 1).Value = "Total";
-        ws.Cell(sumRow, 2).FormulaA1 = $"SUM(B2:B{TestData.WriteRowCount + 1})";
+        using (var total = ws.AddRow())
+        {
+            total.Cell("Total");
+            total.Formula($"SUM(B2:B{TestData.WriteRowCount + 1})");
+        }
 
-        using var ms = new MemoryStream();
-        wb.SaveAs(ms);
+        wb.Finish();
     }
 }

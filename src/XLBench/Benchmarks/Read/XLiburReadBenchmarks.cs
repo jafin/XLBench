@@ -2,9 +2,15 @@ using BenchmarkDotNet.Attributes;
 using System.Globalization;
 using XLBench.Data;
 using XLibur.Excel;
+using XLibur.Excel.Streaming;
 
 namespace XLBench.Benchmarks.Read;
 
+/// <summary>
+/// <see cref="OpenAndReadAll"/> reads through XLibur's forward-only <c>XLStreamingReader</c> (new in 0.952), which
+/// reads each cell's value as <c>XLWorkbook</c> loads it without building the cell model. The other two tests
+/// edit the workbook, so they load an <c>XLWorkbook</c>.
+/// </summary>
 public class XLiburReadBenchmarks
 {
     private byte[] _bytes = null!;
@@ -19,13 +25,17 @@ public class XLiburReadBenchmarks
         ReadFormulaCheck.Verify("XLibur", ColumnO(), CultureInfo.CurrentCulture);
     }
 
-    /// <summary>Column O as <see cref="OpenAndReadAll"/> reads it: <c>GetString()</c> over <c>CellsUsed()</c>.</summary>
+    /// <summary>Column O as <see cref="OpenAndReadAll"/> reads it: <c>Value.ToString()</c> of each streamed cell.</summary>
     public IEnumerable<(int Row, string? Text)> ColumnO()
     {
-        using var wb = new XLWorkbook(new MemoryStream(_bytes));
-        foreach (var cell in wb.Worksheets.First().CellsUsed())
-            if (cell.Address.ColumnNumber == TestData.ReadFormulaColumn)
-                yield return (cell.Address.RowNumber, cell.GetString());
+        using var reader = XLStreamingReader.Open(new MemoryStream(_bytes));
+        using var sheet = reader.OpenWorksheet(reader.Worksheets[0].Name);
+        var column = new List<(int Row, string? Text)>();
+        while (sheet.ReadRow())
+            foreach (var cell in sheet.Cells)
+                if (cell.ColumnNumber == TestData.ReadFormulaColumn)
+                    column.Add((sheet.RowNumber, cell.Value.ToString()));
+        return column;
     }
 
     /// <inheritdoc cref="Benchmarks.Read.ClosedXmlReadBenchmarks.OpenAmendPropertiesAndSave"/>
@@ -75,13 +85,13 @@ public class XLiburReadBenchmarks
     [Benchmark]
     public long OpenAndReadAll()
     {
-        using var wb = new XLWorkbook(new MemoryStream(_bytes));
-        var ws = wb.Worksheets.First();
+        using var reader = XLStreamingReader.Open(new MemoryStream(_bytes));
+        using var sheet = reader.OpenWorksheet(reader.Worksheets[0].Name);
 
-        // Idiomatic iteration over populated cells (mirrors the ClosedXML benchmark).
         long checksum = 0;
-        foreach (var cell in ws.CellsUsed())
-            checksum += cell.GetString().Length;
+        while (sheet.ReadRow())
+            foreach (var cell in sheet.Cells)
+                checksum += cell.Value.ToString().Length;
         return checksum;
     }
 }

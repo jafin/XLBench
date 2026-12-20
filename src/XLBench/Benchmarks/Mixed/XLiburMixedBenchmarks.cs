@@ -24,8 +24,8 @@ namespace XLBench.Benchmarks.Mixed;
 /// <see cref="WriteFormulaInlineAndSave"/> and <see cref="WriteStyledAndSave"/> write each row once, in
 /// order, so they stream through <c>XLStreamingWorkbook</c>, styling each of a row's three cells; both
 /// measured faster that way than through <c>XLWorkbook</c>. The other three go back to rows already
-/// written, which the streaming writer cannot do, so they build an <c>XLWorkbook</c>, as
-/// <c>CreateAndSave</c> does.
+/// written, which the streaming writer cannot do, so they build an <c>XLWorkbook</c>. <c>CreateAndSave</c>
+/// streams, so compare these three with each other rather than with it.
 /// Each <c>[GlobalSetup]</c> runs its benchmark once and checks the saved bytes (<see cref="MixedCheck"/>).
 /// </summary>
 public class XLiburMixedBenchmarks
@@ -206,7 +206,7 @@ public class XLiburMixedBenchmarks
         wb.SaveAs(output);
     }
 
-    /// <summary>The body of <c>XLiburWriteBenchmarks.CreateAndSave</c>, up to the save.</summary>
+    /// <summary>The sheet <c>XLiburWriteBenchmarks.CreateAndSave</c> writes, built in an <c>XLWorkbook</c>.</summary>
     private static IXLWorksheet WriteData(XLWorkbook wb)
     {
         var ws = wb.AddWorksheet("Data");
