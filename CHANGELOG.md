@@ -5,6 +5,35 @@ Significant performance swings between published full-fidelity runs. A swing is 
 as caused by a version bump only when it is larger than the drift seen in libraries whose version
 did not change in the same run.
 
+## 2026-12-21 — Bump XLibur to 0.960.0
+
+Re-measured with `run-benchmarks.ps1 -FullFidelity -Library XLibur,OpenXML`. XLibur 0.960 changes
+calculation and load performance only, so no benchmark code changed.
+
+**Versions:** XLibur.Bundle 0.952.0 → 0.960.0. The XLibur OpenXML fork stays at 3.5.102. Held back: none.
+**Not measured:** ClosedXML 0.105.1, EPPlus 8.7.4, NPOI 2.8.2, MiniExcel 2.0.1, Sylvan 0.5.8,
+OfficeIMO 3.6.2, Telerik 2026.4.1214 and XLibur OpenXML 3.5.102, carried over from snapshots with the
+same versions. IronXL is replayed from the 2026.8.1 snapshot (no licence key); the pinned version is
+2026.12.1.
+**Environment:** unchanged (same host, Windows 10.0.26300.10253, .NET 10.0.16).
+
+### Significant swings
+
+| Benchmark | Library | Version | Time | Allocated |
+| --- | --- | --- | --- | --- |
+| ChangePricesAndRecalculate | XLibur | 0.952.0 → 0.960.0 | 60.86 → 37.06 ms (−39%) | 10.46 → 9.33 MB (−11%) |
+| InsertColumnsAndRecalculate | XLibur | 0.952.0 → 0.960.0 | 10.91 → 7.05 ms (−35%) | 2.41 → 2.33 MB (−3%) |
+| EditAndRecalculate | XLibur | 0.952.0 → 0.960.0 | 8.75 → 5.99 ms (−32%) | 2.45 → 2.38 MB (−3%) |
+| OpenRecalculateAndSave | XLibur | 0.952.0 → 0.960.0 | 1,034.49 → 918.63 ms (−11%) | 308.40 → 305.14 MB (−1%) |
+| WriteReadBackAndSave | XLibur | 0.952.0 → 0.960.0 | 55.00 → 69.23 ms (+26%) | 23.83 → 23.83 MB (0%) |
+
+The unchanged OpenXML SDK control moved −3% to +11% in time with identical allocation
+(`InsertColumnsAndRecalculate` 38.98 → 43.19 ms). The three recalculation gains match 0.960's
+calculation work and come with lower allocation. `OpenRecalculateAndSave` (−11%) is only just outside
+the drift. `WriteReadBackAndSave` (+26%) is outside the drift, but its allocation is unchanged and the
+release notes list no change on that path, so it needs a re-measure before it is treated as a
+regression. XLibur's `CreateStockReport` (+10%) falls within drift.
+
 ## 2026-12-20 — Bump XLibur to 0.952.0 and stream its write and read tests
 
 XLibur 0.952 made `XLStreamingWorkbook` faster than `XLWorkbook.SaveAs` (XLibur #1473) and added
