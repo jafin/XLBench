@@ -197,11 +197,26 @@ namespace XLBench
                 """;
 
             // Widen the Cayman theme's narrow (64rem) content column to 90% so the wide
-            // results table fits without a horizontal scrollbar.
+            // results table fits without a horizontal scrollbar. In a dark colour scheme, swap
+            // Cayman's white page for the dark tokens of the interactive charts page
+            // (tools/charts-app/src/index.css), which follows the same OS preference.
             const string styleBlock =
                 """
                 <style>
                   .main-content { max-width: 90% !important; padding-left: 2rem !important; padding-right: 2rem !important; }
+                  @media (prefers-color-scheme: dark) {
+                    :root { color-scheme: dark; }
+                    body { background-color: #0d0d0d; color: #c3c2b7; }
+                    .main-content h1, .main-content h2, .main-content h3, .main-content h4, .main-content h5, .main-content h6 { color: #ffffff; }
+                    .main-content a { color: #4493f8; }
+                    .main-content code { background-color: #1a1a19; color: #c3c2b7; }
+                    .main-content pre { background-color: #1a1a19; border-color: #2c2c2a; }
+                    .main-content table th, .main-content table td { border-color: #2c2c2a; }
+                    .main-content blockquote { color: #898781; border-left-color: #383835; }
+                    .main-content hr { background-color: #2c2c2a; }
+                    .site-footer { border-top-color: #2c2c2a; }
+                    .site-footer-owner, .site-footer-credits { color: #898781; }
+                  }
                 </style>
 
                 """;
@@ -290,7 +305,8 @@ namespace XLBench
                 el.replaceWith(pre);
               });
               if (blocks.length) {
-                mermaid.initialize({ startOnLoad: false });
+                const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+                mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
                 await mermaid.run({ querySelector: 'pre.mermaid' });
               }
             </script>
