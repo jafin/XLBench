@@ -71,7 +71,7 @@ export function HeadToHead() {
   return (
     <section className="mt-7 rounded-2xl border border-line bg-surface p-4">
       <h2 className="text-[15px] font-semibold">Head-to-head</h2>
-      <p className="mb-3 mt-1 max-w-[80ch] text-[13px] text-ink2">Pick two libraries and see how they compare on every operation. Each bar grows toward the library that is faster or leaner. This view always uses every library, whatever is toggled above.</p>
+      <p className="mb-3 mt-1 text-[13px] text-ink2">Pick two libraries and see how they compare on every operation. Each bar grows toward the library that is faster or leaner. This view always uses every library, whatever is toggled above.</p>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <LibSelect value={a} onChange={(v) => setSearch({ a: v, b: v === b ? libs.find((l) => l !== v)! : b })} />
         <span className="text-[12.5px] font-bold text-muted">vs</span>
