@@ -151,7 +151,7 @@ export function TradeOff() {
           </svg>
         )}
       </div>
-      <p className="mt-2.5 max-w-[90ch] text-[12.5px] text-muted">
+      <p className="mt-2.5 text-[12.5px] text-muted">
         {front.length > 0 && <>Dashed line: libraries nobody beats on both axes ({front.map((p) => labelOf(model, p.lib)).join(', ')}). </>}
         {scope === 'all' && 'Hollow points did not complete every operation, so their mean covers fewer.'}
       </p>

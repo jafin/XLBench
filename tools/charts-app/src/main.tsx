@@ -88,7 +88,7 @@ function Shell() {
           <header className="mb-1.5 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="text-[22px] font-semibold tracking-tight">XLBench — interactive charts</h1>
-              <p className="mt-1.5 max-w-[74ch] text-sm text-ink2">
+              <p className="mt-1.5 text-sm text-ink2">
                 Read/write performance and memory across .NET Excel libraries. Lower is better on both measures — shorter bars are faster / leaner.
                 See the <a className="text-link hover:underline" href="results.html">full result tables</a> and the <a className="text-link hover:underline" href="./">project overview</a>.
               </p>
