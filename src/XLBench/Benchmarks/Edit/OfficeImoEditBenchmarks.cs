@@ -52,7 +52,7 @@ public class OfficeImoEditBenchmarks
             ws.DeleteRows(EditData.RowsToDelete[i]);
 
         for (var row = EditData.FirstDataRow; row <= EditData.LastRowAfterEdit; row++)
-            ws.Cell(row, 1).SetValue(EditData.ColumnAValue);
+            ws.Cell(row, 1).Value(EditData.ColumnAValue);
 
         doc.Calculate();
 

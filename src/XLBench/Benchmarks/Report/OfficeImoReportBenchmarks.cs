@@ -14,7 +14,7 @@ namespace XLBench.Benchmarks.Report;
 ///
 /// <para>The convenience conditional-format helpers (<c>AddConditionalFormulaRule</c>) take a fill
 /// colour only. The scenario also sets a font colour, so the two expression rules go through
-/// <c>AddConditionalFormattingRule</c> with an <c>ExcelConditionalFormattingInfo</c>, which carries
+/// <c>AddConditionalFormattingRule</c> with an <c>ExcelConditionalFormat</c>, which carries
 /// both into one differential format.</para>
 ///
 /// <para>The chart is bound to the sheet block through <c>ExcelChartDataRange</c>: categories in
@@ -57,28 +57,28 @@ public class OfficeImoReportBenchmarks
 
     private static void WriteData(ExcelSheet ws)
     {
-        ws.Cell(ReportLayout.HeaderRow, ReportLayout.WeekNoCol).SetValue("Week");
-        ws.Cell(ReportLayout.HeaderRow, ReportLayout.WeekEndingCol).SetValue(ReportLayout.WeekEndingHeader);
+        ws.Cell(ReportLayout.HeaderRow, ReportLayout.WeekNoCol).Value("Week");
+        ws.Cell(ReportLayout.HeaderRow, ReportLayout.WeekEndingCol).Value(ReportLayout.WeekEndingHeader);
         for (var s = 0; s < StockData.SymbolCount; s++)
-            ws.Cell(ReportLayout.HeaderRow, ReportLayout.FirstPriceCol + s).SetValue(StockData.Symbols[s]);
+            ws.Cell(ReportLayout.HeaderRow, ReportLayout.FirstPriceCol + s).Value(StockData.Symbols[s]);
 
         for (var col = ReportLayout.WeekNoCol; col <= ReportLayout.LastPriceCol; col++)
-            ws.Cell(ReportLayout.HeaderRow, col).SetBold();
+            ws.Cell(ReportLayout.HeaderRow, col).Bold = true;
 
         for (var w = 0; w < StockData.WeekCount; w++)
         {
             var row = ReportLayout.FirstDataRow + w;
-            ws.Cell(row, ReportLayout.WeekNoCol).SetValue(w + 1);
+            ws.Cell(row, ReportLayout.WeekNoCol).Value(w + 1);
 
-            ws.Cell(row, ReportLayout.WeekEndingCol).SetValue(StockData.WeekEndings[w]);
-            ws.Cell(row, ReportLayout.WeekEndingCol).SetNumberFormat(ReportLayout.DateFormat);
+            ws.Cell(row, ReportLayout.WeekEndingCol).Value(StockData.WeekEndings[w]);
+            ws.Cell(row, ReportLayout.WeekEndingCol).NumberFormat = ReportLayout.DateFormat;
 
             var prices = StockData.Prices[w];
             for (var s = 0; s < prices.Length; s++)
             {
                 var col = ReportLayout.FirstPriceCol + s;
-                ws.Cell(row, col).SetValue(prices[s]);
-                ws.Cell(row, col).SetNumberFormat(ReportLayout.PriceFormat);
+                ws.Cell(row, col).Value(prices[s]);
+                ws.Cell(row, col).NumberFormat = ReportLayout.PriceFormat;
             }
         }
 
@@ -89,22 +89,22 @@ public class OfficeImoReportBenchmarks
 
     private static void AddConditionalFormatting(ExcelSheet ws)
     {
-        ws.AddConditionalFormattingRule(new ExcelConditionalFormattingInfo
+        ws.AddConditionalFormattingRule(new ExcelConditionalFormat
         {
             Range = ReportLayout.CfRangeA1,
-            Type = "expression",
+            Type = ExcelConditionalFormatType.Expression,
             Formulas = [ReportLayout.UpFormula],
-            DifferentialFillColorArgb = ReportLayout.Hex(ReportLayout.UpFill),
-            DifferentialFontColorArgb = ReportLayout.Hex(ReportLayout.UpFont),
+            DifferentialFillColor = OfficeColor.FromRgb(ReportLayout.UpFill.R, ReportLayout.UpFill.G, ReportLayout.UpFill.B),
+            DifferentialFontColor = OfficeColor.FromRgb(ReportLayout.UpFont.R, ReportLayout.UpFont.G, ReportLayout.UpFont.B),
         });
 
-        ws.AddConditionalFormattingRule(new ExcelConditionalFormattingInfo
+        ws.AddConditionalFormattingRule(new ExcelConditionalFormat
         {
             Range = ReportLayout.CfRangeA1,
-            Type = "expression",
+            Type = ExcelConditionalFormatType.Expression,
             Formulas = [ReportLayout.DownFormula],
-            DifferentialFillColorArgb = ReportLayout.Hex(ReportLayout.DownFill),
-            DifferentialFontColorArgb = ReportLayout.Hex(ReportLayout.DownFont),
+            DifferentialFillColor = OfficeColor.FromRgb(ReportLayout.DownFill.R, ReportLayout.DownFill.G, ReportLayout.DownFill.B),
+            DifferentialFontColor = OfficeColor.FromRgb(ReportLayout.DownFont.R, ReportLayout.DownFont.G, ReportLayout.DownFont.B),
         });
     }
 
@@ -128,6 +128,6 @@ public class OfficeImoReportBenchmarks
             Title = ReportLayout.ChartTitle,
         });
 
-        chart.SetLegend(OfficeChartLegendPosition.Right);
+        chart.Legend(OfficeChartLegendPosition.Right);
     }
 }
