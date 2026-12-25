@@ -52,7 +52,7 @@ public class OfficeImoInsertBenchmarks
 
         for (var row = InsertData.FirstDataRow; row <= InsertData.LastDataRow; row++)
         for (var col = InsertData.InsertAtColumn; col < InsertData.AfterInsertedColumn; col++)
-            ws.Cell(row, col).SetValue(InsertData.InsertedValue);
+            ws.Cell(row, col).Value(InsertData.InsertedValue);
 
         doc.Calculate();
 

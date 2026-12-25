@@ -10,16 +10,16 @@ namespace XLBench.Benchmarks.Mixed;
 /// on the large sheet, then saves to a <c>MemoryStream</c>. The calls are the ones OfficeIMO's README
 /// and samples show:
 /// <list type="bullet">
-/// <item><see cref="WriteFormulaColumnAndSave"/>: <c>ExcelCell.SetFormula</c> in column D of every data row.</item>
-/// <item><see cref="WriteFormulaInlineAndSave"/>: the same <c>SetFormula</c> calls and the same saved
+/// <item><see cref="WriteFormulaColumnAndSave"/>: <c>ExcelCell.Formula</c> in column D of every data row.</item>
+/// <item><see cref="WriteFormulaInlineAndSave"/>: the same <c>Formula</c> calls and the same saved
 /// content as <see cref="WriteFormulaColumnAndSave"/>. It differs only in when the formulas are
 /// written: each row's column D formula is set in the same loop pass as that row's three values,
 /// not in a second pass after all rows.</item>
 /// <item><see cref="WriteReadBackAndSave"/>: <c>ExcelCell.GetValue&lt;T&gt;()</c> on every written data cell.
 /// A date reads back as its serial number, because <c>GetValue&lt;DateTime&gt;()</c> cannot convert one,
 /// so the benchmark reads a <c>double</c> and converts it with <c>DateTime.FromOADate</c>.</item>
-/// <item><see cref="WriteStyledAndSave"/>: <c>Range(row, 1, row, 3).SetBold()</c> on every 10th data row
-/// and <c>.SetFillColor(...)</c> on alternate rows, while writing. The README asks for a block to be
+/// <item><see cref="WriteStyledAndSave"/>: <c>Range(row, 1, row, 3).Bold = true</c> on every 10th data row
+/// and <c>.FillColor(...)</c> on alternate rows, while writing. The README asks for a block to be
 /// formatted through its range rather than cell by cell.</item>
 /// <item><see cref="WriteInsertRowAndSave"/>: <c>ExcelSheet.InsertRows(2, 1)</c>, then the new row's
 /// three cells.</item>
@@ -115,7 +115,7 @@ public class OfficeImoMixedBenchmarks
         var ws = WriteData(doc);
 
         for (var row = MixedData.FirstDataRow; row <= MixedData.LastDataRow; row++)
-            ws.Cell(row, MixedData.FormulaColumn).SetFormula(MixedData.Formula(row));
+            ws.Cell(row, MixedData.FormulaColumn).Formula(MixedData.Formula(row));
 
         doc.Save(output);
     }
@@ -125,21 +125,21 @@ public class OfficeImoMixedBenchmarks
         using var doc = ExcelDocument.Create();
         var ws = doc.AddSheet("Data");
 
-        ws.Cell(1, 1).SetValue("Name");
-        ws.Cell(1, 2).SetValue("Amount");
-        ws.Cell(1, 3).SetValue("Date");
+        ws.Cell(1, 1).Value("Name");
+        ws.Cell(1, 2).Value("Amount");
+        ws.Cell(1, 3).Value("Date");
 
         for (var i = 0; i < TestData.WriteRowCount; i++)
         {
             var row = i + 2;
-            ws.Cell(row, 1).SetValue(TestData.Strings[i]);
-            ws.Cell(row, 2).SetValue(TestData.Numbers[i]);
-            ws.Cell(row, 3).SetValue(TestData.Dates[i]);
-            ws.Cell(row, MixedData.FormulaColumn).SetFormula(MixedData.Formula(row));
+            ws.Cell(row, 1).Value(TestData.Strings[i]);
+            ws.Cell(row, 2).Value(TestData.Numbers[i]);
+            ws.Cell(row, 3).Value(TestData.Dates[i]);
+            ws.Cell(row, MixedData.FormulaColumn).Formula(MixedData.Formula(row));
         }
 
-        ws.Cell(MixedData.TotalRow, 1).SetValue("Total");
-        ws.Cell(MixedData.TotalRow, 2).SetFormula(MixedData.TotalFormula);
+        ws.Cell(MixedData.TotalRow, 1).Value("Total");
+        ws.Cell(MixedData.TotalRow, 2).Formula(MixedData.TotalFormula);
 
         doc.Save(output);
     }
@@ -168,25 +168,25 @@ public class OfficeImoMixedBenchmarks
         var ws = doc.AddSheet("Data");
         var fill = OfficeColor.Parse(MixedData.FillHex);
 
-        ws.Cell(1, 1).SetValue("Name");
-        ws.Cell(1, 2).SetValue("Amount");
-        ws.Cell(1, 3).SetValue("Date");
+        ws.Cell(1, 1).Value("Name");
+        ws.Cell(1, 2).Value("Amount");
+        ws.Cell(1, 3).Value("Date");
 
         for (var i = 0; i < TestData.WriteRowCount; i++)
         {
             var row = i + 2;
-            ws.Cell(row, 1).SetValue(TestData.Strings[i]);
-            ws.Cell(row, 2).SetValue(TestData.Numbers[i]);
-            ws.Cell(row, 3).SetValue(TestData.Dates[i]);
+            ws.Cell(row, 1).Value(TestData.Strings[i]);
+            ws.Cell(row, 2).Value(TestData.Numbers[i]);
+            ws.Cell(row, 3).Value(TestData.Dates[i]);
 
             if (MixedData.IsBoldRow(row))
-                ws.Range(row, 1, row, 3).SetBold();
+                ws.Range(row, 1, row, 3).Bold = true;
             if (MixedData.IsFilledRow(row))
-                ws.Range(row, 1, row, 3).SetFillColor(fill);
+                ws.Range(row, 1, row, 3).FillColor(fill);
         }
 
-        ws.Cell(MixedData.TotalRow, 1).SetValue("Total");
-        ws.Cell(MixedData.TotalRow, 2).SetFormula(MixedData.TotalFormula);
+        ws.Cell(MixedData.TotalRow, 1).Value("Total");
+        ws.Cell(MixedData.TotalRow, 2).Formula(MixedData.TotalFormula);
 
         doc.Save(output);
     }
@@ -197,9 +197,9 @@ public class OfficeImoMixedBenchmarks
         var ws = WriteData(doc);
 
         ws.InsertRows(MixedData.InsertAtRow, 1);
-        ws.Cell(MixedData.InsertAtRow, 1).SetValue(MixedData.InsertedName);
-        ws.Cell(MixedData.InsertAtRow, 2).SetValue(MixedData.InsertedAmount);
-        ws.Cell(MixedData.InsertAtRow, 3).SetValue(MixedData.InsertedDate);
+        ws.Cell(MixedData.InsertAtRow, 1).Value(MixedData.InsertedName);
+        ws.Cell(MixedData.InsertAtRow, 2).Value(MixedData.InsertedAmount);
+        ws.Cell(MixedData.InsertAtRow, 3).Value(MixedData.InsertedDate);
 
         doc.Save(output);
     }
@@ -209,20 +209,20 @@ public class OfficeImoMixedBenchmarks
     {
         var ws = doc.AddSheet("Data");
 
-        ws.Cell(1, 1).SetValue("Name");
-        ws.Cell(1, 2).SetValue("Amount");
-        ws.Cell(1, 3).SetValue("Date");
+        ws.Cell(1, 1).Value("Name");
+        ws.Cell(1, 2).Value("Amount");
+        ws.Cell(1, 3).Value("Date");
 
         for (var i = 0; i < TestData.WriteRowCount; i++)
         {
             var row = i + 2;
-            ws.Cell(row, 1).SetValue(TestData.Strings[i]);
-            ws.Cell(row, 2).SetValue(TestData.Numbers[i]);
-            ws.Cell(row, 3).SetValue(TestData.Dates[i]);
+            ws.Cell(row, 1).Value(TestData.Strings[i]);
+            ws.Cell(row, 2).Value(TestData.Numbers[i]);
+            ws.Cell(row, 3).Value(TestData.Dates[i]);
         }
 
-        ws.Cell(MixedData.TotalRow, 1).SetValue("Total");
-        ws.Cell(MixedData.TotalRow, 2).SetFormula(MixedData.TotalFormula);
+        ws.Cell(MixedData.TotalRow, 1).Value("Total");
+        ws.Cell(MixedData.TotalRow, 2).Formula(MixedData.TotalFormula);
         return ws;
     }
 }

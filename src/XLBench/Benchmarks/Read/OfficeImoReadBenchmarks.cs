@@ -79,7 +79,7 @@ public class OfficeImoReadBenchmarks
 
         for (var row = 1; row <= TestData.ReadRowCount; row++)
             for (var column = TestData.ReadFirstInputColumn; column <= TestData.ReadLastInputColumn; column++)
-                ws.Cell(row, column).SetValue(TestData.RecalcInput(row, column));
+                ws.Cell(row, column).Value(TestData.RecalcInput(row, column));
 
         doc.Calculate();
         doc.Save(output);

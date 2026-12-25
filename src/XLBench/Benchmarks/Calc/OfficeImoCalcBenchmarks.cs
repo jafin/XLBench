@@ -47,7 +47,7 @@ public class OfficeImoCalcBenchmarks
         var products = doc[CalcData.ProductsSheet];
 
         for (var i = 0; i < CalcData.ProductCount; i++)
-            products.Cell(CalcData.FirstDataRow + i, CalcData.UnitPriceCol).SetValue(CalcData.NewPrice(i));
+            products.Cell(CalcData.FirstDataRow + i, CalcData.UnitPriceCol).Value(CalcData.NewPrice(i));
 
         doc.Calculate();
 

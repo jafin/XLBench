@@ -5,6 +5,56 @@ Significant performance swings between published full-fidelity runs. A swing is 
 as caused by a version bump only when it is larger than the drift seen in libraries whose version
 did not change in the same run.
 
+## 2026-12-25 — Bump OfficeIMO to 4.0.1 and XLibur to 0.961.0
+
+Re-measured with `run-benchmarks.ps1 -FullFidelity -Library OfficeIMO,XLibur,OpenXML`. OfficeIMO 4.0
+drops the `Set` prefix from its fluent API, so the OfficeIMO benchmarks were ported: `SetValue`,
+`SetFormula` and `SetLegend` became `Value`, `Formula` and `Legend`. Bold and number formats are set
+through the `Bold` and `NumberFormat` properties, and range fills through `FillColor(...)`.
+`ResizeTable` became `Table(name).Resize(...)`, and `ExcelConditionalFormattingInfo` became
+`ExcelConditionalFormat`. Every scenario check (report, template, edit, insert, calc, sheets) passes
+on 4.0.1.
+
+**Versions:** OfficeIMO.Excel 3.6.2 → 4.0.1, XLibur.Bundle 0.960.0 → 0.961.0. The XLibur OpenXML fork
+stays at 3.5.102. Held back: none.
+**Not measured:** ClosedXML 0.105.1, EPPlus 8.7.4, NPOI 2.8.2, MiniExcel 2.0.1, Sylvan 0.5.8,
+Telerik 2026.4.1214 and XLibur OpenXML 3.5.102, carried over from snapshots with the same versions.
+IronXL is replayed from the 2026.8.1 snapshot (no licence key); the pinned version is 2026.12.1.
+**Environment:** unchanged (same host, Windows 10.0.26300.10253, .NET 10.0.16), but the host has
+drifted: see below.
+
+### Significant swings
+
+| Benchmark | Library | Version | Time | Allocated |
+| --- | --- | --- | --- | --- |
+| WriteReadBackAndSave | OfficeIMO | 3.6.2 → 4.0.1 | 3,153.46 → 36.56 ms (−99%) | 4,569.18 → 18.04 MB (−100%) |
+| WriteStyledAndSave | OfficeIMO | 3.6.2 → 4.0.1 | 2,104.74 → 37.49 ms (−98%) | 6,274.04 → 11.65 MB (−100%) |
+| WriteInsertRowAndSave | OfficeIMO | 3.6.2 → 4.0.1 | 920.58 → 22.96 ms (−98%) | 275.56 → 11.54 MB (−96%) |
+| WriteFormulaColumnAndSave | OfficeIMO | 3.6.2 → 4.0.1 | 927.85 → 38.18 ms (−96%) | 287.00 → 18.35 MB (−94%) |
+| OpenAmendPropertiesAndSave | OfficeIMO | 3.6.2 → 4.0.1 | 0.47 → 0.15 ms (−68%) | 0.47 → 0.31 MB (−34%) |
+| EditAndRecalculate | OfficeIMO | 3.6.2 → 4.0.1 | 8.08 → 3.57 ms (−56%) | 3.63 → 1.71 MB (−53%) |
+| OpenRecalculateAndSave | OfficeIMO | 3.6.2 → 4.0.1 | 1,138.91 → 538.24 ms (−53%) | 386.08 → 156.87 MB (−59%) |
+| ChangePricesAndRecalculate | OfficeIMO | 3.6.2 → 4.0.1 | 45.44 → 24.50 ms (−46%) | 15.25 → 4.78 MB (−69%) |
+| FillTemplateAndSave | OfficeIMO | 3.6.2 → 4.0.1 | 17.84 → 10.00 ms (−44%) | 6.49 → 3.58 MB (−45%) |
+| OpenAndReadAllSheets | OfficeIMO | 3.6.2 → 4.0.1 | 68.94 → 38.92 ms (−44%) | 12.03 → 6.42 MB (−47%) |
+| InsertColumnsAndRecalculate | OfficeIMO | 3.6.2 → 4.0.1 | 7.51 → 4.37 ms (−42%) | 3.48 → 1.64 MB (−53%) |
+| CreateStockReport | OfficeIMO | 3.6.2 → 4.0.1 | 4.89 → 3.55 ms (−27%) | 2.92 → 1.62 MB (−45%) |
+| OpenAndReadAll | OfficeIMO | 3.6.2 → 4.0.1 | 185.92 → 180.23 ms (−3%) | 50.58 → 39.13 MB (−23%) |
+
+The unchanged OpenXML SDK control ran −23% to +5% in time against the 2026-12-21 publish (most rows
+−10% to −23%, each Error 2–3%), with identical allocation. The OS build and .NET runtime did not
+change, so the host itself was faster on this run. Carried-over rows were measured on the slower
+host, so they read about 10–20% slow next to the live rows. The OfficeIMO baseline is its 2026-12-19
+snapshot.
+
+Within drift: every XLibur time change (−11% to −27%, led by WriteReadBackAndSave 69.23 → 50.73 ms),
+and OfficeIMO CreateAndSave (−11%) and WriteFormulaInlineAndSave (−18%). XLibur allocation moved by
+2% or less on every benchmark.
+
+Low confidence (Error above 5% of Mean): OfficeIMO ChangePricesAndRecalculate (5.9%), XLibur
+FillTemplateAndSave (5.8%), OpenXML SDK FillTemplateAndSave (5.5%), OfficeIMO FillTemplateAndSave
+(5.0%).
+
 ## 2026-12-21 — Bump XLibur to 0.960.0
 
 Re-measured with `run-benchmarks.ps1 -FullFidelity -Library XLibur,OpenXML`. XLibur 0.960 changes
