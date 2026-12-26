@@ -1,8 +1,8 @@
 name: docs charts
 
-# Rebuilds the self-contained docs/charts.html (the interactive charts page) whenever a maintainer commits
-# fresh benchmark data or changes the page's source. No benchmarks run here: this bakes the already-committed
-# numbers from docs/results-data.js into the page (tools/charts-app), so it is fast and deterministic.
+# Rebuilds docs/charts.html (the interactive charts page) and docs/results-charts.js (the bar charts on the
+# results pages) whenever a maintainer commits fresh benchmark data or changes the source in tools/charts-app.
+# No benchmarks run here: it builds from already-committed files, so it is fast and deterministic.
 on:
   push:
     branches: [ main ]
@@ -44,21 +44,21 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Type-checks, then builds docs/charts.html from docs/results-data.js.
-      - name: Build docs/charts.html
+      # Type-checks, then builds both files; charts.html takes its numbers from docs/results-data.js.
+      - name: Build docs/charts.html and docs/results-charts.js
         run: pnpm build
 
-      - name: Commit regenerated page
+      - name: Commit regenerated files
         working-directory: .
         run: |
-          if git diff --quiet -- docs/charts.html; then
-            echo "charts.html unchanged — nothing to commit."
+          git add docs/charts.html docs/results-charts.js
+          if git diff --cached --quiet; then
+            echo "charts.html and results-charts.js unchanged — nothing to commit."
             exit 0
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/charts.html
           # [skip ci] keeps this commit from re-triggering build.yml; the path filter above
           # already keeps it from re-triggering this workflow.
-          git commit -m "docs: regenerate charts.html from results-data.js [skip ci]"
+          git commit -m "docs: regenerate charts.html and results-charts.js [skip ci]"
           git push

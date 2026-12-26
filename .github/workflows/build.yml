@@ -61,16 +61,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build the page
+      - name: Build the page and the results script
         run: pnpm build
 
-      # The build writes into docs/, which holds the whole site, so check it touched only charts.html.
-      - name: Check the build only wrote docs/charts.html
+      # The build writes into docs/, which holds the whole site, so check it touched only its two outputs.
+      - name: Check the build only wrote its own files in docs/
         working-directory: .
         run: |
-          other=$(git status --porcelain --untracked-files=all -- docs | grep -v ' docs/charts.html$' || true)
+          other=$(git status --porcelain --untracked-files=all -- docs | grep -vE ' docs/(charts\.html|results-charts\.js)$' || true)
           if [ -n "$other" ]; then
-            echo "The charts build changed files other than docs/charts.html:"
+            echo "The charts build changed files other than docs/charts.html and docs/results-charts.js:"
             echo "$other"
             exit 1
           fi
