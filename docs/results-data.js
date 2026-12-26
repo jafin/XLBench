@@ -14,6 +14,7 @@ window.XLBENCH_DATA = {
     "IronXL": "2026.8.1"
   },
   "commercial": [
+    "EPPlus",
     "Telerik",
     "IronXL"
   ],

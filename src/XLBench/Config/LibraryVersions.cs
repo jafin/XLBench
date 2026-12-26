@@ -37,10 +37,11 @@ public static class LibraryVersions
     }
 
     /// <summary>
-    /// Libraries classed as commercial. Emitted into <c>results-data.js</c> (as <c>commercial</c>) so the
+    /// Libraries classed as commercial. EPPlus counts: its free licence (Polyform Noncommercial) excludes
+    /// commercial use. Emitted into <c>results-data.js</c> (as <c>commercial</c>) so the
     /// interactive charts can offer a one-click group toggle without hard-coding names in the page.
     /// </summary>
-    public static readonly IReadOnlyList<string> Commercial = ["Telerik", "IronXL"];
+    public static readonly IReadOnlyList<string> Commercial = ["EPPlus", "Telerik", "IronXL"];
 
     public static string For(string library) =>
         All.FirstOrDefault(x => x.Library == library).Version ?? string.Empty;
