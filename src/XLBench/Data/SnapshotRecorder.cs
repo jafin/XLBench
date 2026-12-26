@@ -52,7 +52,10 @@ internal static class SnapshotRecorder
                     .FirstOrDefault(m => m.Descriptor.Id.Contains("Allocated", StringComparison.OrdinalIgnoreCase));
 
                 var timeMs = Finite(stats?.Mean is { } ns ? ns / 1_000_000.0 : null);
-                if (timeMs is null) continue;
+                // A benchmark stopped at the time limit replaces its old numbers, so a later partial run
+                // replays the DNF. Any other failure keeps what was stored.
+                var limit = timeMs is null ? DidNotFinish.LimitMinutes(library, method) : null;
+                if (timeMs is null && limit is null) continue;
 
                 entries[method] = new LibrarySnapshot.SnapshotEntry
                 {
@@ -61,6 +64,8 @@ internal static class SnapshotRecorder
                     Host = run.Host,
                     Runtime = run.Runtime,
                     Job = run.Job,
+                    Dnf = limit is not null,
+                    TimeLimitMinutes = limit,
                     TimeMs = timeMs,
                     AllocMb = Finite(allocMetric is not null ? allocMetric.Value / (1024.0 * 1024.0) : null),
                     ErrorMs = Finite(stats is not null ? stats.ConfidenceInterval.Margin / 1_000_000.0 : null),
