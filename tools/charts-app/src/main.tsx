@@ -78,8 +78,8 @@ function Shell() {
   }
   const seg = (m: Measure, text: string) => (
     <button type="button" aria-pressed={search.measure === m} onClick={() => setSearch({ measure: m })}
-      className="rounded-[7px] px-3.5 py-1.5 text-[13px] font-medium text-ink2 aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm">{text}</button>)
-  const nav = 'rounded-lg border border-line bg-surface px-3 py-1.5 text-[13px] font-medium text-ink2 hover:text-ink [&.active]:text-ink [&.active]:border-baseline'
+      className="flex-1 whitespace-nowrap rounded-[7px] px-2.5 py-1.5 text-[13px] font-medium text-ink2 aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm">{text}</button>)
+  const nav = 'rounded-lg border border-line bg-surface px-3 py-1.5 text-left text-[13px] font-medium text-ink2 hover:text-ink [&.active]:text-ink [&.active]:border-baseline'
   const snapshots = Object.entries(model.snaps)
 
   return (
@@ -99,16 +99,20 @@ function Shell() {
               {snapshots.length > 0 && (
                 <p className="mt-2 text-[12.5px] text-muted">{SNAP_MARK} Carried over from an earlier run, not measured here: {snapshots.map(([k, v]) => `${k} (${v})`).join('  ·  ')}</p>)}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-[9px] border border-line bg-track p-[3px]" role="group" aria-label="Measure">{seg('time', 'Speed (ms)')}{seg('mem', 'Memory (MB)')}</div>
-              <Link to="/" search={(p) => p} className={nav}>Charts</Link>
-              <Link to="/heat" search={(p) => p} className={nav}>Heatmap</Link>
-              <Link to="/table" search={(p) => p} className={nav}>Table</Link>
-            </div>
           </header>
           <div className="mt-5 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6">
-            <aside className="mb-4 lg:mb-0">
-              <div className="flex flex-wrap items-center gap-1.5 lg:sticky lg:top-16 lg:flex-col lg:items-stretch" role="group" aria-label="Libraries shown">
+            <aside className="mb-4 flex flex-col gap-4 lg:sticky lg:top-16 lg:mb-0 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto lg:overflow-x-hidden">
+              <nav className="flex flex-wrap gap-1.5 lg:flex-col lg:items-stretch" aria-label="View">
+                <span className="text-[12.5px] text-muted">View:</span>
+                <Link to="/" search={(p) => p} className={nav}>Charts</Link>
+                <Link to="/heat" search={(p) => p} className={nav}>Heatmap</Link>
+                <Link to="/table" search={(p) => p} className={nav}>Table</Link>
+              </nav>
+              <div className="flex flex-wrap items-center gap-1.5 lg:flex-col lg:items-stretch">
+                <span className="text-[12.5px] text-muted">Measure:</span>
+                <div className="inline-flex rounded-[9px] border border-line bg-track p-[3px] lg:flex" role="group" aria-label="Measure">{seg('time', 'Speed (ms)')}{seg('mem', 'Memory (MB)')}</div>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 lg:flex-col lg:items-stretch" role="group" aria-label="Libraries shown">
                 <span className="text-[12.5px] text-muted" title="Ordered by overall speed, fastest first">Libraries:</span>
                 {libsBySpeed.map((l) => (
                   <button key={l} type="button" aria-pressed={!hidden.has(l)} onClick={() => toggle(l)}
