@@ -832,8 +832,6 @@ That would make Telerik's benchmark unfair because it would be writing an extra 
 
 XLBench therefore performs a small export at startup and checks for that sheet. If it appears, Telerik benchmarks are skipped.
 
-CI has no licence, so Telerik does not appear in `docs/results-ci.md`.
-
 ### Licence handling
 
 Telerik resolves its licence at build time.
@@ -1092,10 +1090,6 @@ Settings → Pages → Deploy from a branch → `main` / `/docs`
 CI machines can be noisy, so the benchmark numbers published on the site come from local runs that are committed to the repository.
 
 CI only checks that the project builds and the benchmarks can run.
-
-An optional full benchmark workflow is available in:
-
-`.github/workflows/benchmark.yml`
 
 ## Adding a library
 

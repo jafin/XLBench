@@ -141,7 +141,7 @@ namespace XLBench
             }
         }
 
-        /// <summary>Output name; anything other than <c>results</c> (CI) is a non-authoritative publish.</summary>
+        /// <summary>Output name; anything other than <c>results</c> is a non-authoritative publish.</summary>
         private static string Basename =>
             Environment.GetEnvironmentVariable("XLBENCH_RESULTS_BASENAME") ?? "results";
 
@@ -182,17 +182,15 @@ namespace XLBench
                 return;
             }
 
-            // A configurable output name + optional CI banner let a noisy CI run publish to a
-            // separate results-ci.md without clobbering the authoritative results.md or the
-            // interactive-chart data.
+            // A non-authoritative run (such as the CI smoke run) publishes under its own name so it
+            // never clobbers results.md or the interactive-chart data.
             var basename = Basename;
-            var ciBanner = Environment.GetEnvironmentVariable("XLBENCH_CI_BANNER");
 
             // YAML front matter ensures Jekyll processes this page through the theme layout.
             var frontMatter =
-                $"""
+                """
                 ---
-                title: XLBench Results{(string.IsNullOrEmpty(ciBanner) ? "" : " (CI)")}
+                title: XLBench Results
                 ---
                 """;
 
@@ -248,11 +246,6 @@ namespace XLBench
                 writer.WriteLine(frontMatter);
                 writer.Write(styleBlock);
                 writer.Write(header);
-                if (!string.IsNullOrEmpty(ciBanner))
-                {
-                    writer.WriteLine($"> {ciBanner}");
-                    writer.WriteLine();
-                }
                 writer.WriteLine("📈 **[Interactive charts](charts.html)** (GitHub Pages). The full tables follow.");
                 writer.WriteLine();
                 writer.WriteLine("Each results table (one per test method) is heat-mapped independently on the Pages site (🟩 best → 🟥 worst).");

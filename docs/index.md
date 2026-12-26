@@ -16,7 +16,6 @@ libraries, run on **.NET 10** with
 
 ## 📈 [Interactive charts →](charts.html)
 ## 📊 [Latest results (tables) →](results.md)
-## 🤖 [CI results (indicative) →](results-ci.md)
 
 ## Libraries under test
 
