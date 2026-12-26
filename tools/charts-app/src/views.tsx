@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
 import { useApp } from './ctx'
-import { DNF, fmtMB, fmtMs, fmtVal, fmtX, isNum, labelOf, type Cell, type Measure, type Op } from './model'
+import { DNF, fmtBehind, fmtMB, fmtMs, fmtVal, fmtX, isNum, labelOf, type Cell, type Measure, type Op } from './model'
 import { TipHead, TipLine, TipSub, useTip } from './tooltip'
 
 const valOf = (m: Measure, c: Cell) => (m === 'time' ? c.time : c.mem)
@@ -43,14 +43,14 @@ export function BarPanels() {
             <div className="flex flex-col gap-3">
               {rows.map((c) => {
                 const v = valOf(m, c)!
-                const delta = (v / best - 1) * 100
+                const behind = fmtBehind(v / best)
                 const pct = Math.max((v / max) * 100, 2.2)
                 const err = m === 'time' && isNum(c.err) ? c.err : null
                 return (
                   <div key={c.lib} className={dim(`${op.key}|${c.lib}`)} {...rowProps(`${op.key}|${c.lib}`, () => <CellTip model={model} cell={c} op={op} />)}>
                     <div className="mb-1 flex justify-between text-xs">
                       <span className="font-medium">{labelOf(model, c.lib)}</span>
-                      <span className="tabular-nums text-ink2">{fmtVal(m, v)}{delta >= 0.05 && <span className="ml-1 text-muted">(+{delta >= 10 ? Math.round(delta) : delta.toFixed(1)}%)</span>}</span>
+                      <span className="tabular-nums text-ink2">{fmtVal(m, v)}{behind && <span className="ml-1 text-muted">({behind})</span>}</span>
                     </div>
                     <div className="relative h-3 rounded bg-track">
                       <div className="absolute inset-y-0 left-0 min-w-[3px] rounded transition-[width] duration-500" style={{ width: `${pct}%`, background: model.colors[c.lib] }} />

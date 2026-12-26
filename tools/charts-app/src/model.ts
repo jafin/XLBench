@@ -71,4 +71,9 @@ export const fmtMs = (v: number) =>
 export const fmtMB = (v: number) => `${v.toLocaleString(undefined, { maximumFractionDigits: v < 100 ? 1 : 0 })} MB`
 export const fmtX = (r: number) =>
   r < 1.005 ? '1×' : r < 10 ? `${r.toFixed(r < 1.95 ? 2 : 1)}×` : `${Math.round(r).toLocaleString()}×`
+/** How far a result is behind the best one: a percentage below 2×, a multiple of the best from there up. */
+export const fmtBehind = (r: number) => {
+  const pct = (r - 1) * 100
+  return r >= 2 ? fmtX(r) : pct < 0.05 ? null : `+${pct >= 10 ? Math.round(pct) : pct.toFixed(1)}%`
+}
 export const fmtVal = (m: Measure, v: number | null) => (v == null ? '—' : m === 'time' ? fmtMs(v) : fmtMB(v))
