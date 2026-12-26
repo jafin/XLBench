@@ -36,7 +36,7 @@
     <PackageReference Include="Sylvan.Data" Version="0.2.17" />
     <!-- XLibur meta-package. Pulls in XLibur + XLibur.Fonts.SkiaSharp.
          The font engine auto-registers on first use; no bootstrap call required. -->
-    <PackageReference Include="XLibur.Bundle" Version="0.961.0" />
+    <PackageReference Include="XLibur.Bundle" Version="0.961.1-rc.12" />
     <!-- XLibur's fork of the OpenXML SDK. It shares the DocumentFormat.OpenXml namespaces with the
          official SDK, so it compiles under an alias; XLiburOpenXml.targets generates its benchmarks.
          XLibur.Bundle depends on it too (runtime only), so keep these at or above that version. -->

@@ -5,6 +5,42 @@ Significant performance swings between published full-fidelity runs. A swing is 
 as caused by a version bump only when it is larger than the drift seen in libraries whose version
 did not change in the same run.
 
+## 2026-12-26 — Bump XLibur to 0.961.1-rc.12
+
+Re-measured with `run-benchmarks.ps1 -FullFidelity -Library XLibur,OpenXML,OfficeIMO`. OpenXML SDK and
+OfficeIMO did not change version; they are the drift controls. XLibur's swings are credited to the
+combined change, rc.12 + [#101](https://github.com/jafin/xlbench/issues/101). #101 changed most XLibur
+benchmarks to write value-only cells with `SetCellValue`, and it merged after the 2026-12-25 baseline,
+so this run cannot separate the two.
+
+**Versions:** XLibur.Bundle 0.961.0 → 0.961.1-rc.12 (pre-release). The XLibur OpenXML fork stays at
+3.5.102. Held back: none.
+**Not measured:** ClosedXML 0.105.1, EPPlus 8.7.4, NPOI 2.8.2, MiniExcel 2.0.1, Sylvan 0.5.8,
+Telerik 2026.4.1214 and XLibur OpenXML 3.5.102, carried over from snapshots with the same versions.
+IronXL is replayed from the 2026.8.1 snapshot (no licence key).
+**Environment:** unchanged (same host, Windows 10.0.26300.10253, .NET 10.0.16, SDK 10.0.405), but the
+host has drifted faster: see below.
+
+### Significant swings
+
+| Benchmark | Library | Version | Time | Allocated |
+| --- | --- | --- | --- | --- |
+| WriteInsertRowAndSave | XLibur | 0.961.0 → 0.961.1-rc.12 + #101 | 64.57 → 30.34 ms (−53%) | 25.00 → 10.21 MB (−59%) |
+| WriteReadBackAndSave | XLibur | 0.961.0 → 0.961.1-rc.12 + #101 | 50.73 → 33.82 ms (−33%) | 23.83 → 14.76 MB (−38%) |
+| WriteFormulaColumnAndSave | XLibur | 0.961.0 → 0.961.1-rc.12 + #101 | 88.77 → 60.07 ms (−32%) | 36.58 → 24.84 MB (−32%) |
+| FillTemplateAndSave | XLibur | 0.961.0 → 0.961.1-rc.12 + #101 | 15.16 → 9.30 ms (−39%) | 5.07 → 4.59 MB (−9.5%) |
+
+The unchanged controls ran faster than in the 2026-12-25 publish: OfficeIMO −11% to −36% and OpenXML
+SDK −12% to −33% in time, with identical allocation. The rows above beat the same-scenario OfficeIMO
+drift (−21%, −19%, −24% and −23%), and the three write rows also cut allocation, which drift does
+not move. XLibur's other time swings (−14% to −38%) are within the drift. Against OfficeIMO in the
+same scenario, OpenRecalculateAndSave (−24% vs −11%), WriteStyledAndSave (−25% vs −13%) and
+CreateStockReport (−29% vs −18%) lean better. EditAndRecalculate (−16% vs −24%) and
+InsertColumnsAndRecalculate (−15% vs −21%) lean worse. All of these are inside the drift band.
+
+No live row has an Error above 5% of its Mean. An earlier XLibur-only attempt the same day was
+discarded: other test and benchmark processes were loading the host during it.
+
 ## 2026-12-25 — Bump OfficeIMO to 4.0.1 and XLibur to 0.961.0
 
 Re-measured with `run-benchmarks.ps1 -FullFidelity -Library OfficeIMO,XLibur,OpenXML`. OfficeIMO 4.0
