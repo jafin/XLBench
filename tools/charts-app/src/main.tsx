@@ -11,13 +11,14 @@ import { AppCtx, type Search } from './ctx'
 import { SNAP_MARK, buildModel, isNum, labelOf, type Measure, type Model, type Payload } from './model'
 import { BarPanels, DataTable, HeatTable, Swatch } from './views'
 import { HeadToHead } from './h2h'
-import { DotPlot } from './dotplot'
+import { DotPlot, bySpeed } from './dotplot'
 import { TradeOff } from './tradeoff'
 import { TooltipProvider } from './tooltip'
 
 // scripts/prepare-data.mjs has already checked the payload's shape, so the cast is the boundary.
 const data = payload as unknown as Payload
 const model: Model | null = data.scenarios.length ? buildModel(data) : null
+const libsBySpeed = model ? bySpeed(model) : []
 
 // ---- routing: views are routes, view state is in the URL ----
 // Only non-default values reach the URL, so a plain visit stays a plain URL.
@@ -113,8 +114,8 @@ function Shell() {
           <div className="mt-3 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6">
             <aside className="mb-4 lg:mb-0">
               <div className="flex flex-wrap items-center gap-1.5 lg:sticky lg:top-4 lg:flex-col lg:items-stretch" role="group" aria-label="Libraries shown">
-                <span className="text-[12.5px] text-muted">Libraries:</span>
-                {model.libs.map((l) => (
+                <span className="text-[12.5px] text-muted" title="Ordered by overall speed, fastest first">Libraries (fastest first):</span>
+                {libsBySpeed.map((l) => (
                   <button key={l} type="button" aria-pressed={!hidden.has(l)} onClick={() => toggle(l)}
                     title={hidden.has(l) ? 'Click to show' : active.length <= 1 ? 'At least one library must stay shown' : 'Click to hide'}
                     className="rounded-full border border-line bg-surface px-3 py-1 text-left text-[13px] font-medium aria-[pressed=false]:bg-transparent aria-[pressed=false]:text-muted aria-[pressed=false]:line-through lg:rounded-lg">
