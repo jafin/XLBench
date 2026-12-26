@@ -1074,7 +1074,6 @@ A stopped benchmark is published as **DNF** (did not finish):
 
 * The results page names each DNF and its limit near the top.
 * The results table shows `DNF` in the `Mean` column and sorts the row last.
-* The static charts leave out the bar and name the library under the time chart.
 * The interactive charts show `DNF`.
 * The snapshot entry has `"dnf": true`, the limit, and no numbers. It replaces the old numbers, so a later partial run shows `DNF ⧗`.
 
