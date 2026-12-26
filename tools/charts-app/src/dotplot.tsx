@@ -68,6 +68,13 @@ function dotModel(model: Model, libs: string[], m: DotMeasure): DotModel {
   return { ops, ranked, partial }
 }
 
+/** Every library, fastest first: the overall-speed ranking, then the incomplete libraries. */
+export function bySpeed(model: Model): string[] {
+  const { ranked, partial } = dotModel(model, model.libs, 'time')
+  const order = [...ranked, ...partial].map((r) => r.lib)
+  return [...order, ...model.libs.filter((l) => !order.includes(l))]
+}
+
 export function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number] {
   const ref = useRef<T>(null)
   const [w, setW] = useState(0)
