@@ -164,7 +164,7 @@ function BarNote() {
   const { model } = useApp()
   const hasErr = model.cells.some((c) => isNum(c.err))
   return (
-    <p className="mb-3 text-[12.5px] text-muted">
+    <p className="mb-3 mt-7 text-[12.5px] text-muted">
       Bars are sorted best → worst within each operation, each panel on its own scale. {hasErr && <>The faint whisker marks the benchmark <b className="text-ink2">error</b> (99.9% CI). </>}
       Hover any bar for detail. Click a library in the list to hide or show it; every chart rescales to the libraries still shown.
     </p>
@@ -184,7 +184,7 @@ function Footnote() {
 }
 
 const rootRoute = createRootRoute({ component: Shell, validateSearch: parseSearch })
-const chartsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => (<><TradeOff /><BarNote /><BarPanels /><Footnote /><DotPlot /><HeadToHead /></>) })
+const chartsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => (<><TradeOff /><DotPlot /><BarNote /><BarPanels /><Footnote /><HeadToHead /></>) })
 const heatRoute = createRoute({ getParentRoute: () => rootRoute, path: '/heat', component: Heatmap })
 const tableRoute = createRoute({ getParentRoute: () => rootRoute, path: '/table', component: DataTable })
 
