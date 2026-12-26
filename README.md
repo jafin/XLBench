@@ -1057,6 +1057,8 @@ Two rules keep a full-fidelity run short.
 
 **Slow benchmarks run fewer iterations.** A benchmark is slow when its entry in `snapshots/` has a mean of 1000 ms or more, or is a DNF. It runs as `SlowJob`, with 1 to 3 warmups and 5 to 8 iterations. A benchmark with no snapshot entry runs as a normal benchmark. The published tables and snapshots do not change their columns or their job name.
 
+Expect a wider `Error` on a `SlowJob` row. It has at most 8 iterations, and the 99.9% interval grows as the iteration count falls. To check such a row, run it again with `-SlowThresholdMs 0`.
+
 **Every benchmark has a time limit.** The default is 5 minutes of wall-clock time for one benchmark, setup and warmup included. The run stops a benchmark that is still running at the limit, then starts the next one.
 
 | Setting | Environment variable | Script parameter | Default | 0 means |
