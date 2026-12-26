@@ -93,7 +93,8 @@ function Shell() {
   return (
     <AppCtx.Provider value={{ model, search, active, pinned, colorOf, setSearch }}>
       <TooltipProvider>
-        <div className="mx-auto max-w-[1440px] px-6 pb-14 pt-8">
+        <TopBar dark={dark} onToggleTheme={() => setDark(!dark)} />
+        <div className="mx-auto max-w-[1440px] px-6 pb-14 pt-6">
           <header className="mb-1.5 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="text-[22px] font-semibold tracking-tight">XLBench — interactive charts</h1>
@@ -111,7 +112,6 @@ function Shell() {
               <Link to="/" search={(p) => p} className={nav}>Charts</Link>
               <Link to="/heat" search={(p) => p} className={nav}>Heatmap</Link>
               <Link to="/table" search={(p) => p} className={nav}>Table</Link>
-              <button type="button" className={nav} onClick={() => setDark(!dark)}>{dark ? 'Light' : 'Dark'}</button>
             </div>
           </header>
           {onCharts && (
@@ -121,7 +121,7 @@ function Shell() {
             </p>)}
           <div className="mt-3 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6">
             <aside className="mb-4 lg:mb-0">
-              <div className="flex flex-wrap items-center gap-1.5 lg:sticky lg:top-4 lg:flex-col lg:items-stretch" role="group" aria-label="Libraries shown">
+              <div className="flex flex-wrap items-center gap-1.5 lg:sticky lg:top-16 lg:flex-col lg:items-stretch" role="group" aria-label="Libraries shown">
                 <span className="text-[12.5px] text-muted" title="Ordered by overall speed, fastest first">Libraries:</span>
                 {libsBySpeed.map((l) => {
                   const isPinned = pinned.includes(l), full = !isPinned && pinned.length >= MAX_PINS
@@ -156,6 +156,32 @@ function Shell() {
         </div>
       </TooltipProvider>
     </AppCtx.Provider>
+  )
+}
+
+const REPO_URL = 'https://github.com/jafin/XLBench'
+
+function TopBar({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () => void }) {
+  const icon = 'grid size-9 place-items-center rounded-lg text-ink2 hover:bg-track hover:text-ink'
+  const themeLabel = dark ? 'Switch to light mode' : 'Switch to dark mode'
+  return (
+    <div className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur">
+      <div className="mx-auto flex h-12 max-w-[1440px] items-center justify-between px-6">
+        <a href="./" className="text-[15px] font-semibold tracking-tight hover:text-link">XLBench</a>
+        <div className="flex items-center gap-1">
+          <a href={REPO_URL} className={icon} aria-label="XLBench on GitHub" title="XLBench on GitHub">
+            <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" /></svg>
+          </a>
+          <button type="button" onClick={onToggleTheme} className={icon} aria-label={themeLabel} title={themeLabel}>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {dark
+                ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></>
+                : <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />}
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }
 
