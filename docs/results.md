@@ -66,11 +66,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Read · open + set properties + save — time (ms)"
     x-axis ["OfficeIMO", "OpenXML SDK", "XLibur", "XLibur OpenXML ⧗", "NPOI ⧗", "EPPlus ⧗", "ClosedXML ⧗", "Telerik ⧗", "IronXL ⧗"]
     y-axis "Time (ms)"
-    bar [0.15, 0.33, 0.36, 0.4, 9.54, 26.23, 46.92, 95.92, 208.75]
+    bar [0.15, 0.33, 0.36, 0.4, 9.54, 26.2, 46.9, 95.9, 209]
 ```
 
 ```mermaid
@@ -79,11 +79,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Read · open + set properties + save — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur OpenXML ⧗", "OpenXML SDK", "XLibur", "NPOI ⧗", "ClosedXML ⧗", "EPPlus ⧗", "IronXL ⧗", "Telerik ⧗"]
     y-axis "Allocated (MB)"
-    bar [0.31, 0.34, 0.34, 0.61, 1.89, 13.18, 13.81, 152.81, 182.73]
+    bar [0.31, 0.34, 0.34, 0.61, 1.89, 13.2, 13.8, 153, 183]
 ```
 
 ```mermaid
@@ -92,11 +92,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Read · open + read all cells — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "Sylvan ⧗", "MiniExcel ⧗", "XLibur OpenXML ⧗", "OpenXML SDK", "EPPlus ⧗", "NPOI ⧗", "ClosedXML ⧗", "Telerik ⧗", "IronXL ⧗"]
     y-axis "Time (ms)"
-    bar [180.23, 224.18, 338.48, 642.82, 731.09, 1304.25, 1435.34, 2753.34, 2899.87, 5951.93, 9318.11]
+    bar [180, 224, 338, 643, 731, 1304, 1435, 2753, 2900, 5952, 9318]
 ```
 
 ```mermaid
@@ -105,11 +105,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Read · open + read all cells — allocated (MB)"
     x-axis ["Sylvan ⧗", "XLibur", "OfficeIMO", "MiniExcel ⧗", "XLibur OpenXML ⧗", "OpenXML SDK", "ClosedXML ⧗", "EPPlus ⧗", "NPOI ⧗", "Telerik ⧗", "IronXL ⧗"]
     y-axis "Allocated (MB)"
-    bar [27.3, 30.37, 39.13, 226.37, 270.99, 633.2, 840.77, 931.35, 1086.26, 3962.72, 6333.04]
+    bar [27.3, 30.4, 39.1, 226, 271, 633, 841, 931, 1086, 3963, 6333]
 ```
 
 ```mermaid
@@ -118,11 +118,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Read · open + change inputs + recalculate + save — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "XLibur OpenXML ⧗", "EPPlus ⧗", "OpenXML SDK", "NPOI ⧗", "Telerik ⧗", "ClosedXML ⧗"]
     y-axis "Time (ms)"
-    bar [538.24, 750.73, 2321.22, 3204.78, 3875.01, 4255.97, 10219.14, 11703.7]
+    bar [538, 751, 2321, 3205, 3875, 4256, 10219, 11704]
 ```
 
 ```mermaid
@@ -131,11 +131,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Read · open + change inputs + recalculate + save — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "XLibur OpenXML ⧗", "OpenXML SDK", "EPPlus ⧗", "NPOI ⧗", "ClosedXML ⧗", "Telerik ⧗"]
     y-axis "Allocated (MB)"
-    bar [156.87, 310.08, 455.33, 906.26, 1363.03, 1613.88, 1864.02, 5568.2]
+    bar [157, 310, 455, 906, 1363, 1614, 1864, 5568]
 ```
 
 ```mermaid
@@ -144,11 +144,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Read · 20 sheets, shared strings + styles — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "Sylvan ⧗", "XLibur OpenXML ⧗", "NPOI ⧗", "OpenXML SDK", "EPPlus ⧗", "MiniExcel ⧗", "Telerik ⧗", "ClosedXML ⧗"]
     y-axis "Time (ms)"
-    bar [38.92, 40.51, 123.01, 255.49, 437.9, 467.53, 559.18, 1405.87, 2327.42, 2763.28]
+    bar [38.9, 40.5, 123, 255, 438, 468, 559, 1406, 2327, 2763]
 ```
 
 ```mermaid
@@ -157,11 +157,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Read · 20 sheets, shared strings + styles — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "Sylvan ⧗", "XLibur OpenXML ⧗", "OpenXML SDK", "NPOI ⧗", "EPPlus ⧗", "MiniExcel ⧗", "ClosedXML ⧗", "Telerik ⧗"]
     y-axis "Allocated (MB)"
-    bar [6.42, 7.82, 21.6, 76.13, 162.81, 211.8, 362.66, 499.72, 1023.57, 2377.58]
+    bar [6.42, 7.82, 21.6, 76.1, 163, 212, 363, 500, 1024, 2378]
 ```
 
 ```mermaid
@@ -170,11 +170,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Write · create + save — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "Sylvan ⧗", "MiniExcel ⧗", "XLibur OpenXML ⧗", "OpenXML SDK", "NPOI ⧗", "ClosedXML ⧗", "EPPlus ⧗", "IronXL ⧗", "Telerik ⧗"]
     y-axis "Time (ms)"
-    bar [21.97, 29.57, 46.89, 67.53, 117.99, 163.42, 259.92, 458.29, 526.52, 943.14, 1957.64]
+    bar [22, 29.6, 46.9, 67.5, 118, 163, 260, 458, 527, 943, 1958]
 ```
 
 ```mermaid
@@ -183,11 +183,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Write · create + save — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "Sylvan ⧗", "MiniExcel ⧗", "XLibur OpenXML ⧗", "NPOI ⧗", "OpenXML SDK", "ClosedXML ⧗", "EPPlus ⧗", "IronXL ⧗", "Telerik ⧗"]
     y-axis "Allocated (MB)"
-    bar [9.29, 13.01, 13.27, 81.81, 83.45, 93.04, 134.19, 181.09, 322.83, 797.63, 1999.14]
+    bar [9.29, 13, 13.3, 81.8, 83.5, 93, 134, 181, 323, 798, 1999]
 ```
 
 ```mermaid
@@ -196,11 +196,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Report · data + conditional formatting + chart — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "XLibur OpenXML ⧗", "OpenXML SDK", "EPPlus ⧗", "ClosedXML ⧗", "NPOI ⧗", "Telerik ⧗", "IronXL ⧗"]
     y-axis "Time (ms)"
-    bar [3.55, 6.22, 8.27, 10.57, 17.99, 20.44, 37.37, 156.37, 387.85]
+    bar [3.55, 6.22, 8.27, 10.6, 18, 20.4, 37.4, 156, 388]
 ```
 
 ```mermaid
@@ -209,11 +209,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Report · data + conditional formatting + chart — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "XLibur OpenXML ⧗", "OpenXML SDK", "ClosedXML ⧗", "EPPlus ⧗", "NPOI ⧗", "IronXL ⧗", "Telerik ⧗"]
     y-axis "Allocated (MB)"
-    bar [1.62, 1.86, 4.16, 4.92, 8.27, 13.92, 16.43, 237.38, 426.34]
+    bar [1.62, 1.86, 4.16, 4.92, 8.27, 13.9, 16.4, 237, 426]
 ```
 
 ```mermaid
@@ -222,11 +222,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Edit · delete rows + set column + recalculate — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "XLibur OpenXML ⧗", "OpenXML SDK", "EPPlus ⧗", "ClosedXML ⧗", "NPOI ⧗", "IronXL ⧗", "Telerik ⧗"]
     y-axis "Time (ms)"
-    bar [3.57, 5.51, 12.73, 27.49, 105.77, 428.1, 454.41, 1577.27, 5789.46]
+    bar [3.57, 5.51, 12.7, 27.5, 106, 428, 454, 1577, 5789]
 ```
 
 ```mermaid
@@ -235,11 +235,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Edit · delete rows + set column + recalculate — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "XLibur OpenXML ⧗", "OpenXML SDK", "EPPlus ⧗", "ClosedXML ⧗", "NPOI ⧗", "IronXL ⧗", "Telerik ⧗"]
     y-axis "Allocated (MB)"
-    bar [1.71, 2.39, 5.72, 9.8, 142.52, 340.69, 413.38, 753.86, 16600.52]
+    bar [1.71, 2.39, 5.72, 9.8, 143, 341, 413, 754, 16601]
 ```
 
 ```mermaid
@@ -248,11 +248,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Edit · insert 2 columns + recalculate — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "EPPlus ⧗", "XLibur OpenXML ⧗", "ClosedXML ⧗", "OpenXML SDK", "NPOI ⧗", "IronXL ⧗", "Telerik ⧗"]
     y-axis "Time (ms)"
-    bar [4.37, 6.15, 17.97, 21.57, 32.24, 33.36, 45.36, 113.28, 196.73]
+    bar [4.37, 6.15, 18, 21.6, 32.2, 33.4, 45.4, 113, 197]
 ```
 
 ```mermaid
@@ -261,11 +261,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Edit · insert 2 columns + recalculate — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "XLibur OpenXML ⧗", "EPPlus ⧗", "OpenXML SDK", "ClosedXML ⧗", "NPOI ⧗", "IronXL ⧗", "Telerik ⧗"]
     y-axis "Allocated (MB)"
-    bar [1.64, 2.35, 8.19, 11.45, 13.05, 14.02, 30.72, 104.88, 272.7]
+    bar [1.64, 2.35, 8.19, 11.4, 13.1, 14, 30.7, 105, 273]
 ```
 
 ```mermaid
@@ -274,11 +274,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Calc · change prices + recalculate lookups and SUMIFS — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "EPPlus ⧗", "ClosedXML ⧗", "NPOI ⧗"]
     y-axis "Time (ms)"
-    bar [24.5, 39.78, 162.59, 168.47, 222.48]
+    bar [24.5, 39.8, 163, 168, 222]
 ```
 
 ```mermaid
@@ -287,11 +287,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Calc · change prices + recalculate lookups and SUMIFS — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "ClosedXML ⧗", "EPPlus ⧗", "NPOI ⧗"]
     y-axis "Allocated (MB)"
-    bar [4.78, 9.33, 48.72, 129.61, 156.51]
+    bar [4.78, 9.33, 48.7, 130, 157]
 ```
 
 ```mermaid
@@ -300,11 +300,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Template · fill Excel-authored template + save — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "XLibur OpenXML ⧗", "OpenXML SDK", "NPOI ⧗", "ClosedXML ⧗", "EPPlus ⧗", "Telerik ⧗"]
     y-axis "Time (ms)"
-    bar [10, 15.16, 16.74, 25.74, 30.89, 32.32, 40.97, 469.56]
+    bar [10, 15.2, 16.7, 25.7, 30.9, 32.3, 41, 470]
 ```
 
 ```mermaid
@@ -313,11 +313,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Template · fill Excel-authored template + save — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "XLibur OpenXML ⧗", "OpenXML SDK", "ClosedXML ⧗", "NPOI ⧗", "EPPlus ⧗", "Telerik ⧗"]
     y-axis "Allocated (MB)"
-    bar [3.58, 5.07, 9.3, 13.48, 17.61, 21.08, 34.71, 854.05]
+    bar [3.58, 5.07, 9.3, 13.5, 17.6, 21.1, 34.7, 854]
 ```
 
 ```mermaid
@@ -326,11 +326,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Mixed · write + formula column + save — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "ClosedXML ⧗", "EPPlus ⧗", "NPOI ⧗"]
     y-axis "Time (ms)"
-    bar [38.18, 88.77, 650.24, 725.71, 864.64]
+    bar [38.2, 88.8, 650, 726, 865]
 ```
 
 ```mermaid
@@ -339,11 +339,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Mixed · write + formula column + save — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "ClosedXML ⧗", "NPOI ⧗", "EPPlus ⧗"]
     y-axis "Allocated (MB)"
-    bar [18.35, 36.58, 233.98, 406.3, 415.54]
+    bar [18.4, 36.6, 234, 406, 416]
 ```
 
 ```mermaid
@@ -352,11 +352,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Mixed · write + formula column row by row + save — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "XLibur OpenXML ⧗", "OpenXML SDK", "NPOI ⧗", "ClosedXML ⧗", "EPPlus ⧗"]
     y-axis "Time (ms)"
-    bar [34.63, 38.98, 172.54, 206.77, 299.15, 671.33, 703.1]
+    bar [34.6, 39, 173, 207, 299, 671, 703]
 ```
 
 ```mermaid
@@ -365,11 +365,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Mixed · write + formula column row by row + save — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "XLibur OpenXML ⧗", "NPOI ⧗", "OpenXML SDK", "ClosedXML ⧗", "EPPlus ⧗"]
     y-axis "Allocated (MB)"
-    bar [14.53, 15.22, 101.71, 132.24, 158.56, 234.02, 415.54]
+    bar [14.5, 15.2, 102, 132, 159, 234, 416]
 ```
 
 ```mermaid
@@ -378,11 +378,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Mixed · write + read every cell back + save — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "EPPlus ⧗", "ClosedXML ⧗", "NPOI ⧗"]
     y-axis "Time (ms)"
-    bar [36.56, 50.73, 501.05, 560.24, 780.16]
+    bar [36.6, 50.7, 501, 560, 780]
 ```
 
 ```mermaid
@@ -391,11 +391,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Mixed · write + read every cell back + save — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "ClosedXML ⧗", "NPOI ⧗", "EPPlus ⧗"]
     y-axis "Allocated (MB)"
-    bar [18.04, 23.83, 186.81, 253.86, 395.81]
+    bar [18, 23.8, 187, 254, 396]
 ```
 
 ```mermaid
@@ -404,11 +404,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Mixed · write + bold and filled rows + save — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "XLibur OpenXML ⧗", "OpenXML SDK", "NPOI ⧗", "EPPlus ⧗", "ClosedXML ⧗"]
     y-axis "Time (ms)"
-    bar [37.49, 57.7, 160.12, 202.88, 244.13, 669.93, 743.62]
+    bar [37.5, 57.7, 160, 203, 244, 670, 744]
 ```
 
 ```mermaid
@@ -417,11 +417,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Mixed · write + bold and filled rows + save — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "XLibur OpenXML ⧗", "NPOI ⧗", "OpenXML SDK", "ClosedXML ⧗", "EPPlus ⧗"]
     y-axis "Allocated (MB)"
-    bar [11.65, 13.02, 85.31, 89.45, 136.05, 288.19, 675.93]
+    bar [11.7, 13, 85.3, 89.5, 136, 288, 676]
 ```
 
 ```mermaid
@@ -430,11 +430,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Mixed · write + insert a row + save — time (ms)"
     x-axis ["OfficeIMO", "XLibur", "EPPlus ⧗", "ClosedXML ⧗", "NPOI ⧗"]
     y-axis "Time (ms)"
-    bar [22.96, 64.57, 481.22, 565.71, 714.85]
+    bar [23, 64.6, 481, 566, 715]
 ```
 
 ```mermaid
@@ -443,11 +443,11 @@ config:
   xyChart:
     showDataLabel: true
 ---
-xychart-beta
+xychart-beta horizontal
     title "Mixed · write + insert a row + save — allocated (MB)"
     x-axis ["OfficeIMO", "XLibur", "ClosedXML ⧗", "NPOI ⧗", "EPPlus ⧗"]
     y-axis "Allocated (MB)"
-    bar [11.54, 25, 200.58, 314.73, 322.85]
+    bar [11.5, 25, 201, 315, 323]
 ```
 
 ## Detailed results
@@ -648,22 +648,7 @@ AMD Ryzen 9 5950X 3.40GHz, 1 CPU, 32 logical and 16 physical cores
 
 
 
-<script type="module">
-  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-  const blocks = document.querySelectorAll('.language-mermaid');
-  blocks.forEach(el => {
-    const code = el.querySelector('code') || el;
-    const pre = document.createElement('pre');
-    pre.className = 'mermaid';
-    pre.textContent = code.textContent;
-    el.replaceWith(pre);
-  });
-  if (blocks.length) {
-    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-    mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
-    await mermaid.run({ querySelector: 'pre.mermaid' });
-  }
-</script>
+<script src="results-charts.js" defer></script>
 
 <script>
 (function () {
