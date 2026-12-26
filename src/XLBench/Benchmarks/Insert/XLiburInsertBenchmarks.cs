@@ -8,9 +8,9 @@ namespace XLBench.Benchmarks.Insert;
 /// XLibur insert-columns-and-recalculate: full scenario support.
 ///
 /// The column API is ClosedXML-shaped, so this mirrors <see cref="ClosedXmlInsertBenchmarks"/>
-/// line for line — the same <c>IXLColumn.InsertColumnsBefore(n)</c>, and
-/// <c>RecalculateAllFormulas()</c> drives a real calculation engine. As in the edit scenario,
-/// what differs between the two rows in the results table is the engine, not the call.
+/// — the same <c>IXLColumn.InsertColumnsBefore(n)</c>, and <c>RecalculateAllFormulas()</c> drives a
+/// real calculation engine. The new cells are written with <c>IXLWorksheet.SetCellValue</c>, which
+/// ClosedXML does not have: it sets a value without creating a cell object.
 /// </summary>
 public class XLiburInsertBenchmarks
 {
@@ -48,7 +48,7 @@ public class XLiburInsertBenchmarks
 
         for (var row = InsertData.FirstDataRow; row <= InsertData.LastDataRow; row++)
         for (var col = InsertData.InsertAtColumn; col < InsertData.AfterInsertedColumn; col++)
-            ws.Cell(row, col).Value = InsertData.InsertedValue;
+            ws.SetCellValue(row, col, InsertData.InsertedValue);
 
         wb.RecalculateAllFormulas();
 

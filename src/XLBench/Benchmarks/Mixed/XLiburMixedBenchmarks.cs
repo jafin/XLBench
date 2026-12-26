@@ -25,7 +25,8 @@ namespace XLBench.Benchmarks.Mixed;
 /// order, so they stream through <c>XLStreamingWorkbook</c>, styling each of a row's three cells; both
 /// measured faster that way than through <c>XLWorkbook</c>. The other three go back to rows already
 /// written, which the streaming writer cannot do, so they build an <c>XLWorkbook</c>. <c>CreateAndSave</c>
-/// streams, so compare these three with each other rather than with it.
+/// streams, so compare these three with each other rather than with it. They write values with
+/// <c>IXLWorksheet.SetCellValue</c>, which sets a value without creating a cell object.
 /// Each <c>[GlobalSetup]</c> runs its benchmark once and checks the saved bytes (<see cref="MixedCheck"/>).
 /// </summary>
 public class XLiburMixedBenchmarks
@@ -199,9 +200,9 @@ public class XLiburMixedBenchmarks
         var ws = WriteData(wb);
 
         ws.Row(MixedData.InsertAtRow).InsertRowsAbove(1);
-        ws.Cell(MixedData.InsertAtRow, 1).Value = MixedData.InsertedName;
-        ws.Cell(MixedData.InsertAtRow, 2).Value = MixedData.InsertedAmount;
-        ws.Cell(MixedData.InsertAtRow, 3).Value = MixedData.InsertedDate;
+        ws.SetCellValue(MixedData.InsertAtRow, 1, MixedData.InsertedName);
+        ws.SetCellValue(MixedData.InsertAtRow, 2, MixedData.InsertedAmount);
+        ws.SetCellValue(MixedData.InsertAtRow, 3, MixedData.InsertedDate);
 
         wb.SaveAs(output);
     }
@@ -211,19 +212,19 @@ public class XLiburMixedBenchmarks
     {
         var ws = wb.AddWorksheet("Data");
 
-        ws.Cell(1, 1).Value = "Name";
-        ws.Cell(1, 2).Value = "Amount";
-        ws.Cell(1, 3).Value = "Date";
+        ws.SetCellValue(1, 1, "Name");
+        ws.SetCellValue(1, 2, "Amount");
+        ws.SetCellValue(1, 3, "Date");
 
         for (var i = 0; i < TestData.WriteRowCount; i++)
         {
             var row = i + 2;
-            ws.Cell(row, 1).Value = TestData.Strings[i];
-            ws.Cell(row, 2).Value = TestData.Numbers[i];
-            ws.Cell(row, 3).Value = TestData.Dates[i];
+            ws.SetCellValue(row, 1, TestData.Strings[i]);
+            ws.SetCellValue(row, 2, TestData.Numbers[i]);
+            ws.SetCellValue(row, 3, TestData.Dates[i]);
         }
 
-        ws.Cell(MixedData.TotalRow, 1).Value = "Total";
+        ws.SetCellValue(MixedData.TotalRow, 1, "Total");
         ws.Cell(MixedData.TotalRow, 2).FormulaA1 = MixedData.TotalFormula;
         return ws;
     }

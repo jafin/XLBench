@@ -343,7 +343,7 @@ ClosedXML, XLibur, OfficeIMO, NPOI and EPPlus run all five. The OpenXML SDK runs
 NPOI and XLibur have a streaming writer and an in-memory workbook, so they run all five. Their `CreateAndSave` and the two Mixed benchmarks that write each row once, in order, use the streaming writer:
 
 * NPOI streams `CreateAndSave`, `WriteFormulaInlineAndSave` and `WriteStyledAndSave` through `SXSSFWorkbook`. Its `WriteFormulaColumnAndSave`, `WriteReadBackAndSave` and `WriteInsertRowAndSave` go back to rows already written, which a streaming writer cannot do, so they build an `XSSFWorkbook`. Their difference from `CreateAndSave` is the extra step plus the cost of holding the sheet in memory, so compare them with each other and with the other libraries rather than with `CreateAndSave`.
-* XLibur streams `CreateAndSave`, `WriteFormulaInlineAndSave` and `WriteStyledAndSave` through `XLStreamingWorkbook`. Its other three benchmarks go back to rows already written, so they build an `XLWorkbook`. As with NPOI, compare those three with each other and with the other libraries rather than with `CreateAndSave`.
+* XLibur streams `CreateAndSave`, `WriteFormulaInlineAndSave` and `WriteStyledAndSave` through `XLStreamingWorkbook`. Its other three benchmarks go back to rows already written, so they build an `XLWorkbook`. As with NPOI, compare those three with each other and with the other libraries rather than with `CreateAndSave`. They write values with `IXLWorksheet.SetCellValue`, as the other `XLWorkbook` benchmarks do for a cell that needs only a value: it does not create a cell object, as `Cell(row, column).Value` does.
 
 Each library uses its normal API:
 
