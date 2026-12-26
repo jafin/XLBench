@@ -13,9 +13,9 @@ namespace XLBench.Config;
 /// </summary>
 public static class BenchmarkConfig
 {
-    public static IConfig Create()
+    public static IConfig Create(string[] args)
     {
-        var config = BenchmarkConfigCore.Create();
+        var config = BenchmarkConfigCore.Create(args);
 
         // RadSpreadProcessing degrades instead of throwing: unlicensed, every workbook it writes
         // gains an extra "License" worksheet. That is different work from what the other

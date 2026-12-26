@@ -46,6 +46,13 @@ public sealed class LibrarySnapshot
         [JsonPropertyName("errorMs")] public double? ErrorMs { get; set; }
         [JsonPropertyName("stdDevMs")] public double? StdDevMs { get; set; }
 
+        /// <summary>The run stopped this benchmark at its time limit, so the entry has no numbers.</summary>
+        [JsonPropertyName("dnf")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool Dnf { get; set; }
+
+        [JsonPropertyName("timeLimitMinutes")] public double? TimeLimitMinutes { get; set; }
+
         /// <summary>
         /// The library's row exactly as BenchmarkDotNet rendered it, plus the header it was
         /// rendered under. Replayed verbatim into the detailed results table so the snapshot

@@ -92,7 +92,7 @@ if (args is [{ } inputsCmd, ..] && inputsCmd.Equals("inputs", StringComparison.O
     return;
 }
 
-var config = BenchmarkConfig.Create();
+var config = BenchmarkConfig.Create(args);
 
 // The report benchmarks save their workbook for manual review from [GlobalCleanup], which runs
 // inside BenchmarkDotNet's generated child process — where the working directory is the build
