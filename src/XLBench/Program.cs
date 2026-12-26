@@ -194,14 +194,17 @@ namespace XLBench
                 ---
                 """;
 
-            // Widen the Cayman theme's narrow (64rem) content column to 90% so the wide
-            // results table fits without a horizontal scrollbar. In a dark colour scheme, swap
+            // Widen the Cayman theme's narrow (64rem) content column to 90%, and shrink the table
+            // text, so the wide results tables fit without a horizontal scrollbar. In a dark colour scheme, swap
             // Cayman's white page for the dark tokens of the interactive charts page
             // (tools/charts-app/src/index.css), which follows the same OS preference.
             const string styleBlock =
                 """
                 <style>
                   .main-content { max-width: 90% !important; padding-left: 2rem !important; padding-right: 2rem !important; }
+                  /* Small enough that every results table fits a 1280px-wide window without scrolling sideways. */
+                  .main-content table { font-size: 13px; }
+                  .main-content table th, .main-content table td { padding: 4px 6px; }
                   @media (prefers-color-scheme: dark) {
                     :root { color-scheme: dark; }
                     body { background-color: #0d0d0d; color: #c3c2b7; }
