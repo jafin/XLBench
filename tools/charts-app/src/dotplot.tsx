@@ -10,15 +10,7 @@ import { TipHead, TipLine, TipSub, useTip } from './tooltip'
 
 type DotMeasure = 'time' | 'mem'
 
-// circle, square, triangle up, diamond, triangle down, plus
-const SHAPES = [
-  'M0,-5A5,5 0 1,1 0,5A5,5 0 1,1 0,-5Z',
-  'M-4.5,-4.5H4.5V4.5H-4.5Z',
-  'M0,-6L5.4,3.6H-5.4Z',
-  'M0,-6.2L6.2,0L0,6.2L-6.2,0Z',
-  'M0,6L5.4,-3.6H-5.4Z',
-  'M-1.9,-6H1.9V-1.9H6V1.9H1.9V6H-1.9V1.9H-6V-1.9H-1.9Z',
-] as const
+const DOT = 'M0,-5A5,5 0 1,1 0,5A5,5 0 1,1 0,-5Z'
 
 export const fmtExact = (unit: string) => (v: number) =>
   `${v.toLocaleString(undefined, { maximumFractionDigits: v < 10 ? 2 : v < 100 ? 1 : 0 })} ${unit}`
@@ -29,28 +21,29 @@ const MEASURES: Record<DotMeasure, {
   time: {
     field: 'time', fmt: fmtExact('ms'), best: 'fastest', axis: 'Relative time (× fastest)', button: 'Speed',
     title: 'Overall speed: time relative to the fastest, per operation',
-    sub: <>Each row is one library; each mark is one operation’s mean time divided by the fastest time any library completed for that operation (fastest = 1×). <b>Lower is faster.</b> Rows are ranked by the geometric mean of the ratios. Hover a row for exact times.</>,
+    sub: <>Each row is one library; each mark is one operation’s mean time divided by the fastest time any library completed for that operation (fastest = 1×). <b>Lower is faster.</b> Rows are ranked by the geometric mean of the ratios. Colour shows the category; hover a mark to name its operation, or a row for every time.</>,
     source: 'mean times in the data (milliseconds)',
   },
   mem: {
     field: 'mem', fmt: fmtExact('MB'), best: 'leanest', axis: 'Relative memory (× leanest)', button: 'Memory',
     title: 'Overall memory: allocations relative to the leanest, per operation',
-    sub: <>Each row is one library; each mark is one operation’s allocated memory divided by the least any library allocated for that operation (leanest = 1×). <b>Lower is leaner.</b> Rows are ranked by the geometric mean of the ratios. Hover a row for exact figures.</>,
+    sub: <>Each row is one library; each mark is one operation’s allocated memory divided by the least any library allocated for that operation (leanest = 1×). <b>Lower is leaner.</b> Rows are ranked by the geometric mean of the ratios. Colour shows the category; hover a mark to name its operation, or a row for every figure.</>,
     source: 'allocated megabytes in the data',
   },
 }
 
-interface DotOp extends Op { color: string; shape: string; best: number }
+interface DotOp extends Op { color: string; best: number }
 interface Pt { op: DotOp; v: number | null; ratio: number | null; dnf: boolean }
 export interface DotRow { lib: string; pts: Pt[]; done: number; gm: number; complete: boolean; rank?: number }
 interface DotModel { ops: DotOp[]; ranked: DotRow[]; partial: DotRow[] }
 
 export function dotModel(model: Model, libs: string[], m: DotMeasure): DotModel {
   const f = MEASURES[m].field
-  // Colour and shape belong to the operation's position, so they do not change when the measure does.
-  const ops: DotOp[] = model.ops.flatMap((op, i) => {
+  // Colour comes from the category's position among all operations, so it does not change with the measure.
+  const cats = categories(model)
+  const ops: DotOp[] = model.ops.flatMap((op) => {
     const vs = libs.map((l) => model.byOp[op.key]?.[l]?.[f]).filter(isNum)
-    return vs.length ? [{ ...op, color: `var(--op${(i % 6) + 1})`, shape: SHAPES[i % SHAPES.length]!, best: Math.min(...vs) }] : []
+    return vs.length ? [{ ...op, color: catColor(cats, op.tag), best: Math.min(...vs) }] : []
   })
   const rows: DotRow[] = libs.flatMap((lib) => {
     const pts: Pt[] = ops.map((op) => {
@@ -89,8 +82,12 @@ export function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number]
   return [ref, w]
 }
 
-const Shape = ({ op, size = 14 }: { op: DotOp; size?: number }) => (
-  <svg width={size} height={size} viewBox="-7 -7 14 14" aria-hidden="true" className="flex-none overflow-visible"><path d={op.shape} style={{ fill: op.color }} /></svg>
+/** Operation categories (Read, Write, Edit, ...) in first-seen order. */
+const categories = (model: Model) => [...new Set(model.ops.map((op) => op.tag || 'Other'))]
+const catColor = (cats: string[], tag: string) => `var(--cat${(cats.indexOf(tag || 'Other') % 7) + 1})`
+
+const Dot = ({ color, size = 12 }: { color: string; size?: number }) => (
+  <svg width={size} height={size} viewBox="-7 -7 14 14" aria-hidden="true" className="flex-none overflow-visible"><path d={DOT} style={{ fill: color }} /></svg>
 )
 
 export function DotPlot() {
@@ -115,8 +112,10 @@ export function DotPlot() {
       </div>
       <p className="mb-3 mt-1 max-w-[100ch] text-[13px] text-ink2">{M.sub}</p>
       <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1.5">
-        {D.ops.map((op) => (
-          <span key={op.key} className="inline-flex items-center gap-[7px] text-[13px] text-ink2"><Shape op={op} />{op.tag ? `${op.tag} · ` : ''}{op.title}</span>))}
+        {categories(model).filter((c) => D.ops.some((op) => (op.tag || 'Other') === c)).map((c) => (
+          <span key={c} className="inline-flex items-center gap-[7px] text-[13px] text-ink2">
+            <Dot color={catColor(categories(model), c)} />{c} <span className="text-muted">({D.ops.filter((op) => (op.tag || 'Other') === c).length})</span>
+          </span>))}
       </div>
       <Plot model={model} D={D} measure={cur} />
       <p className="mt-3.5 border-t border-grid pt-3 text-[11.5px] text-muted">
@@ -162,9 +161,18 @@ function Plot({ model, D, measure }: { model: Model; D: DotModel; measure: DotMe
       <TipHead>{labelOf(model, r.lib)}</TipHead>
       <TipSub>{r.complete ? `Rank ${r.rank} of ${ranked.length} · geo. mean ${fmtX(r.gm)}` : `Incomplete · ${r.done} of ${D.ops.length} operations · not ranked`}</TipSub>
       {r.pts.map((p) => (
-        <TipLine key={p.op.key} k={<span className="inline-flex items-center gap-1.5"><Shape op={p.op} size={12} />{p.op.title}</span>}>
+        <TipLine key={p.op.key} k={<span className="inline-flex items-center gap-1.5"><Dot color={p.op.color} size={11} />{p.op.tag ? `${p.op.tag} · ` : ''}{p.op.title}</span>}>
           {p.ratio == null ? <span className="text-muted">{p.dnf ? DNF : 'no result'}</span> : `${M.fmt(p.v!)} · ${fmtX(p.ratio)}${p.ratio < 1.005 ? ` (${M.best})` : ''}`}
         </TipLine>))}
+    </>
+  )
+
+  const markTip = (r: DotRow, p: Pt & { ratio: number }) => (
+    <>
+      <TipHead swatch={p.op.color}>{p.op.tag ? `${p.op.tag} · ` : ''}{p.op.title}</TipHead>
+      <TipSub>{labelOf(model, r.lib)}</TipSub>
+      <TipLine k={M.button === 'Speed' ? 'Mean time' : 'Allocated'}>{M.fmt(p.v!)}</TipLine>
+      <TipLine k={`× ${M.best}`}>{fmtX(p.ratio)}</TipLine>
     </>
   )
 
@@ -177,8 +185,9 @@ function Plot({ model, D, measure }: { model: Model; D: DotModel; measure: DotMe
       const x = xs(p.ratio)
       run = x - lastX < 10 ? run + 1 : 0    // marks closer than a mark's width step off the row line
       lastX = x
-      return <path key={p.op.key} d={p.op.shape} transform={`translate(${x.toFixed(1)},${cy + DODGE[run % DODGE.length]!})`}
-        style={{ fill: p.op.color, stroke: 'var(--surface)' }} strokeWidth={1.5} paintOrder="stroke" />
+      return <path key={p.op.key} d={DOT} transform={`translate(${x.toFixed(1)},${cy + DODGE[run % DODGE.length]!})`}
+        style={{ fill: p.op.color, stroke: 'var(--surface)' }} strokeWidth={1.5} paintOrder="stroke" className="hover:stroke-[var(--text-primary)]"
+        onMouseMove={(e) => { e.stopPropagation(); tip.show(e, markTip(r, p)) }} />
     })
     const tx = narrow ? 0 : 4
     return (

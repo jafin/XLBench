@@ -13,8 +13,11 @@ in git and the page opens from disk as well as from GitHub Pages.
 | **Heatmap** (`#/heat`) | Every operation by every library, shaded by how many times slower (or heavier) than the best result |
 | **Table** (`#/table`) | The raw numbers |
 
-View state lives in the URL, so a view can be shared: the measure, the hidden libraries and the
-head-to-head pair (for example `charts.html#/?measure=mem&hide=Telerik,IronXL&a=XLibur&b=NPOI`).
+View state lives in the URL, so a view can be shared: the measure, the hidden libraries, the pinned
+libraries and the head-to-head pair (for example `charts.html#/?measure=mem&hide=Telerik,IronXL&pin=XLibur,NPOI&a=XLibur&b=NPOI`).
+
+Libraries are grey unless the reader pins them (up to three, each with its own hue). The overall dot plot
+colours each operation by its category (Read, Write, Edit, ...) and names the operation on hover.
 
 ## Commands
 
