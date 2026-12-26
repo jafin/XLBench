@@ -1184,7 +1184,7 @@ src/XLBench.IronXL/              # IronXL benchmarks, in a separate project (see
   Libraries/IronXlLicense.cs
   Benchmarks/*/IronXl*           # one class per scenario
 
-tools/charts-app/                 # the interactive charts page (Preact + TypeScript), built to docs/charts.html
+tools/charts-app/                 # the docs site's charts (Preact + TypeScript), built to docs/charts.html and docs/results-charts.js
 docs/                            # GitHub Pages content
 snapshots/                       # last measurement of each library, replayed by partial runs
 scripts/run-benchmarks.ps1       # run benchmarks and publish results
