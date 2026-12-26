@@ -9,7 +9,8 @@ import './index.css'
 import payload from './generated/results.json'
 import { AppCtx, type Search } from './ctx'
 import { SNAP_MARK, buildModel, isNum, labelOf, type Measure, type Model, type Payload } from './model'
-import { BarPanels, DataTable, HeatTable, Swatch } from './views'
+import { BarPanels, DataTable, Swatch } from './views'
+import { Heatmap } from './heatmap'
 import { HeadToHead } from './h2h'
 import { DotPlot, bySpeed } from './dotplot'
 import { TradeOff } from './tradeoff'
@@ -101,7 +102,7 @@ function Shell() {
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex rounded-[9px] border border-line bg-track p-[3px]" role="group" aria-label="Measure">{seg('time', 'Speed (ms)')}{seg('mem', 'Memory (MB)')}</div>
               <Link to="/" search={(p) => p} className={nav}>Charts</Link>
-              <Link to="/heat" search={(p) => p} className={nav}>Heat table</Link>
+              <Link to="/heat" search={(p) => p} className={nav}>Heatmap</Link>
               <Link to="/table" search={(p) => p} className={nav}>Table</Link>
               <button type="button" className={nav} onClick={() => setDark(!dark)}>{dark ? 'Light' : 'Dark'}</button>
             </div>
@@ -152,7 +153,7 @@ function Footnote() {
 
 const rootRoute = createRootRoute({ component: Shell, validateSearch: parseSearch })
 const chartsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => (<><BarPanels /><Footnote /><DotPlot /><HeadToHead /><TradeOff /></>) })
-const heatRoute = createRoute({ getParentRoute: () => rootRoute, path: '/heat', component: HeatTable })
+const heatRoute = createRoute({ getParentRoute: () => rootRoute, path: '/heat', component: Heatmap })
 const tableRoute = createRoute({ getParentRoute: () => rootRoute, path: '/table', component: DataTable })
 
 // Hash history: a static host (GitHub Pages) needs no rewrite rules, and the page also opens from file://.
