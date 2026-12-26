@@ -24,7 +24,7 @@ export function BarPanels() {
   })
   const dim = (key: string) => (hover !== null && hover !== key ? 'opacity-[.28]' : '')
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-2">
       {model.ops.map((op) => {
         const cells = model.byOp[op.key] ?? {}
         const rows = active.map((l) => cells[l]).filter((c): c is Cell => !!c && isNum(valOf(m, c)))

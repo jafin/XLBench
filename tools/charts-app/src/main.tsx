@@ -84,7 +84,7 @@ function Shell() {
   return (
     <AppCtx.Provider value={{ model, search, active, setSearch }}>
       <TooltipProvider>
-        <div className="mx-auto max-w-[1180px] px-6 pb-14 pt-8">
+        <div className="mx-auto max-w-[1440px] px-6 pb-14 pt-8">
           <header className="mb-1.5 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="text-[22px] font-semibold tracking-tight">XLBench — interactive charts</h1>
@@ -108,25 +108,29 @@ function Shell() {
           {onCharts && (
             <p className="mb-5 mt-3.5 text-[12.5px] text-muted">
               Bars are sorted best → worst within each operation, each panel on its own scale. {hasErr && <>The faint whisker marks the benchmark <b className="text-ink2">error</b> (99.9% CI). </>}
-              Hover any bar for detail. Click a library below to hide or show it; every chart rescales to the libraries still shown.
+              Hover any bar for detail. Click a library in the list to hide or show it; every chart rescales to the libraries still shown.
             </p>)}
-          <div className="mb-4 mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Libraries shown">
-            <span className="text-[12.5px] text-muted">Libraries:</span>
-            {model.libs.map((l) => (
-              <button key={l} type="button" aria-pressed={!hidden.has(l)} onClick={() => toggle(l)}
-                title={hidden.has(l) ? 'Click to show' : active.length <= 1 ? 'At least one library must stay shown' : 'Click to hide'}
-                className="rounded-full border border-line bg-surface px-3 py-1 text-[13px] font-medium aria-[pressed=false]:bg-transparent aria-[pressed=false]:text-muted aria-[pressed=false]:line-through">
-                <Swatch color={model.colors[l]!} />{labelOf(model, l)}
-              </button>))}
-            {commercial.length > 0 && (
-              <button type="button" onClick={toggleCommercial} title={`Show or hide all commercial libraries: ${commercial.join(', ')}`}
-                className="rounded px-1.5 py-1 text-[12.5px] text-link hover:underline">
-                Commercial: <b>{commercialShown === 0 ? 'hidden' : commercialShown === commercial.length ? 'shown' : `${commercialShown}/${commercial.length} shown`}</b>
-              </button>)}
-            {hidden.size > 0 && (
-              <button type="button" onClick={() => setSearch({ hide: '' })} className="rounded px-1.5 py-1 text-[12.5px] text-link hover:underline">Show all</button>)}
+          <div className="mt-3 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6">
+            <aside className="mb-4 lg:mb-0">
+              <div className="flex flex-wrap items-center gap-1.5 lg:sticky lg:top-4 lg:flex-col lg:items-stretch" role="group" aria-label="Libraries shown">
+                <span className="text-[12.5px] text-muted">Libraries:</span>
+                {model.libs.map((l) => (
+                  <button key={l} type="button" aria-pressed={!hidden.has(l)} onClick={() => toggle(l)}
+                    title={hidden.has(l) ? 'Click to show' : active.length <= 1 ? 'At least one library must stay shown' : 'Click to hide'}
+                    className="rounded-full border border-line bg-surface px-3 py-1 text-left text-[13px] font-medium aria-[pressed=false]:bg-transparent aria-[pressed=false]:text-muted aria-[pressed=false]:line-through lg:rounded-lg">
+                    <Swatch color={model.colors[l]!} />{labelOf(model, l)}
+                  </button>))}
+                {commercial.length > 0 && (
+                  <button type="button" onClick={toggleCommercial} title={`Show or hide all commercial libraries: ${commercial.join(', ')}`}
+                    className="rounded px-1.5 py-1 text-left text-[12.5px] text-link hover:underline">
+                    Commercial: <b>{commercialShown === 0 ? 'hidden' : commercialShown === commercial.length ? 'shown' : `${commercialShown}/${commercial.length} shown`}</b>
+                  </button>)}
+                {hidden.size > 0 && (
+                  <button type="button" onClick={() => setSearch({ hide: '' })} className="rounded px-1.5 py-1 text-left text-[12.5px] text-link hover:underline">Show all</button>)}
+              </div>
+            </aside>
+            <main className="min-w-0"><Outlet /></main>
           </div>
-          <Outlet />
         </div>
       </TooltipProvider>
     </AppCtx.Provider>
