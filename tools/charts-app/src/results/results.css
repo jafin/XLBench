@@ -1,0 +1,36 @@
+/* Injected into the Jekyll page, so every selector stays under .xlb-chart to leave the theme alone. */
+.xlb-chart {
+  --xlb-bar: #a3b1bf;
+  --xlb-best: #159957;
+  --xlb-muted: #6a737d;
+  --ts-chart-tooltip-background: #ffffff;
+  --ts-chart-tooltip-color: #24292f;
+  --ts-chart-tooltip-border: 1px solid #d0d7de;
+  max-width: 56rem;
+  margin: 0 0 1.75rem;
+  font-size: 13px;
+}
+.xlb-chart figcaption {
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+}
+.xlb-chart svg text {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+  .xlb-chart {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .xlb-chart {
+    --xlb-bar: #6f6e68;
+    --xlb-best: #3fb97a;
+    --xlb-muted: #898781;
+    --ts-chart-tooltip-background: #1a1a19;
+    --ts-chart-tooltip-color: #c3c2b7;
+    --ts-chart-tooltip-border: 1px solid #2c2c2a;
+  }
+}

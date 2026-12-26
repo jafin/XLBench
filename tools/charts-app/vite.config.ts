@@ -5,12 +5,12 @@
 // The code is written against the React API (TanStack Router and Table are React libraries), and the
 // bundle is Preact: `react` is aliased to `preact/compat`. The real `react` packages are devDependencies
 // only because TanStack declares them as peers and TypeScript needs their types; they are never bundled.
-import { defineConfig } from 'vite'
+import { defineConfig, type Rollup, type UserConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
-export default defineConfig({
-  plugins: [tailwindcss(), viteSingleFile()],
+// Shared with vite.results.config.ts.
+export const preactConfig = {
   oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
   resolve: {
     alias: {
@@ -20,6 +20,18 @@ export default defineConfig({
       'react/jsx-runtime': 'preact/jsx-runtime',
     },
   },
+} satisfies UserConfig
+
+// TanStack ships "use client" directives for React Server Components, which are meaningless in a
+// static page. Drop that one warning so real warnings stay visible in CI logs.
+export const onwarn: Rollup.WarningHandlerWithDefault = (warning, defaultHandler) => {
+  if (warning.code === 'MODULE_LEVEL_DIRECTIVE') return
+  defaultHandler(warning)
+}
+
+export default defineConfig({
+  plugins: [tailwindcss(), viteSingleFile()],
+  ...preactConfig,
   server: { open: '/charts.html' },
   build: {
     outDir: '../../docs',
@@ -27,12 +39,7 @@ export default defineConfig({
     emptyOutDir: false,
     rollupOptions: {
       input: 'charts.html',
-      // TanStack ships "use client" directives for React Server Components, which are meaningless in a
-      // static page. Drop that one warning so real warnings stay visible in CI logs.
-      onwarn(warning, defaultHandler) {
-        if (warning.code === 'MODULE_LEVEL_DIRECTIVE') return
-        defaultHandler(warning)
-      },
+      onwarn,
     },
   },
 })
