@@ -30,7 +30,6 @@ export interface Model {
   updated: string
   versions: Record<string, string>
   libs: string[]
-  colors: Record<string, string>
   ops: Op[]
   cells: Cell[]
   byOp: Record<string, Record<string, Cell>>
@@ -44,7 +43,6 @@ export const DNF = 'DNF'
 
 export function buildModel(p: Payload): Model {
   const libs = Object.keys(p.versions)
-  const colors = Object.fromEntries(libs.map((l, i) => [l, `var(--s${(i % 10) + 1})`]))
   const ops: Op[] = p.scenarios.map((s) => {
     const parts = s.label.split('·')
     return parts.length > 1
@@ -58,7 +56,7 @@ export function buildModel(p: Payload): Model {
     })))
   const byOp: Model['byOp'] = {}
   for (const c of cells) (byOp[c.op] ??= {})[c.lib] = c
-  return { updated: p.updated, versions: p.versions, libs, colors, ops, cells, byOp,
+  return { updated: p.updated, versions: p.versions, libs, ops, cells, byOp,
     snaps: p.snapshots ?? {}, commercial: p.commercial ?? [] }
 }
 
@@ -72,8 +70,6 @@ export const fmtMB = (v: number) => `${v.toLocaleString(undefined, { maximumFrac
 export const fmtX = (r: number) =>
   r < 1.005 ? '1×' : r < 10 ? `${r.toFixed(r < 1.95 ? 2 : 1)}×` : `${Math.round(r).toLocaleString()}×`
 /** How far a result is behind the best one: a percentage below 2×, a multiple of the best from there up. */
-export const fmtBehind = (r: number) => {
-  const pct = (r - 1) * 100
-  return r >= 2 ? fmtX(r) : pct < 0.05 ? null : `+${pct >= 10 ? Math.round(pct) : pct.toFixed(1)}%`
-}
+/** A row's multiple of the best result, or null for the best row itself. */
+export const fmtBehind = (r: number) => (r < 1.005 ? null : fmtX(r))
 export const fmtVal = (m: Measure, v: number | null) => (v == null ? '—' : m === 'time' ? fmtMs(v) : fmtMB(v))

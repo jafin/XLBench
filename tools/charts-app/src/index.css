@@ -10,10 +10,11 @@
   --text-primary: #0b0b0b; --text-secondary: #52514e; --muted: #898781;
   --grid: #e1e0d9; --baseline: #c3c2b7; --line: rgba(11, 11, 11, 0.10);
   --track: #efeee9; --link: #0969da;
-  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4;
-  --s6: #008300; --s7: #4a3aa7; --s8: #e34948; --s9: #8a5a2b; --s10: #5f7f99;
-  /* one colour per operation, used by the dot plot */
-  --op1: #2a78d6; --op2: #eb6834; --op3: #1baf7a; --op4: #eda100; --op5: #e87ba4; --op6: #4a3aa7;
+  /* one hue per library, by its position in the payload; there must be one per library so none repeat */
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300;
+  --s7: #4a3aa7; --s8: #e34948; --s9: #8a5a2b; --s10: #5f7f99; --s11: #0e9fb3;
+  /* one colour per operation category (Read, Write, ...), used by the dot plot */
+  --cat1: #2a78d6; --cat2: #eb6834; --cat3: #1baf7a; --cat4: #eda100; --cat5: #e87ba4; --cat6: #4a3aa7; --cat7: #5f7f99;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -21,9 +22,9 @@
   --text-primary: #ffffff; --text-secondary: #c3c2b7; --muted: #898781;
   --grid: #2c2c2a; --baseline: #383835; --line: rgba(255, 255, 255, 0.10);
   --track: #232321; --link: #4493f8;
-  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181;
-  --s6: #008300; --s7: #9085e9; --s8: #e66767; --s9: #b8865a; --s10: #8fa9bf;
-  --op1: #3987e5; --op2: #d95926; --op3: #199e70; --op4: #c98500; --op5: #d55181; --op6: #9085e9;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #2f9e2f;
+  --s7: #9085e9; --s8: #e66767; --s9: #b8865a; --s10: #8fa9bf; --s11: #2fc4d6;
+  --cat1: #3987e5; --cat2: #d95926; --cat3: #199e70; --cat4: #c98500; --cat5: #d55181; --cat6: #9085e9; --cat7: #8fa9bf;
 }
 
 @theme inline {

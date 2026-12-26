@@ -3,11 +3,11 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  Link, Outlet, RouterProvider, createHashHistory, createRootRoute, createRoute, createRouter, useNavigate, useRouterState,
+  Link, Outlet, RouterProvider, createHashHistory, createRootRoute, createRoute, createRouter, useNavigate,
 } from '@tanstack/react-router'
 import './index.css'
 import payload from './generated/results.json'
-import { AppCtx, type Search } from './ctx'
+import { AppCtx, useApp, type Search } from './ctx'
 import { SNAP_MARK, buildModel, isNum, labelOf, type Measure, type Model, type Payload } from './model'
 import { BarPanels, DataTable, Swatch } from './views'
 import { Heatmap } from './heatmap'
@@ -41,7 +41,6 @@ function Shell() {
   const raw = rootRoute.useSearch()
   const search: Search = { measure: raw.measure ?? 'time', hide: raw.hide ?? '', a: raw.a ?? '', b: raw.b ?? '' }
   const navigate = useNavigate()
-  const onCharts = useRouterState({ select: (s) => s.location.pathname === '/' })
   const [dark, setDark] = useState(prefersDark)
   useEffect(() => { document.documentElement.dataset['theme'] = dark ? 'dark' : 'light' }, [dark])
 
@@ -55,6 +54,7 @@ function Shell() {
 
   const hidden = new Set(search.hide.split(',').filter(Boolean))
   const active = model.libs.filter((l) => !hidden.has(l))
+  const colorOf = (lib: string) => `var(--s${(model.libs.indexOf(lib) % 11) + 1})`
   // Changing view state (measure, hidden libraries, the head-to-head pair) must not scroll the page:
   // the router resets scroll to the top on every navigation unless told otherwise.
   const setSearch = (patch: Partial<Search>) =>
@@ -81,15 +81,15 @@ function Shell() {
       className="rounded-[7px] px-3.5 py-1.5 text-[13px] font-medium text-ink2 aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm">{text}</button>)
   const nav = 'rounded-lg border border-line bg-surface px-3 py-1.5 text-[13px] font-medium text-ink2 hover:text-ink [&.active]:text-ink [&.active]:border-baseline'
   const snapshots = Object.entries(model.snaps)
-  const hasErr = model.cells.some((c) => isNum(c.err))
 
   return (
-    <AppCtx.Provider value={{ model, search, active, setSearch }}>
+    <AppCtx.Provider value={{ model, search, active, colorOf, setSearch }}>
       <TooltipProvider>
-        <div className="mx-auto max-w-[1440px] px-6 pb-14 pt-8">
+        <TopBar dark={dark} onToggleTheme={() => setDark(!dark)} />
+        <div className="mx-auto max-w-[1440px] px-6 pb-14 pt-6">
           <header className="mb-1.5 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-[22px] font-semibold tracking-tight">XLBench — interactive charts</h1>
+              <h1 className="text-[22px] font-semibold tracking-tight">XLBench - benchmark for dotnet Excel libraries</h1>
               <p className="mt-1.5 text-sm text-ink2">
                 Read/write performance and memory across .NET Excel libraries. Lower is better on both measures — shorter bars are faster / leaner.
                 See the <a className="text-link hover:underline" href="results.html">full result tables</a> and the <a className="text-link hover:underline" href="./">project overview</a>.
@@ -104,23 +104,17 @@ function Shell() {
               <Link to="/" search={(p) => p} className={nav}>Charts</Link>
               <Link to="/heat" search={(p) => p} className={nav}>Heatmap</Link>
               <Link to="/table" search={(p) => p} className={nav}>Table</Link>
-              <button type="button" className={nav} onClick={() => setDark(!dark)}>{dark ? 'Light' : 'Dark'}</button>
             </div>
           </header>
-          {onCharts && (
-            <p className="mb-5 mt-3.5 text-[12.5px] text-muted">
-              Bars are sorted best → worst within each operation, each panel on its own scale. {hasErr && <>The faint whisker marks the benchmark <b className="text-ink2">error</b> (99.9% CI). </>}
-              Hover any bar for detail. Click a library in the list to hide or show it; every chart rescales to the libraries still shown.
-            </p>)}
-          <div className="mt-3 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6">
+          <div className="mt-5 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6">
             <aside className="mb-4 lg:mb-0">
-              <div className="flex flex-wrap items-center gap-1.5 lg:sticky lg:top-4 lg:flex-col lg:items-stretch" role="group" aria-label="Libraries shown">
+              <div className="flex flex-wrap items-center gap-1.5 lg:sticky lg:top-16 lg:flex-col lg:items-stretch" role="group" aria-label="Libraries shown">
                 <span className="text-[12.5px] text-muted" title="Ordered by overall speed, fastest first">Libraries:</span>
                 {libsBySpeed.map((l) => (
                   <button key={l} type="button" aria-pressed={!hidden.has(l)} onClick={() => toggle(l)}
                     title={hidden.has(l) ? 'Click to show' : active.length <= 1 ? 'At least one library must stay shown' : 'Click to hide'}
                     className="rounded-full border border-line bg-surface px-3 py-1 text-left text-[13px] font-medium aria-[pressed=false]:bg-transparent aria-[pressed=false]:text-muted aria-[pressed=false]:line-through lg:rounded-lg">
-                    <Swatch color={model.colors[l]!} />{labelOf(model, l)}
+                    <Swatch color={colorOf(l)} />{labelOf(model, l)}
                   </button>))}
                 {commercial.length > 0 && (
                   <button type="button" onClick={toggleCommercial} title={`Show or hide all commercial libraries: ${commercial.join(', ')}`}
@@ -139,6 +133,44 @@ function Shell() {
   )
 }
 
+const REPO_URL = 'https://github.com/jafin/XLBench'
+
+function TopBar({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () => void }) {
+  const icon = 'grid size-9 place-items-center rounded-lg text-ink2 hover:bg-track hover:text-ink'
+  const themeLabel = dark ? 'Switch to light mode' : 'Switch to dark mode'
+  return (
+    <div className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur">
+      <div className="mx-auto flex h-12 max-w-[1440px] items-center justify-between px-6">
+        <a href="./" className="text-[15px] font-semibold tracking-tight hover:text-link">XLBench</a>
+        <div className="flex items-center gap-1">
+          <a href={REPO_URL} className={icon} aria-label="XLBench on GitHub" title="XLBench on GitHub">
+            <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" /></svg>
+          </a>
+          <button type="button" onClick={onToggleTheme} className={icon} aria-label={themeLabel} title={themeLabel}>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {dark
+                ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></>
+                : <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />}
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** How to read the bar panels, shown just above them. */
+function BarNote() {
+  const { model } = useApp()
+  const hasErr = model.cells.some((c) => isNum(c.err))
+  return (
+    <p className="mb-3 mt-7 text-[12.5px] text-muted">
+      Bars are sorted best → worst within each operation, each panel on its own scale. {hasErr && <>The faint whisker marks the benchmark <b className="text-ink2">error</b> (99.9% CI). </>}
+      Hover any bar for detail. Click a library in the list to hide or show it; every chart rescales to the libraries still shown.
+    </p>
+  )
+}
+
 /** The note under the bar panels, which differs by measure. */
 function Footnote() {
   const measure = rootRoute.useSearch({ select: (s) => s.measure ?? 'time' })
@@ -152,7 +184,7 @@ function Footnote() {
 }
 
 const rootRoute = createRootRoute({ component: Shell, validateSearch: parseSearch })
-const chartsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => (<><BarPanels /><Footnote /><DotPlot /><HeadToHead /><TradeOff /></>) })
+const chartsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => (<><TradeOff /><DotPlot /><BarNote /><BarPanels /><Footnote /><HeadToHead /></>) })
 const heatRoute = createRoute({ getParentRoute: () => rootRoute, path: '/heat', component: Heatmap })
 const tableRoute = createRoute({ getParentRoute: () => rootRoute, path: '/table', component: DataTable })
 

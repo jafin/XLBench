@@ -40,7 +40,7 @@ function ladder(max: number): number[] {
 }
 
 export function TradeOff() {
-  const { model, active } = useApp()
+  const { model, active, colorOf } = useApp()
   const tip = useTip()
   const [scope, setScope] = useState<Scope>('all')
   const [trail, setTrail] = useState<string | null>(null)
@@ -85,7 +85,7 @@ export function TradeOff() {
 
   const pointTip = (p: LibPt) => (
     <>
-      <TipHead swatch={model.colors[p.lib]}>{labelOf(model, p.lib)}</TipHead>
+      <TipHead swatch={colorOf(p.lib)}>{labelOf(model, p.lib)}</TipHead>
       <TipSub>{scope === 'all' ? `Geo. mean over ${p.n} of ${model.ops.length} operations` : model.ops.find((o) => o.key === scope)?.title}</TipSub>
       <TipLine k="Time">{fmtX(p.x)} the fastest</TipLine>
       <TipLine k="Memory">{fmtX(p.y)} the leanest</TipLine>
@@ -96,7 +96,7 @@ export function TradeOff() {
   )
 
   return (
-    <section className="mt-7 rounded-2xl border border-line bg-surface p-4" aria-labelledby="tradeTitle">
+    <section className="mb-7 rounded-2xl border border-line bg-surface p-4" aria-labelledby="tradeTitle">
       <h2 id="tradeTitle" className="text-[15px] font-semibold tracking-tight">Trade-off: time vs memory</h2>
       <p className="mb-3 mt-1 max-w-[80ch] text-[13px] text-ink2">Each library is a point. Bottom-left is best on both axes. Click a library to trace its operations.</p>
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -129,10 +129,10 @@ export function TradeOff() {
 
             {trailPt && trailPt.per.map((p) => (
               <g key={p.op.key} onMouseMove={(e) => tip.show(e, (
-                <><TipHead swatch={model.colors[trailPt.lib]}>{labelOf(model, trailPt.lib)}</TipHead><TipSub>{p.op.title}</TipSub>
+                <><TipHead swatch={colorOf(trailPt.lib)}>{labelOf(model, trailPt.lib)}</TipHead><TipSub>{p.op.title}</TipSub>
                   <TipLine k="Mean time">{fmtMs(p.t)} · {fmtX(p.x)}</TipLine><TipLine k="Allocated">{fmtMB(p.m)} · {fmtX(p.y)}</TipLine></>))} onMouseLeave={tip.hide}>
-                <line x1={xs(trailPt.x)} y1={ys(trailPt.y)} x2={xs(p.x)} y2={ys(p.y)} strokeOpacity={0.35} style={{ stroke: model.colors[trailPt.lib] }} />
-                <circle cx={xs(p.x)} cy={ys(p.y)} r={4} fillOpacity={0.55} style={{ fill: model.colors[trailPt.lib] }} />
+                <line x1={xs(trailPt.x)} y1={ys(trailPt.y)} x2={xs(p.x)} y2={ys(p.y)} strokeOpacity={0.35} style={{ stroke: colorOf(trailPt.lib) }} />
+                <circle cx={xs(p.x)} cy={ys(p.y)} r={4} fillOpacity={0.55} style={{ fill: colorOf(trailPt.lib) }} />
                 <text x={xs(p.x) + 7} y={ys(p.y) + 4} fontSize={10.5} style={{ fill: 'var(--text-secondary)' }}>{p.op.title.split(' ').slice(0, 3).join(' ')}</text>
               </g>))}
 
@@ -143,7 +143,7 @@ export function TradeOff() {
                   onClick={() => setTrail(trail === p.lib ? null : p.lib)}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTrail(trail === p.lib ? null : p.lib) } }}
                   onMouseMove={(e) => tip.show(e, pointTip(p))} onMouseLeave={tip.hide}>
-                  <circle cx={cx} cy={cy} r={r} strokeWidth={2.5} style={{ fill: p.full ? model.colors[p.lib] : 'var(--surface)', stroke: model.colors[p.lib] }} />
+                  <circle cx={cx} cy={cy} r={r} strokeWidth={2.5} style={{ fill: p.full ? colorOf(p.lib) : 'var(--surface)', stroke: colorOf(p.lib) }} />
                   <text x={side === 'above' || side === 'below' ? cx : side === 'left' ? cx - r - 5 : cx + r + 5} y={side === 'above' ? cy - r - 6 : side === 'below' ? cy + r + 14 : cy + 4} textAnchor={side === 'above' || side === 'below' ? 'middle' : side === 'left' ? 'end' : 'start'} fontSize={12.5} fontWeight={600} style={{ fill: 'var(--text-primary)' }}>{labelOf(model, p.lib)}</text>
                 </g>
               )

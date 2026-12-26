@@ -8,6 +8,8 @@ export interface Ctx {
   model: Model
   search: Search
   active: string[]
+  /** The library's own hue. */
+  colorOf: (lib: string) => string
   setSearch: (patch: Partial<Search>) => void
 }
 

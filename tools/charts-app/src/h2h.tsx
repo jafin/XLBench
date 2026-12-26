@@ -12,7 +12,7 @@ const NAME: Record<Measure, string> = { time: 'Speed', mem: 'Memory' }
 const fmt = (m: Measure, v: number) => (m === 'time' ? fmtMs(v) : fmtMB(v))
 
 export function HeadToHead() {
-  const { model, search, setSearch } = useApp()
+  const { model, search, setSearch, colorOf } = useApp()
   const tip = useTip()
   const { libs } = model
   const a = libs.includes(search.a) ? search.a : (libs.includes('XLibur') ? 'XLibur' : libs[0]!)
@@ -34,7 +34,7 @@ export function HeadToHead() {
     const aWins = rs.filter((x) => x.r > 1.005).length, bWins = rs.filter((x) => x.r < 0.995).length
     const who = g >= 1 ? a : b, mag = g >= 1 ? g : 1 / g
     return <Tile k={NAME[m]}
-      big={mag < 1.005 ? 'Level overall' : <><Swatch color={model.colors[who]!} />{labelOf(model, who)} {fmtX(mag)} {WORD[m]}</>}
+      big={mag < 1.005 ? 'Level overall' : <><Swatch color={colorOf(who)} />{labelOf(model, who)} {fmtX(mag)} {WORD[m]}</>}
       small={`Geometric mean over ${rs.length} operation${rs.length > 1 ? 's' : ''}. ${labelOf(model, a)} ${WORD[m]} in ${aWins}, ${labelOf(model, b)} in ${bWins}${rs.length - aWins - bWins ? `, level in ${rs.length - aWins - bWins}` : ''}.`} />
   }
 
@@ -48,12 +48,12 @@ export function HeadToHead() {
         onMouseMove={(e) => tip.show(e, (
           <>
             <TipHead>{op.title}</TipHead><TipSub>{op.tag ? `${op.tag} · ` : ''}{NAME[m]}</TipSub>
-            <TipLine k={<><Swatch color={model.colors[a]!} />{labelOf(model, a)}</>}>{fmt(m, x.a)}</TipLine>
-            <TipLine k={<><Swatch color={model.colors[b]!} />{labelOf(model, b)}</>}>{fmt(m, x.b)}</TipLine>
+            <TipLine k={<><Swatch color={colorOf(a)} />{labelOf(model, a)}</>}>{fmt(m, x.a)}</TipLine>
+            <TipLine k={<><Swatch color={colorOf(b)} />{labelOf(model, b)}</>}>{fmt(m, x.b)}</TipLine>
             <TipLine k="Ratio">{level ? 'level' : `${fmtX(mag)} for ${labelOf(model, aBetter ? a : b)}`}</TipLine>
           </>))}
         onMouseLeave={tip.hide}>
-        {!level && <span className="absolute inset-y-[3px] min-w-[2px] rounded" style={{ left: aBetter ? `${50 - frac}%` : '50%', width: `${frac}%`, background: model.colors[aBetter ? a : b] }} />}
+        {!level && <span className="absolute inset-y-[3px] min-w-[2px] rounded" style={{ left: aBetter ? `${50 - frac}%` : '50%', width: `${frac}%`, background: colorOf(aBetter ? a : b) }} />}
         <span className="absolute top-1/2 text-xs font-semibold tabular-nums"
           style={level ? { left: '50%', marginLeft: 6, transform: 'translateY(-50%)' }
             : aBetter ? { left: `${50 - frac}%`, marginLeft: -6, transform: 'translate(-100%,-50%)' } : { left: `${50 + frac}%`, marginLeft: 6, transform: 'translateY(-50%)' }}>
@@ -65,7 +65,7 @@ export function HeadToHead() {
 
   const Head = ({ m }: { m: Measure }) => (
     <div className="flex justify-between gap-2 border-b border-grid pb-1 text-[11.5px] font-bold uppercase tracking-wide text-muted">
-      <span>◀ <Swatch color={model.colors[a]!} />{labelOf(model, a)} {WORD[m]}</span><span>{labelOf(model, b)} <Swatch color={model.colors[b]!} /> {WORD[m]} ▶</span>
+      <span>◀ <Swatch color={colorOf(a)} />{labelOf(model, a)} {WORD[m]}</span><span>{labelOf(model, b)} <Swatch color={colorOf(b)} /> {WORD[m]} ▶</span>
     </div>
   )
 

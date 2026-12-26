@@ -16,6 +16,9 @@ in git and the page opens from disk as well as from GitHub Pages.
 View state lives in the URL, so a view can be shared: the measure, the hidden libraries and the
 head-to-head pair (for example `charts.html#/?measure=mem&hide=Telerik,IronXL&a=XLibur&b=NPOI`).
 
+Each library has its own hue (`--s1` to `--s11` in `src/index.css`). The overall dot plot
+colours each operation by its category (Read, Write, Edit, ...) and names the operation on hover.
+
 ## Commands
 
 Needs Node 22.12 or newer and [pnpm](https://pnpm.io) (the version is pinned in `package.json`).
