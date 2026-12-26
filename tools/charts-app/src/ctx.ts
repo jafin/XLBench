@@ -2,17 +2,13 @@ import { createContext, useContext } from 'react'
 import type { Measure, Model } from './model'
 
 // URL-backed view state (TanStack Router search params): shareable, reload-stable, back-button friendly.
-export interface Search { measure: Measure; hide: string; pin: string; a: string; b: string }
-
-/** Libraries the reader can pin; only pinned libraries get a hue, everything else is grey. */
-export const MAX_PINS = 3
+export interface Search { measure: Measure; hide: string; a: string; b: string }
 
 export interface Ctx {
   model: Model
   search: Search
   active: string[]
-  pinned: string[]
-  /** A pinned library's hue, or the shared grey. */
+  /** The library's own hue. */
   colorOf: (lib: string) => string
   setSearch: (patch: Partial<Search>) => void
 }

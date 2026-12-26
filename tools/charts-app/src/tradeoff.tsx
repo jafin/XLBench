@@ -40,7 +40,7 @@ function ladder(max: number): number[] {
 }
 
 export function TradeOff() {
-  const { model, active, pinned, colorOf } = useApp()
+  const { model, active, colorOf } = useApp()
   const tip = useTip()
   const [scope, setScope] = useState<Scope>('all')
   const [trail, setTrail] = useState<string | null>(null)
@@ -136,8 +136,7 @@ export function TradeOff() {
                 <text x={xs(p.x) + 7} y={ys(p.y) + 4} fontSize={10.5} style={{ fill: 'var(--text-secondary)' }}>{p.op.title.split(' ').slice(0, 3).join(' ')}</text>
               </g>))}
 
-            {/* Pinned points last, so they draw on top of the grey ones. */}
-            {[...pts].sort((p, q) => Number(pinned.includes(p.lib)) - Number(pinned.includes(q.lib))).map((p) => {
+            {pts.map((p) => {
               const side = sides.get(p.lib) ?? 'right', cx = xs(p.x), cy = ys(p.y), r = trail === p.lib ? 10 : 8
               return (
                 <g key={p.lib} className="cursor-pointer" role="button" tabIndex={0} aria-pressed={trail === p.lib} aria-label={`${labelOf(model, p.lib)}: trace its operations`}
