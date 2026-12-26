@@ -20,7 +20,7 @@ const SHAPES = [
   'M-1.9,-6H1.9V-1.9H6V1.9H1.9V6H-1.9V1.9H-6V-1.9H-1.9Z',
 ] as const
 
-const fmtExact = (unit: string) => (v: number) =>
+export const fmtExact = (unit: string) => (v: number) =>
   `${v.toLocaleString(undefined, { maximumFractionDigits: v < 10 ? 2 : v < 100 ? 1 : 0 })} ${unit}`
 
 const MEASURES: Record<DotMeasure, {
@@ -42,10 +42,10 @@ const MEASURES: Record<DotMeasure, {
 
 interface DotOp extends Op { color: string; shape: string; best: number }
 interface Pt { op: DotOp; v: number | null; ratio: number | null; dnf: boolean }
-interface DotRow { lib: string; pts: Pt[]; done: number; gm: number; complete: boolean; rank?: number }
+export interface DotRow { lib: string; pts: Pt[]; done: number; gm: number; complete: boolean; rank?: number }
 interface DotModel { ops: DotOp[]; ranked: DotRow[]; partial: DotRow[] }
 
-function dotModel(model: Model, libs: string[], m: DotMeasure): DotModel {
+export function dotModel(model: Model, libs: string[], m: DotMeasure): DotModel {
   const f = MEASURES[m].field
   // Colour and shape belong to the operation's position, so they do not change when the measure does.
   const ops: DotOp[] = model.ops.flatMap((op, i) => {

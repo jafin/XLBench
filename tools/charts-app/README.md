@@ -10,7 +10,7 @@ in git and the page opens from disk as well as from GitHub Pages.
 | View | |
 | --- | --- |
 | **Charts** (`#/`) | Bar panels per operation (speed or memory), the overall dot plot, a head-to-head comparison of any two libraries, and the time-vs-memory trade-off scatter |
-| **Heat table** (`#/heat`) | Log-shaded results per operation |
+| **Heatmap** (`#/heat`) | Every operation by every library, shaded by how many times slower (or heavier) than the best result |
 | **Table** (`#/table`) | The raw numbers |
 
 View state lives in the URL, so a view can be shared: the measure, the hidden libraries and the
@@ -65,7 +65,8 @@ charts.html          Vite entry (becomes docs/charts.html)
 scripts/prepare-data.mjs   validates docs/results-data.js, writes src/generated/results.json (git-ignored)
 src/main.tsx         shell: header, library toggles, routes
 src/model.ts         payload types, the derived model, number formatting
-src/views.tsx        bar panels, heat table, data table
+src/views.tsx        bar panels, data table
+src/heatmap.tsx      operation-by-library heatmap
 src/dotplot.tsx      overall dot plot (ranked by geometric mean)
 src/h2h.tsx          head-to-head
 src/tradeoff.tsx     time-vs-memory scatter

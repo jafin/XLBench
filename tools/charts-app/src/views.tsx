@@ -1,8 +1,8 @@
-// The bar panels (small multiples), the heat table and the raw data table.
+// The bar panels (small multiples) and the raw data table.
 import { useMemo, useState } from 'react'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
 import { useApp } from './ctx'
-import { DNF, fmtBehind, fmtMB, fmtMs, fmtVal, fmtX, isNum, labelOf, type Cell, type Measure, type Op } from './model'
+import { DNF, fmtBehind, fmtMB, fmtVal, isNum, labelOf, type Cell, type Measure, type Op } from './model'
 import { TipHead, TipLine, TipSub, useTip } from './tooltip'
 
 const valOf = (m: Measure, c: Cell) => (m === 'time' ? c.time : c.mem)
@@ -72,55 +72,6 @@ export function BarPanels() {
           </section>
         )
       })}
-    </div>
-  )
-}
-
-/** Cells shaded on a log scale per operation. Uses color-mix() instead of the old JS colour maths. */
-export function HeatTable() {
-  const { model, active } = useApp()
-  return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-surface p-4">
-      <table className="w-full min-w-[560px] border-separate border-spacing-[3px] text-[13px]">
-        <thead><tr className="text-xs text-ink2"><th className="px-3 pb-2 text-left">Library</th><th className="px-3 pb-2 text-right">Mean time</th><th className="px-1 pb-2 text-right">vs fastest</th><th className="px-3 pb-2 text-right">Allocated</th><th className="px-1 pb-2 text-right">vs leanest</th></tr></thead>
-        {model.ops.map((op) => {
-          const rows = active.map((l) => model.byOp[op.key]?.[l]).filter((c): c is Cell => !!c && isNum(c.time)).sort((a, b) => a.time! - b.time!)
-          const stopped = active.map((l) => model.byOp[op.key]?.[l]).filter((c): c is Cell => !!c && c.dnf)
-          if (!rows.length && !stopped.length) return null
-          const tMin = rows[0]?.time ?? 0, tMax = rows.at(-1)?.time ?? 0
-          const mems = rows.map((c) => c.mem).filter(isNum), mMin = Math.min(...mems), mMax = Math.max(...mems)
-          const heat = (v: number, lo: number, hi: number) => (hi > lo ? (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) : 0)
-          const cell = (v: number | null, lo: number, hi: number, text: string) => {
-            if (!isNum(v)) return <td className="px-1 text-right text-muted">—</td>
-            const t = heat(v, lo, hi)
-            return <td className="rounded-md px-3 py-2 text-right tabular-nums shadow-[0_0_0_1px_var(--line)_inset]"
-              style={{ background: `color-mix(in oklab, var(--heat-hot) ${(8 + 88 * t).toFixed(0)}%, var(--surface))`, color: t > 0.5 ? '#fff' : 'var(--text-primary)' }}>{text}</td>
-          }
-          return (
-            <tbody key={op.key}>
-              <tr><td colSpan={5} className="pb-1 pt-4 text-[11.5px] font-semibold uppercase tracking-wider text-muted"><b className="text-ink2">{op.tag}</b> · {op.title}</td></tr>
-              {rows.map((c) => (
-                <tr key={c.lib}>
-                  <td className="px-1 font-medium"><Swatch color={model.colors[c.lib]!} />{labelOf(model, c.lib)}</td>
-                  {cell(c.time, tMin, tMax, fmtMs(c.time!))}
-                  <td className="px-1 text-right text-xs text-muted">{fmtX(c.time! / tMin)}</td>
-                  {cell(c.mem, mMin, mMax, isNum(c.mem) ? fmtMB(c.mem) : '—')}
-                  <td className="px-1 text-right text-xs text-muted">{isNum(c.mem) ? fmtX(c.mem / mMin) : '—'}</td>
-                </tr>
-              ))}
-              {stopped.map((c) => (
-                <tr key={c.lib}>
-                  <td className="px-1 font-medium"><Swatch color={model.colors[c.lib]!} />{labelOf(model, c.lib)}</td>
-                  <td className="px-3 py-2 text-right font-semibold text-muted">{DNF}</td>
-                  <td className="px-1 text-right text-muted">—</td>
-                  <td className="px-3 text-right text-muted">—</td>
-                  <td className="px-1 text-right text-muted">—</td>
-                </tr>
-              ))}
-            </tbody>
-          )
-        })}
-      </table>
     </div>
   )
 }
