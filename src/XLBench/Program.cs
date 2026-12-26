@@ -92,7 +92,7 @@ if (args is [{ } inputsCmd, ..] && inputsCmd.Equals("inputs", StringComparison.O
     return;
 }
 
-var config = BenchmarkConfig.Create();
+var config = BenchmarkConfig.Create(args);
 
 // The report benchmarks save their workbook for manual review from [GlobalCleanup], which runs
 // inside BenchmarkDotNet's generated child process — where the working directory is the build
@@ -257,6 +257,7 @@ namespace XLBench
                 writer.WriteLine();
                 writer.WriteLine("Each results table (one per test method) is heat-mapped independently on the Pages site (🟩 best → 🟥 worst).");
                 writer.WriteLine();
+                writer.Write(BuildDnfNotice(scenarios));
                 writer.Write(BuildSnapshotNotice(scenarios, SnapshotRecorder.HostOf(summaryList)));
                 writer.Write(BuildVersionsTable());
                 writer.Write(BuildMermaidSection(scenarios));
@@ -349,7 +350,7 @@ namespace XLBench
 
         private sealed record Series(
             string Library, double? TimeMs, double? AllocMb, double? ErrorMs, double? StdDevMs,
-            string? SnapshotOf = null);
+            string? SnapshotOf = null, bool Dnf = false, double? TimeLimitMinutes = null);
 
         /// <summary>Maps NaN/Infinity (which are not valid JSON) to null; passes finite values through.</summary>
         private static double? Finite(double? v) => v is { } d && double.IsFinite(d) ? d : null;
@@ -381,8 +382,8 @@ namespace XLBench
             SnapshotRows.Clear();
             LiveMethods.Clear();
 
-            // Flatten every report into (library, method, time, allocated).
-            var rows = new List<(string Library, string Method, double? TimeMs, double? AllocMb, double? ErrorMs, double? StdDevMs, string? SnapshotOf)>();
+            // Flatten every report into (method, one library's result).
+            var rows = new List<(string Method, Series Result)>();
             foreach (var summary in summaries)
             foreach (var report in summary.Reports)
             {
@@ -402,11 +403,13 @@ namespace XLBench
                     .FirstOrDefault(m => m.Descriptor.Id.Contains("Allocated", StringComparison.OrdinalIgnoreCase));
                 double? allocMb = Finite(allocMetric is not null ? allocMetric.Value / (1024.0 * 1024.0) : null);
 
-                rows.Add((lib, method, timeMs, allocMb, errorMs, stdDevMs, null));
+                var limit = timeMs is null ? DidNotFinish.LimitMinutes(lib, method) : null;
+                rows.Add((method, new Series(lib, timeMs, allocMb, errorMs, stdDevMs,
+                    Dnf: limit is not null, TimeLimitMinutes: limit)));
             }
 
-            foreach (var row in rows)
-                LiveMethods.Add((row.Library, row.Method));
+            foreach (var (method, result) in rows)
+                LiveMethods.Add((result.Library, method));
 
             // A (library, method) measured this run wins over its snapshot; every other snapshotted
             // result is replayed, so the comparison stays complete when a run covers only some
@@ -419,9 +422,10 @@ namespace XLBench
             foreach (var (key, label) in MethodLabels)
             {
                 var byLibrary = rows
-                    .Where(r => r.Method == key && r.TimeMs.HasValue)
-                    .OrderBy(r => r.TimeMs)
-                    .Select(r => new Series(r.Library, r.TimeMs, r.AllocMb, r.ErrorMs, r.StdDevMs, r.SnapshotOf))
+                    .Where(r => r.Method == key && (r.Result.TimeMs.HasValue || r.Result.Dnf))
+                    .Select(r => r.Result)
+                    .OrderBy(r => r.Dnf)
+                    .ThenBy(r => r.TimeMs)
                     .ToList();
                 if (byLibrary.Count > 0)
                     scenarios.Add(new Scenario(key, label, byLibrary));
@@ -432,8 +436,7 @@ namespace XLBench
         // ---- Snapshots for libraries this run did not measure ------------------------
 
         /// <summary>Rows replayed from a snapshot, keyed for merging back into the live set.</summary>
-        private static IEnumerable<(string Library, string Method, double? TimeMs, double? AllocMb, double? ErrorMs, double? StdDevMs, string? SnapshotOf)>
-            RestoreSnapshot(LibrarySnapshot snapshot)
+        private static IEnumerable<(string Method, Series Result)> RestoreSnapshot(LibrarySnapshot snapshot)
         {
             var replayed = snapshot.Methods
                 .Where(kv => !LiveMethods.Contains((snapshot.Library, kv.Key)))
@@ -447,8 +450,8 @@ namespace XLBench
             foreach (var (method, entry) in replayed)
             {
                 SnapshotRows[(snapshot.Library, method)] = entry;
-                yield return (snapshot.Library, method, entry.TimeMs, entry.AllocMb, entry.ErrorMs,
-                    entry.StdDevMs, LibrarySnapshot.Describe(entry));
+                yield return (method, new Series(snapshot.Library, entry.TimeMs, entry.AllocMb, entry.ErrorMs,
+                    entry.StdDevMs, LibrarySnapshot.Describe(entry), entry.Dnf, entry.TimeLimitMinutes));
             }
         }
 
@@ -635,7 +638,7 @@ namespace XLBench
 
             var dataRows = new List<string>();
             for (var i = headerIdx + 2; i < lines.Length && lines[i].TrimStart().StartsWith('|'); i++)
-                dataRows.Add(lines[i]);
+                dataRows.Add(MarkLiveDnf(lines[i], libraryCol, methodCol, meanCol));
 
             // Everything before the table (the fenced environment block) is kept once, up top.
             var preamble = string.Join("\n", lines.Take(headerIdx)).TrimEnd('\n');
@@ -659,7 +662,8 @@ namespace XLBench
                 if (!byMethod.TryGetValue(method, out var list))
                     byMethod[method] = list = [];
 
-                if (ProjectOntoColumns(row, storedHeader, headers) is not { } projected)
+                // A DNF row is all NA, so a column it never captured is NA as well.
+                if (ProjectOntoColumns(row, storedHeader, headers, entry.Dnf ? "NA" : null) is not { } projected)
                 {
                     Console.WriteLine(
                         $"[XLBench] Omitting snapshotted {library}.{method} row from the table: this run " +
@@ -667,11 +671,11 @@ namespace XLBench
                         "The chart data still uses it.");
                     continue;
                 }
-                row = projected;
+                row = entry.Dnf ? MarkDnfRow(projected, meanCol) : projected;
 
-                var liveUnit = list.Count > 0
-                    ? UnitOf(SnapshotRecorder.SplitRow(list[0]).ElementAtOrDefault(meanCol))
-                    : null;
+                var liveUnit = list
+                    .Select(r => UnitOf(SnapshotRecorder.SplitRow(r).ElementAtOrDefault(meanCol)))
+                    .FirstOrDefault(u => u is not null);
                 var snapshotUnit = UnitOf(SnapshotRecorder.SplitRow(row).ElementAtOrDefault(meanCol));
                 if (meanCol >= 0 && liveUnit is not null && snapshotUnit is not null && liveUnit != snapshotUnit)
                 {
@@ -712,9 +716,11 @@ namespace XLBench
         /// header name. Columns the snapshot captured but this run does not render (typically
         /// Median, which BenchmarkDotNet only emits for some distributions) are dropped; a column
         /// this run renders that the snapshot lacks returns <c>null</c>, since the only ways to
-        /// fill it would be to invent a value or to silently shift every later cell.
+        /// fill it would be to invent a value or to silently shift every later cell. A caller that
+        /// knows what a missing column holds passes it as <paramref name="missing"/>.
         /// </summary>
-        private static string? ProjectOntoColumns(string row, string storedHeader, string[] targetHeaders)
+        private static string? ProjectOntoColumns(
+            string row, string storedHeader, string[] targetHeaders, string? missing)
         {
             var storedHeaders = SnapshotRecorder.SplitRow(storedHeader);
             var storedCells = SnapshotRecorder.SplitRow(row);
@@ -724,8 +730,9 @@ namespace XLBench
             {
                 var source = Array.FindIndex(storedHeaders,
                     h => h.Equals(targetHeaders[i], StringComparison.OrdinalIgnoreCase));
-                if (source < 0 || source >= storedCells.Length) return null;
-                projected[i] = storedCells[source];
+                var cell = source >= 0 && source < storedCells.Length ? storedCells[source] : missing;
+                if (cell is null) return null;
+                projected[i] = cell;
             }
 
             return $"| {string.Join(" | ", projected)} |";
@@ -746,6 +753,40 @@ namespace XLBench
         }
 
         private const string SnapshotMarker = "⧗";
+
+        /// <summary>Shows a benchmark this run stopped as DNF instead of BenchmarkDotNet's NA.</summary>
+        private static string MarkLiveDnf(string row, int libraryCol, int methodCol, int meanCol)
+        {
+            var cells = SnapshotRecorder.SplitRow(row);
+            var library = cells.ElementAtOrDefault(libraryCol);
+            var method = cells.ElementAtOrDefault(methodCol);
+            return library is not null && method is not null && cells.ElementAtOrDefault(meanCol) == "NA"
+                   && DidNotFinish.LimitMinutes(library, method) is not null
+                ? MarkDnfRow(row, meanCol)
+                : row;
+        }
+
+        private static string MarkDnfRow(string row, int meanCol)
+        {
+            var cells = SnapshotRecorder.SplitRow(row);
+            if (meanCol < 0 || meanCol >= cells.Length) return row;
+
+            cells[meanCol] = "DNF";
+            return $"| {string.Join(" | ", cells)} |";
+        }
+
+        /// <summary>One line naming every benchmark that did not finish, live or replayed.</summary>
+        private static string BuildDnfNotice(IReadOnlyList<Scenario> scenarios)
+        {
+            var stopped = scenarios
+                .SelectMany(s => s.ByLibrary.Where(b => b.Dnf).Select(b => string.Create(CultureInfo.InvariantCulture,
+                    $"{ChartLabel(b)} `{s.Key}` ({b.TimeLimitMinutes} min)")))
+                .ToList();
+
+            return stopped.Count == 0
+                ? string.Empty
+                : $"> **DNF** means did not finish. These benchmarks were stopped at the time limit: {string.Join(", ", stopped)}.\n\n";
+        }
 
         /// <summary>Trailing unit of a BenchmarkDotNet numeric cell, e.g. "ms" from "1,662.9 ms".</summary>
         private static string? UnitOf(string? cell)
@@ -777,6 +818,10 @@ namespace XLBench
             {
                 AppendMermaidBar(sb, $"{s.Label} — time (ms)", "Time (ms)",
                     s.ByLibrary.Select(b => (ChartLabel(b), b.TimeMs)));
+
+                var stopped = s.ByLibrary.Where(b => b.Dnf).Select(ChartLabel).ToList();
+                if (stopped.Count > 0)
+                    sb.AppendLine($"_{s.Label}. Did not finish (DNF): {string.Join(", ", stopped)}._").AppendLine();
 
                 var withAlloc = s.ByLibrary.Where(b => b.AllocMb.HasValue)
                     .OrderBy(b => b.AllocMb).Select(b => (ChartLabel(b), b.AllocMb)).ToList();
@@ -852,6 +897,8 @@ namespace XLBench
                     // Consumed by charts.html for the error whiskers and the tooltip's std-dev line.
                     errorMs = s.ByLibrary.Select(b => b.ErrorMs.HasValue ? Math.Round(b.ErrorMs.Value, 2) : (double?)null).ToArray(),
                     stdDevMs = s.ByLibrary.Select(b => b.StdDevMs.HasValue ? Math.Round(b.StdDevMs.Value, 3) : (double?)null).ToArray(),
+                    // True where the benchmark was stopped at the time limit; its numbers are null.
+                    dnf = s.ByLibrary.Select(b => b.Dnf).ToArray(),
                 }).ToArray(),
             };
 

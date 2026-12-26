@@ -16,10 +16,13 @@ internal sealed record RunEnvironment(string Host, string Runtime, string Job)
     public static RunEnvironment From(IReadOnlyList<Summary> summaries) => new(
         SnapshotRecorder.HostOf(summaries),
         summaries.Select(s => s.HostEnvironmentInfo.RuntimeVersion).FirstOrDefault() ?? string.Empty,
-        summaries
-            .SelectMany(s => s.BenchmarksCases)
-            .Select(c => c.Job.ResolvedId)
-            .FirstOrDefault() ?? string.Empty);
+        JobOf(summaries.SelectMany(s => s.BenchmarksCases).Select(c => c.Job.ResolvedId).ToList()));
+
+    // SlowJob changes the iteration count, not what is measured. It only exists beside the default
+    // job, so a run of nothing but slow benchmarks is still a default-job run.
+    private static string JobOf(IReadOnlyList<string> ids) =>
+        ids.FirstOrDefault(id => id != BenchmarkLimits.SlowJobId)
+        ?? (ids.Count > 0 ? BenchmarkDotNet.Jobs.Job.Default.ResolvedId : string.Empty);
 }
 
 internal static class SnapshotStaleness

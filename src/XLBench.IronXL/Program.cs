@@ -36,7 +36,7 @@ if (Directory.Exists(resultsDir))
 
 var summaries = BenchmarkSwitcher
     .FromAssembly(typeof(Program).Assembly)
-    .Run(args, BenchmarkConfigCore.Create());
+    .Run(args, BenchmarkConfigCore.Create(args));
 
 var version = VersionOf(typeof(IronXL.WorkBook));
 var saved = SnapshotRecorder.Save(summaries, _ => version);

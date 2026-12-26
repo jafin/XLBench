@@ -23,6 +23,17 @@
 .PARAMETER AllowStale
     Publish carried-over rows even when they are stale. Sets XLBENCH_ALLOW_STALE=1 for the run.
 
+.PARAMETER SlowThresholdMs
+    A benchmark whose snapshot mean is at or above this many milliseconds, or whose snapshot is a
+    DNF, runs as SlowJob: warmup 1-3, iterations 5-8. Default 1000; 0 turns SlowJob off.
+    Sets XLBENCH_SLOW_THRESHOLD_MS. SlowJob applies only when no -Job and no iteration counts are
+    in effect, so it needs -FullFidelity here.
+
+.PARAMETER TimeLimitMinutes
+    Wall-clock limit for one benchmark. A benchmark still running at the limit is stopped and
+    published as DNF (did not finish), and the run goes on. Default 5; 0 turns the limit off;
+    decimals are allowed. Sets XLBENCH_TIME_LIMIT_MINUTES. Applies with or without -FullFidelity.
+
 .PARAMETER Job
     Optional BenchmarkDotNet job preset to trade fidelity for speed, e.g. 'short' or 'dry'.
     A preset pins the warmup/iteration counts outright, so it takes precedence over the
@@ -79,6 +90,7 @@
     ./scripts/run-benchmarks.ps1
     ./scripts/run-benchmarks.ps1 -Filter '*Write*'
     ./scripts/run-benchmarks.ps1 -FullFidelity
+    ./scripts/run-benchmarks.ps1 -FullFidelity -TimeLimitMinutes 10 -SlowThresholdMs 2000
     ./scripts/run-benchmarks.ps1 -FullFidelity -Library XLibur,MiniExcel,OpenXML
     ./scripts/run-benchmarks.ps1 -Library Sylvan,OpenXML -Job short -AllowStale
     ./scripts/run-benchmarks.ps1 -Filter '*Read*' -Job short
@@ -93,7 +105,9 @@ param(
     [int]$MinIterationCount = 5,
     [int]$MaxIterationCount = 15,
     [switch]$FullFidelity,
-    [switch]$AllowStale
+    [switch]$AllowStale,
+    [double]$SlowThresholdMs,
+    [double]$TimeLimitMinutes
 )
 
 $ErrorActionPreference = 'Stop'
@@ -143,9 +157,13 @@ if ($Library.Count -gt 0) {
 $runIronXl = $env:XLBENCH_IRONXL_KEY -and ($selected.Count -eq 0 -or ($selected | Where-Object { $_.Name -eq 'IronXL' }))
 
 $previousAllowStale = $env:XLBENCH_ALLOW_STALE
+$previousSlowThreshold = $env:XLBENCH_SLOW_THRESHOLD_MS
+$previousTimeLimit = $env:XLBENCH_TIME_LIMIT_MINUTES
 Push-Location $repoRoot
 try {
     if ($AllowStale) { $env:XLBENCH_ALLOW_STALE = '1' }
+    if ($PSBoundParameters.ContainsKey('SlowThresholdMs')) { $env:XLBENCH_SLOW_THRESHOLD_MS = "$SlowThresholdMs" }
+    if ($PSBoundParameters.ContainsKey('TimeLimitMinutes')) { $env:XLBENCH_TIME_LIMIT_MINUTES = "$TimeLimitMinutes" }
 
     $runArgs = @('--filter') + $filterGlobs
     if ($Job) { $runArgs += @('--job', $Job) }
@@ -197,5 +215,7 @@ try {
 }
 finally {
     $env:XLBENCH_ALLOW_STALE = $previousAllowStale
+    $env:XLBENCH_SLOW_THRESHOLD_MS = $previousSlowThreshold
+    $env:XLBENCH_TIME_LIMIT_MINUTES = $previousTimeLimit
     Pop-Location
 }

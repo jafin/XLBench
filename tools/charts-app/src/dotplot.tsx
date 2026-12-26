@@ -5,7 +5,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { useApp } from './ctx'
-import { fmtX, isNum, labelOf, type Model, type Op } from './model'
+import { DNF, fmtX, isNum, labelOf, type Model, type Op } from './model'
 import { TipHead, TipLine, TipSub, useTip } from './tooltip'
 
 type DotMeasure = 'time' | 'mem'
@@ -41,7 +41,7 @@ const MEASURES: Record<DotMeasure, {
 }
 
 interface DotOp extends Op { color: string; shape: string; best: number }
-interface Pt { op: DotOp; v: number | null; ratio: number | null }
+interface Pt { op: DotOp; v: number | null; ratio: number | null; dnf: boolean }
 interface DotRow { lib: string; pts: Pt[]; done: number; gm: number; complete: boolean; rank?: number }
 interface DotModel { ops: DotOp[]; ranked: DotRow[]; partial: DotRow[] }
 
@@ -54,8 +54,8 @@ function dotModel(model: Model, libs: string[], m: DotMeasure): DotModel {
   })
   const rows: DotRow[] = libs.flatMap((lib) => {
     const pts: Pt[] = ops.map((op) => {
-      const v = model.byOp[op.key]?.[lib]?.[f]
-      return isNum(v) ? { op, v, ratio: v / op.best } : { op, v: null, ratio: null }
+      const c = model.byOp[op.key]?.[lib], v = c?.[f]
+      return isNum(v) ? { op, v, ratio: v / op.best, dnf: false } : { op, v: null, ratio: null, dnf: c?.dnf ?? false }
     })
     const done = pts.filter((p): p is Pt & { ratio: number } => p.ratio != null)
     if (!done.length) return []
@@ -156,7 +156,7 @@ function Plot({ model, D, measure }: { model: Model; D: DotModel; measure: DotMe
       <TipSub>{r.complete ? `Rank ${r.rank} of ${ranked.length} · geo. mean ${fmtX(r.gm)}` : `Incomplete · ${r.done} of ${D.ops.length} operations · not ranked`}</TipSub>
       {r.pts.map((p) => (
         <TipLine key={p.op.key} k={<span className="inline-flex items-center gap-1.5"><Shape op={p.op} size={12} />{p.op.title}</span>}>
-          {p.ratio == null ? <span className="text-muted">no result</span> : `${M.fmt(p.v!)} · ${fmtX(p.ratio)}${p.ratio < 1.005 ? ` (${M.best})` : ''}`}
+          {p.ratio == null ? <span className="text-muted">{p.dnf ? DNF : 'no result'}</span> : `${M.fmt(p.v!)} · ${fmtX(p.ratio)}${p.ratio < 1.005 ? ` (${M.best})` : ''}`}
         </TipLine>))}
     </>
   )
@@ -241,7 +241,7 @@ function RatioTable({ model, D, measure }: { model: Model; D: DotModel; measure:
         <tr key={r.lib} className="hover:bg-track">
           <td className="border-b border-grid px-3 py-2 text-right tabular-nums">{r.complete ? r.rank : 'Incomplete'}</td>
           <td className="border-b border-grid px-3 py-2 text-left">{labelOf(model, r.lib)}</td>
-          {r.pts.map((p) => <td key={p.op.key} className="whitespace-nowrap border-b border-grid px-3 py-2 text-right tabular-nums">{p.ratio == null ? '—' : `${M.fmt(p.v!)} · ${fmtX(p.ratio)}`}</td>)}
+          {r.pts.map((p) => <td key={p.op.key} className="whitespace-nowrap border-b border-grid px-3 py-2 text-right tabular-nums">{p.ratio == null ? (p.dnf ? DNF : '—') : `${M.fmt(p.v!)} · ${fmtX(p.ratio)}`}</td>)}
           <td className="whitespace-nowrap border-b border-grid px-3 py-2 text-right tabular-nums">{r.complete ? fmtX(r.gm) : `(${fmtX(r.gm)}, ${r.done}/${D.ops.length})`}</td>
         </tr>))}
       </tbody>

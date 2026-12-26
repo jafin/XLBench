@@ -737,7 +737,8 @@ A snapshot entry stores:
 * the library version,
 * machine information and the .NET runtime,
 * job,
-* capture time.
+* capture time,
+* for a DNF, the time limit instead of timings and allocations.
 
 When a run does not measure a library or a method (it was filtered out, or needs a licence the run lacked), the published tables and charts replay its snapshot instead. Replayed values are marked **⧗**. This is what makes a partial run possible after a library bump: re-run only the bumped libraries and the rest are carried over.
 
@@ -1049,6 +1050,35 @@ The script publishes the cleaned results to:
 Raw BenchmarkDotNet output under `BenchmarkDotNet.Artifacts/` is git-ignored.
 
 Commit and push `docs/` to update GitHub Pages.
+
+### Slow benchmarks and the time limit
+
+Two rules keep a full-fidelity run short.
+
+**Slow benchmarks run fewer iterations.** A benchmark is slow when its entry in `snapshots/` has a mean of 1000 ms or more, or is a DNF. It runs as `SlowJob`, with 1 to 3 warmups and 5 to 8 iterations. A benchmark with no snapshot entry runs as a normal benchmark. The published tables and snapshots do not change their columns or their job name.
+
+Expect a wider `Error` on a `SlowJob` row. It has at most 8 iterations, and the 99.9% interval grows as the iteration count falls. To check such a row, run it again with `-SlowThresholdMs 0`.
+
+**Every benchmark has a time limit.** The default is 5 minutes of wall-clock time for one benchmark, setup and warmup included. The run stops a benchmark that is still running at the limit, then starts the next one.
+
+| Setting | Environment variable | Script parameter | Default | 0 means |
+| --- | --- | --- | --- | --- |
+| Slow threshold, ms | `XLBENCH_SLOW_THRESHOLD_MS` | `-SlowThresholdMs` | 1000 | no `SlowJob` |
+| Time limit, minutes | `XLBENCH_TIME_LIMIT_MINUTES` | `-TimeLimitMinutes` | 5 | no limit |
+
+The time limit accepts decimals, such as `0.5`.
+
+`SlowJob` applies only when the command line names no job. With `--job` or an iteration count flag, every benchmark uses your settings. `run-benchmarks.ps1` passes count flags unless you give `-FullFidelity`, so `SlowJob` needs `-FullFidelity`. The time limit always applies.
+
+A stopped benchmark is published as **DNF** (did not finish):
+
+* The results page names each DNF and its limit near the top.
+* The results table shows `DNF` in the `Mean` column and sorts the row last.
+* The static charts leave out the bar and name the library under the time chart.
+* The interactive charts show `DNF`.
+* The snapshot entry has `"dnf": true`, the limit, and no numbers. It replaces the old numbers, so a later partial run shows `DNF ⧗`.
+
+A DNF does not fail the run. To measure that benchmark again, run it with a higher limit.
 
 ## Publishing
 

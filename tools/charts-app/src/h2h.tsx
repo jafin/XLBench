@@ -1,7 +1,7 @@
 // The head-to-head section: two libraries, operation by operation, as diverging bars around 1x.
 // It reads every library, independent of the library toggles, because the pair is chosen explicitly here.
 import { useApp } from './ctx'
-import { fmtMB, fmtMs, fmtX, isNum, labelOf, type Cell, type Measure, type Op } from './model'
+import { DNF, fmtMB, fmtMs, fmtX, isNum, labelOf, type Cell, type Measure, type Op } from './model'
 import { Swatch } from './views'
 import { TipHead, TipLine, TipSub, useTip } from './tooltip'
 
@@ -39,7 +39,8 @@ export function HeadToHead() {
   }
 
   const Bar = ({ x, m, op }: { x: Ratio | null; m: Measure; op: Op }) => {
-    if (!x) return <div className="hatch relative h-6 rounded"><span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface px-1.5 text-[10.5px] font-bold tracking-wider text-muted">NO RESULT</span></div>
+    const stopped = [a, b].some((l) => model.byOp[op.key]?.[l]?.dnf)
+    if (!x) return <div className="hatch relative h-6 rounded"><span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface px-1.5 text-[10.5px] font-bold tracking-wider text-muted">{stopped ? DNF : 'NO RESULT'}</span></div>
     const aBetter = x.r >= 1, mag = aBetter ? x.r : 1 / x.r, level = mag < 1.005
     const frac = Math.min(Math.log(mag) / maxLog(m), 1) * 36
     return (

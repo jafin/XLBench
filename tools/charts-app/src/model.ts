@@ -10,6 +10,7 @@ export interface Scenario {
   allocMb: (number | null)[]
   errorMs?: (number | null)[]
   stdDevMs?: (number | null)[]
+  dnf?: boolean[]
 }
 
 export interface Payload {
@@ -23,7 +24,7 @@ export interface Payload {
 export type Measure = 'time' | 'mem'
 
 export interface Op { key: string; tag: string; title: string }
-export interface Cell { lib: string; op: string; time: number | null; mem: number | null; err: number | null; sd: number | null }
+export interface Cell { lib: string; op: string; time: number | null; mem: number | null; err: number | null; sd: number | null; dnf: boolean }
 
 export interface Model {
   updated: string
@@ -38,6 +39,8 @@ export interface Model {
 }
 
 export const SNAP_MARK = '⧗'
+/** Stopped at the time limit: there is no number, which is not the same as being unable to run. */
+export const DNF = 'DNF'
 
 export function buildModel(p: Payload): Model {
   const libs = Object.keys(p.versions)
@@ -51,6 +54,7 @@ export function buildModel(p: Payload): Model {
   const cells: Cell[] = p.scenarios.flatMap((s) =>
     s.libraries.map((lib, i) => ({
       lib, op: s.key, time: s.timeMs[i] ?? null, mem: s.allocMb[i] ?? null, err: s.errorMs?.[i] ?? null, sd: s.stdDevMs?.[i] ?? null,
+      dnf: s.dnf?.[i] ?? false,
     })))
   const byOp: Model['byOp'] = {}
   for (const c of cells) (byOp[c.op] ??= {})[c.lib] = c
