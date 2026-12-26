@@ -114,7 +114,7 @@ function Shell() {
           <div className="mt-3 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6">
             <aside className="mb-4 lg:mb-0">
               <div className="flex flex-wrap items-center gap-1.5 lg:sticky lg:top-4 lg:flex-col lg:items-stretch" role="group" aria-label="Libraries shown">
-                <span className="text-[12.5px] text-muted" title="Ordered by overall speed, fastest first">Libraries (fastest first):</span>
+                <span className="text-[12.5px] text-muted" title="Ordered by overall speed, fastest first">Libraries:</span>
                 {libsBySpeed.map((l) => (
                   <button key={l} type="button" aria-pressed={!hidden.has(l)} onClick={() => toggle(l)}
                     title={hidden.has(l) ? 'Click to show' : active.length <= 1 ? 'At least one library must stay shown' : 'Click to hide'}
