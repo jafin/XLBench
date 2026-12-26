@@ -92,8 +92,16 @@ function Shell() {
   return (
     <AppCtx.Provider value={{ model, search, active, pinned, colorOf, setSearch }}>
       <TooltipProvider>
-        <div className="mx-auto max-w-[1440px] px-6 pb-14 pt-8">
-          <header className="mb-1.5 flex flex-wrap items-end justify-between gap-4">
+        <div className="relative mx-auto max-w-[1440px] px-6 pb-14 pt-8">
+          <button type="button" onClick={() => setDark(!dark)} aria-pressed={dark}
+            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="absolute right-6 top-6 grid size-9 place-items-center rounded-full border border-line bg-surface text-ink2 hover:text-ink">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill={dark ? 'none' : '#eda100'} fillOpacity={0.5} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+              <path d="M9 18h6" /><path d="M10 22h4" />
+            </svg>
+          </button>
+          <header className="mb-1.5 flex flex-wrap items-end justify-between gap-4 pr-12">
             <div>
               <h1 className="text-[22px] font-semibold tracking-tight">XLBench — interactive charts</h1>
               <p className="mt-1.5 text-sm text-ink2">
@@ -110,7 +118,6 @@ function Shell() {
               <Link to="/" search={(p) => p} className={nav}>Charts</Link>
               <Link to="/heat" search={(p) => p} className={nav}>Heat table</Link>
               <Link to="/table" search={(p) => p} className={nav}>Table</Link>
-              <button type="button" className={nav} onClick={() => setDark(!dark)}>{dark ? 'Light' : 'Dark'}</button>
             </div>
           </header>
           {onCharts && (
