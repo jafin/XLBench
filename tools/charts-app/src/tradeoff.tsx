@@ -96,7 +96,7 @@ export function TradeOff() {
   )
 
   return (
-    <section className="mt-7 rounded-2xl border border-line bg-surface p-4" aria-labelledby="tradeTitle">
+    <section className="mb-7 rounded-2xl border border-line bg-surface p-4" aria-labelledby="tradeTitle">
       <h2 id="tradeTitle" className="text-[15px] font-semibold tracking-tight">Trade-off: time vs memory</h2>
       <p className="mb-3 mt-1 max-w-[80ch] text-[13px] text-ink2">Each library is a point. Bottom-left is best on both axes. Click a library to trace its operations.</p>
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">

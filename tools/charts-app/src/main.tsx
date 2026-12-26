@@ -179,7 +179,7 @@ function Footnote() {
 }
 
 const rootRoute = createRootRoute({ component: Shell, validateSearch: parseSearch })
-const chartsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => (<><BarPanels /><Footnote /><DotPlot /><HeadToHead /><TradeOff /></>) })
+const chartsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => (<><TradeOff /><BarPanels /><Footnote /><DotPlot /><HeadToHead /></>) })
 const heatRoute = createRoute({ getParentRoute: () => rootRoute, path: '/heat', component: Heatmap })
 const tableRoute = createRoute({ getParentRoute: () => rootRoute, path: '/table', component: DataTable })
 
