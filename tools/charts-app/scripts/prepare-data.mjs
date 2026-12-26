@@ -30,7 +30,7 @@ for (const s of payload.scenarios) {
   for (const f of ['timeMs', 'allocMb']) {
     if (!Array.isArray(s[f]) || s[f].length !== n) fail(`scenario ${s.key}: ${f} must have one entry per library (${n})`)
   }
-  for (const f of ['errorMs', 'stdDevMs']) {
+  for (const f of ['errorMs', 'stdDevMs', 'dnf']) {
     if (s[f] !== undefined && (!Array.isArray(s[f]) || s[f].length !== n)) fail(`scenario ${s.key}: ${f} must have one entry per library (${n})`)
   }
   for (const lib of s.libraries) if (!(lib in payload.versions)) fail(`scenario ${s.key}: library "${lib}" is not in payload.versions`)

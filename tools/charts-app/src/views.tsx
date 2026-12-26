@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
 import { useApp } from './ctx'
-import { fmtMB, fmtMs, fmtVal, fmtX, isNum, labelOf, type Cell, type Measure, type Op } from './model'
+import { DNF, fmtMB, fmtMs, fmtVal, fmtX, isNum, labelOf, type Cell, type Measure, type Op } from './model'
 import { TipHead, TipLine, TipSub, useTip } from './tooltip'
 
 const valOf = (m: Measure, c: Cell) => (m === 'time' ? c.time : c.mem)
@@ -63,8 +63,8 @@ export function BarPanels() {
               {missing.map((l) => (
                 <div key={l} className={dim(`${op.key}|${l}`)} {...rowProps(`${op.key}|${l}`, () => (
                   <><TipHead swatch={model.colors[l]}>{labelOf(model, l)}</TipHead><TipSub>{op.title}{op.tag ? ` · ${op.tag}` : ''}</TipSub>
-                    <div className="text-ink2">No result: this library cannot perform this benchmark.</div></>))}>
-                  <div className="mb-1 flex justify-between text-xs"><span className="font-medium text-ink2">{labelOf(model, l)}</span><span className="text-[10.5px] font-bold tracking-wider text-muted">BENCHMARK INCOMPLETE</span></div>
+                    <div className="text-ink2">{cells[l]?.dnf ? 'Did not finish within the time limit.' : 'No result: this library cannot perform this benchmark.'}</div></>))}>
+                  <div className="mb-1 flex justify-between text-xs"><span className="font-medium text-ink2">{labelOf(model, l)}</span><span className="text-[10.5px] font-bold tracking-wider text-muted">{cells[l]?.dnf ? DNF : 'BENCHMARK INCOMPLETE'}</span></div>
                   <div className="hatch h-3 rounded" />
                 </div>
               ))}
@@ -85,8 +85,9 @@ export function HeatTable() {
         <thead><tr className="text-xs text-ink2"><th className="px-3 pb-2 text-left">Library</th><th className="px-3 pb-2 text-right">Mean time</th><th className="px-1 pb-2 text-right">vs fastest</th><th className="px-3 pb-2 text-right">Allocated</th><th className="px-1 pb-2 text-right">vs leanest</th></tr></thead>
         {model.ops.map((op) => {
           const rows = active.map((l) => model.byOp[op.key]?.[l]).filter((c): c is Cell => !!c && isNum(c.time)).sort((a, b) => a.time! - b.time!)
-          if (!rows.length) return null
-          const tMin = rows[0]!.time!, tMax = rows[rows.length - 1]!.time!
+          const stopped = active.map((l) => model.byOp[op.key]?.[l]).filter((c): c is Cell => !!c && c.dnf)
+          if (!rows.length && !stopped.length) return null
+          const tMin = rows[0]?.time ?? 0, tMax = rows.at(-1)?.time ?? 0
           const mems = rows.map((c) => c.mem).filter(isNum), mMin = Math.min(...mems), mMax = Math.max(...mems)
           const heat = (v: number, lo: number, hi: number) => (hi > lo ? (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) : 0)
           const cell = (v: number | null, lo: number, hi: number, text: string) => {
@@ -105,6 +106,15 @@ export function HeatTable() {
                   <td className="px-1 text-right text-xs text-muted">{fmtX(c.time! / tMin)}</td>
                   {cell(c.mem, mMin, mMax, isNum(c.mem) ? fmtMB(c.mem) : '—')}
                   <td className="px-1 text-right text-xs text-muted">{isNum(c.mem) ? fmtX(c.mem / mMin) : '—'}</td>
+                </tr>
+              ))}
+              {stopped.map((c) => (
+                <tr key={c.lib}>
+                  <td className="px-1 font-medium"><Swatch color={model.colors[c.lib]!} />{labelOf(model, c.lib)}</td>
+                  <td className="px-3 py-2 text-right font-semibold text-muted">{DNF}</td>
+                  <td className="px-1 text-right text-muted">—</td>
+                  <td className="px-3 text-right text-muted">—</td>
+                  <td className="px-1 text-right text-muted">—</td>
                 </tr>
               ))}
             </tbody>
@@ -126,7 +136,7 @@ export function DataTable() {
   const columns = useMemo(() => helper.columns([
     helper.accessor('lib', { header: 'Library', cell: (i) => labelOf(model, i.getValue()) }),
     helper.accessor('op', { header: 'Operation', cell: (i) => model.ops.find((o) => o.key === i.getValue())?.title ?? i.getValue() }),
-    helper.accessor('time', { header: 'Mean (ms)', cell: (i) => i.getValue()?.toFixed(2) ?? '—' }),
+    helper.accessor('time', { header: 'Mean (ms)', cell: (i) => i.getValue()?.toFixed(2) ?? (i.row.original.dnf ? DNF : '—') }),
     helper.accessor('err', { header: 'Error (ms)', cell: (i) => i.getValue()?.toFixed(2) ?? '—' }),
     helper.accessor('mem', { header: 'Allocated (MB)', cell: (i) => i.getValue()?.toFixed(2) ?? '—' }),
   ]), [model])
@@ -153,7 +163,7 @@ function CellTip({ model, cell, op }: { model: import('./model').Model; cell: Ce
     <>
       <TipHead swatch={model.colors[cell.lib]}>{labelOf(model, cell.lib)}</TipHead>
       <TipSub>{op.title}{op.tag ? ` · ${op.tag}` : ''}</TipSub>
-      <TipLine k="Mean time">{isNum(cell.time) ? `${cell.time.toLocaleString(undefined, { maximumFractionDigits: 0 })} ms` : '—'}</TipLine>
+      <TipLine k="Mean time">{isNum(cell.time) ? `${cell.time.toLocaleString(undefined, { maximumFractionDigits: 0 })} ms` : cell.dnf ? DNF : '—'}</TipLine>
       {isNum(cell.err) && <TipLine k="± Error (99.9% CI)">{cell.err.toLocaleString(undefined, { maximumFractionDigits: 0 })} ms</TipLine>}
       {isNum(cell.sd) && <TipLine k="Std. dev.">{cell.sd.toLocaleString(undefined, { maximumFractionDigits: 1 })} ms</TipLine>}
       {isNum(cell.mem) && <TipLine k="Allocated">{fmtMB(cell.mem)}</TipLine>}
