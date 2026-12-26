@@ -7,7 +7,7 @@ import {
 } from '@tanstack/react-router'
 import './index.css'
 import payload from './generated/results.json'
-import { AppCtx, type Search } from './ctx'
+import { AppCtx, MAX_PINS, type Search } from './ctx'
 import { SNAP_MARK, buildModel, isNum, labelOf, type Measure, type Model, type Payload } from './model'
 import { BarPanels, DataTable, HeatTable, Swatch } from './views'
 import { HeadToHead } from './h2h'
@@ -27,8 +27,9 @@ function parseSearch(s: Record<string, unknown>): RawSearch {
   const str = (v: unknown) => (typeof v === 'string' && v ? v : undefined)
   const raw: RawSearch = {}
   if (s['measure'] === 'mem') raw.measure = 'mem'
-  const hide = str(s['hide']), a = str(s['a']), b = str(s['b'])
+  const hide = str(s['hide']), pin = str(s['pin']), a = str(s['a']), b = str(s['b'])
   if (hide) raw.hide = hide
+  if (pin) raw.pin = pin
   if (a) raw.a = a
   if (b) raw.b = b
   return raw
@@ -38,7 +39,7 @@ const prefersDark = () => matchMedia('(prefers-color-scheme: dark)').matches
 
 function Shell() {
   const raw = rootRoute.useSearch()
-  const search: Search = { measure: raw.measure ?? 'time', hide: raw.hide ?? '', a: raw.a ?? '', b: raw.b ?? '' }
+  const search: Search = { measure: raw.measure ?? 'time', hide: raw.hide ?? '', pin: raw.pin ?? '', a: raw.a ?? '', b: raw.b ?? '' }
   const navigate = useNavigate()
   const onCharts = useRouterState({ select: (s) => s.location.pathname === '/' })
   const [dark, setDark] = useState(prefersDark)
@@ -54,6 +55,12 @@ function Shell() {
 
   const hidden = new Set(search.hide.split(',').filter(Boolean))
   const active = model.libs.filter((l) => !hidden.has(l))
+  const pinned = search.pin.split(',').filter((l) => model.libs.includes(l)).slice(0, MAX_PINS)
+  const colorOf = (lib: string) => { const i = pinned.indexOf(lib); return i < 0 ? 'var(--unpinned)' : `var(--pin${i + 1})` }
+  const togglePin = (lib: string) => {
+    if (pinned.includes(lib)) setSearch({ pin: pinned.filter((l) => l !== lib).join(',') })
+    else if (pinned.length < MAX_PINS) setSearch({ pin: [...pinned, lib].join(',') })
+  }
   // Changing view state (measure, hidden libraries, the head-to-head pair) must not scroll the page:
   // the router resets scroll to the top on every navigation unless told otherwise.
   const setSearch = (patch: Partial<Search>) =>
@@ -83,7 +90,7 @@ function Shell() {
   const hasErr = model.cells.some((c) => isNum(c.err))
 
   return (
-    <AppCtx.Provider value={{ model, search, active, setSearch }}>
+    <AppCtx.Provider value={{ model, search, active, pinned, colorOf, setSearch }}>
       <TooltipProvider>
         <div className="mx-auto max-w-[1440px] px-6 pb-14 pt-8">
           <header className="mb-1.5 flex flex-wrap items-end justify-between gap-4">
@@ -109,23 +116,36 @@ function Shell() {
           {onCharts && (
             <p className="mb-5 mt-3.5 text-[12.5px] text-muted">
               Bars are sorted best → worst within each operation, each panel on its own scale. {hasErr && <>The faint whisker marks the benchmark <b className="text-ink2">error</b> (99.9% CI). </>}
-              Hover any bar for detail. Click a library in the list to hide or show it; every chart rescales to the libraries still shown.
+              Hover any bar for detail. Click a library in the list to hide or show it, and pin up to three to colour them; every chart rescales to the libraries still shown.
             </p>)}
           <div className="mt-3 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6">
             <aside className="mb-4 lg:mb-0">
               <div className="flex flex-wrap items-center gap-1.5 lg:sticky lg:top-4 lg:flex-col lg:items-stretch" role="group" aria-label="Libraries shown">
                 <span className="text-[12.5px] text-muted" title="Ordered by overall speed, fastest first">Libraries:</span>
-                {libsBySpeed.map((l) => (
-                  <button key={l} type="button" aria-pressed={!hidden.has(l)} onClick={() => toggle(l)}
-                    title={hidden.has(l) ? 'Click to show' : active.length <= 1 ? 'At least one library must stay shown' : 'Click to hide'}
-                    className="rounded-full border border-line bg-surface px-3 py-1 text-left text-[13px] font-medium aria-[pressed=false]:bg-transparent aria-[pressed=false]:text-muted aria-[pressed=false]:line-through lg:rounded-lg">
-                    <Swatch color={model.colors[l]!} />{labelOf(model, l)}
-                  </button>))}
+                {libsBySpeed.map((l) => {
+                  const isPinned = pinned.includes(l), full = !isPinned && pinned.length >= MAX_PINS
+                  return (
+                    <div key={l} className="flex items-stretch gap-1">
+                      <button type="button" aria-pressed={!hidden.has(l)} onClick={() => toggle(l)}
+                        title={hidden.has(l) ? 'Click to show' : active.length <= 1 ? 'At least one library must stay shown' : 'Click to hide'}
+                        className="flex-1 rounded-full border border-line bg-surface px-3 py-1 text-left text-[13px] font-medium aria-[pressed=false]:bg-transparent aria-[pressed=false]:text-muted aria-[pressed=false]:line-through lg:rounded-lg">
+                        <Swatch color={colorOf(l)} />{labelOf(model, l)}
+                      </button>
+                      <button type="button" aria-pressed={isPinned} disabled={full} onClick={() => togglePin(l)}
+                        aria-label={`Pin ${l}`} title={isPinned ? 'Unpin' : full ? `Unpin one first (up to ${MAX_PINS})` : 'Pin to give it a colour'}
+                        className="rounded-lg border border-line px-2 text-[12px] text-muted hover:text-ink disabled:opacity-30 aria-pressed:border-transparent aria-pressed:text-white"
+                        style={isPinned ? { background: colorOf(l) } : undefined}>
+                        {isPinned ? '●' : '○'}
+                      </button>
+                    </div>)
+                })}
                 {commercial.length > 0 && (
                   <button type="button" onClick={toggleCommercial} title={`Show or hide all commercial libraries: ${commercial.join(', ')}`}
                     className="rounded px-1.5 py-1 text-left text-[12.5px] text-link hover:underline">
                     Commercial: <b>{commercialShown === 0 ? 'hidden' : commercialShown === commercial.length ? 'shown' : `${commercialShown}/${commercial.length} shown`}</b>
                   </button>)}
+                {pinned.length > 0 && (
+                  <button type="button" onClick={() => setSearch({ pin: '' })} className="rounded px-1.5 py-1 text-left text-[12.5px] text-link hover:underline">Unpin all</button>)}
                 {hidden.size > 0 && (
                   <button type="button" onClick={() => setSearch({ hide: '' })} className="rounded px-1.5 py-1 text-left text-[12.5px] text-link hover:underline">Show all</button>)}
               </div>

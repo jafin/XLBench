@@ -13,7 +13,7 @@ export function Swatch({ color }: { color: string }) {
 
 /** Small multiples: one panel per operation, bars sorted best to worst, each on its own scale. */
 export function BarPanels() {
-  const { model, search, active } = useApp()
+  const { model, search, active, colorOf } = useApp()
   const tip = useTip()
   const m = search.measure
   const [hover, setHover] = useState<string | null>(null)   // "op|lib": every other row dims, as on the current page
@@ -54,7 +54,7 @@ export function BarPanels() {
                       <span className="tabular-nums text-ink2">{fmtVal(m, v)}{delta >= 0.05 && <span className="ml-1 text-muted">({delta >= 100 ? fmtX(v / best) : `+${delta >= 10 ? Math.round(delta) : delta.toFixed(1)}%`})</span>}</span>
                     </div>
                     <div className="relative h-3 rounded bg-track">
-                      <div className="absolute inset-y-0 left-0 min-w-[3px] rounded transition-[width] duration-500" style={{ width: `${pct}%`, background: model.colors[c.lib] }} />
+                      <div className="absolute inset-y-0 left-0 min-w-[3px] rounded transition-[width] duration-500" style={{ width: `${pct}%`, background: colorOf(c.lib) }} />
                       {err != null && <span className="absolute top-1/2 h-[7px] -translate-y-1/2 border-x-[1.5px] border-muted opacity-60"
                         style={{ left: `${Math.max(((v - err) / max) * 100, 0)}%`, width: `${Math.min(((v + err) / max) * 100, 100) - Math.max(((v - err) / max) * 100, 0)}%` }} />}
                     </div>
@@ -63,7 +63,7 @@ export function BarPanels() {
               })}
               {missing.map((l) => (
                 <div key={l} className={dim(`${op.key}|${l}`)} {...rowProps(`${op.key}|${l}`, () => (
-                  <><TipHead swatch={model.colors[l]}>{labelOf(model, l)}</TipHead><TipSub>{op.title}{op.tag ? ` · ${op.tag}` : ''}</TipSub>
+                  <><TipHead swatch={colorOf(l)}>{labelOf(model, l)}</TipHead><TipSub>{op.title}{op.tag ? ` · ${op.tag}` : ''}</TipSub>
                     <div className="text-ink2">{cells[l]?.dnf ? 'Did not finish within the time limit.' : 'No result: this library cannot perform this benchmark.'}</div></>))}>
                   <div className="mb-1 flex justify-between text-xs"><span className="font-medium text-ink2">{labelOf(model, l)}</span><span className="text-[10.5px] font-bold tracking-wider text-muted">{cells[l]?.dnf ? DNF : 'BENCHMARK INCOMPLETE'}</span></div>
                   <div className="hatch h-3 rounded" />
@@ -79,7 +79,7 @@ export function BarPanels() {
 
 /** Cells shaded on a log scale per operation. Uses color-mix() instead of the old JS colour maths. */
 export function HeatTable() {
-  const { model, active } = useApp()
+  const { model, active, colorOf } = useApp()
   return (
     <div className="overflow-x-auto rounded-2xl border border-line bg-surface p-4">
       <table className="w-full min-w-[560px] border-separate border-spacing-[3px] text-[13px]">
@@ -102,7 +102,7 @@ export function HeatTable() {
               <tr><td colSpan={5} className="pb-1 pt-4 text-[11.5px] font-semibold uppercase tracking-wider text-muted"><b className="text-ink2">{op.tag}</b> · {op.title}</td></tr>
               {rows.map((c) => (
                 <tr key={c.lib}>
-                  <td className="px-1 font-medium"><Swatch color={model.colors[c.lib]!} />{labelOf(model, c.lib)}</td>
+                  <td className="px-1 font-medium"><Swatch color={colorOf(c.lib)} />{labelOf(model, c.lib)}</td>
                   {cell(c.time, tMin, tMax, fmtMs(c.time!))}
                   <td className="px-1 text-right text-xs text-muted">{fmtX(c.time! / tMin)}</td>
                   {cell(c.mem, mMin, mMax, isNum(c.mem) ? fmtMB(c.mem) : '—')}
@@ -111,7 +111,7 @@ export function HeatTable() {
               ))}
               {stopped.map((c) => (
                 <tr key={c.lib}>
-                  <td className="px-1 font-medium"><Swatch color={model.colors[c.lib]!} />{labelOf(model, c.lib)}</td>
+                  <td className="px-1 font-medium"><Swatch color={colorOf(c.lib)} />{labelOf(model, c.lib)}</td>
                   <td className="px-3 py-2 text-right font-semibold text-muted">{DNF}</td>
                   <td className="px-1 text-right text-muted">—</td>
                   <td className="px-3 text-right text-muted">—</td>
@@ -160,9 +160,10 @@ export function DataTable() {
 
 /** What the current page's tooltip showed: mean, error (99.9% CI), standard deviation and allocation. */
 function CellTip({ model, cell, op }: { model: import('./model').Model; cell: Cell; op: Op }) {
+  const { colorOf } = useApp()
   return (
     <>
-      <TipHead swatch={model.colors[cell.lib]}>{labelOf(model, cell.lib)}</TipHead>
+      <TipHead swatch={colorOf(cell.lib)}>{labelOf(model, cell.lib)}</TipHead>
       <TipSub>{op.title}{op.tag ? ` · ${op.tag}` : ''}</TipSub>
       <TipLine k="Mean time">{isNum(cell.time) ? `${cell.time.toLocaleString(undefined, { maximumFractionDigits: 0 })} ms` : cell.dnf ? DNF : '—'}</TipLine>
       {isNum(cell.err) && <TipLine k="± Error (99.9% CI)">{cell.err.toLocaleString(undefined, { maximumFractionDigits: 0 })} ms</TipLine>}
