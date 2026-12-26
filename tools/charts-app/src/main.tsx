@@ -3,11 +3,11 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  Link, Outlet, RouterProvider, createHashHistory, createRootRoute, createRoute, createRouter, useNavigate, useRouterState,
+  Link, Outlet, RouterProvider, createHashHistory, createRootRoute, createRoute, createRouter, useNavigate,
 } from '@tanstack/react-router'
 import './index.css'
 import payload from './generated/results.json'
-import { AppCtx, type Search } from './ctx'
+import { AppCtx, useApp, type Search } from './ctx'
 import { SNAP_MARK, buildModel, isNum, labelOf, type Measure, type Model, type Payload } from './model'
 import { BarPanels, DataTable, Swatch } from './views'
 import { Heatmap } from './heatmap'
@@ -41,7 +41,6 @@ function Shell() {
   const raw = rootRoute.useSearch()
   const search: Search = { measure: raw.measure ?? 'time', hide: raw.hide ?? '', a: raw.a ?? '', b: raw.b ?? '' }
   const navigate = useNavigate()
-  const onCharts = useRouterState({ select: (s) => s.location.pathname === '/' })
   const [dark, setDark] = useState(prefersDark)
   useEffect(() => { document.documentElement.dataset['theme'] = dark ? 'dark' : 'light' }, [dark])
 
@@ -82,7 +81,6 @@ function Shell() {
       className="rounded-[7px] px-3.5 py-1.5 text-[13px] font-medium text-ink2 aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm">{text}</button>)
   const nav = 'rounded-lg border border-line bg-surface px-3 py-1.5 text-[13px] font-medium text-ink2 hover:text-ink [&.active]:text-ink [&.active]:border-baseline'
   const snapshots = Object.entries(model.snaps)
-  const hasErr = model.cells.some((c) => isNum(c.err))
 
   return (
     <AppCtx.Provider value={{ model, search, active, colorOf, setSearch }}>
@@ -108,12 +106,7 @@ function Shell() {
               <Link to="/table" search={(p) => p} className={nav}>Table</Link>
             </div>
           </header>
-          {onCharts && (
-            <p className="mb-5 mt-3.5 text-[12.5px] text-muted">
-              Bars are sorted best → worst within each operation, each panel on its own scale. {hasErr && <>The faint whisker marks the benchmark <b className="text-ink2">error</b> (99.9% CI). </>}
-              Hover any bar for detail. Click a library in the list to hide or show it; every chart rescales to the libraries still shown.
-            </p>)}
-          <div className="mt-3 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6">
+          <div className="mt-5 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6">
             <aside className="mb-4 lg:mb-0">
               <div className="flex flex-wrap items-center gap-1.5 lg:sticky lg:top-16 lg:flex-col lg:items-stretch" role="group" aria-label="Libraries shown">
                 <span className="text-[12.5px] text-muted" title="Ordered by overall speed, fastest first">Libraries:</span>
@@ -166,6 +159,18 @@ function TopBar({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () => v
   )
 }
 
+/** How to read the bar panels, shown just above them. */
+function BarNote() {
+  const { model } = useApp()
+  const hasErr = model.cells.some((c) => isNum(c.err))
+  return (
+    <p className="mb-3 text-[12.5px] text-muted">
+      Bars are sorted best → worst within each operation, each panel on its own scale. {hasErr && <>The faint whisker marks the benchmark <b className="text-ink2">error</b> (99.9% CI). </>}
+      Hover any bar for detail. Click a library in the list to hide or show it; every chart rescales to the libraries still shown.
+    </p>
+  )
+}
+
 /** The note under the bar panels, which differs by measure. */
 function Footnote() {
   const measure = rootRoute.useSearch({ select: (s) => s.measure ?? 'time' })
@@ -179,7 +184,7 @@ function Footnote() {
 }
 
 const rootRoute = createRootRoute({ component: Shell, validateSearch: parseSearch })
-const chartsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => (<><TradeOff /><BarPanels /><Footnote /><DotPlot /><HeadToHead /></>) })
+const chartsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => (<><TradeOff /><BarNote /><BarPanels /><Footnote /><DotPlot /><HeadToHead /></>) })
 const heatRoute = createRoute({ getParentRoute: () => rootRoute, path: '/heat', component: Heatmap })
 const tableRoute = createRoute({ getParentRoute: () => rootRoute, path: '/table', component: DataTable })
 
