@@ -141,7 +141,7 @@ namespace XLBench
             }
         }
 
-        /// <summary>Output name; anything other than <c>results</c> (CI) is a non-authoritative publish.</summary>
+        /// <summary>Output name; anything other than <c>results</c> is a non-authoritative publish.</summary>
         private static string Basename =>
             Environment.GetEnvironmentVariable("XLBENCH_RESULTS_BASENAME") ?? "results";
 
@@ -182,17 +182,15 @@ namespace XLBench
                 return;
             }
 
-            // A configurable output name + optional CI banner let a noisy CI run publish to a
-            // separate results-ci.md without clobbering the authoritative results.md or the
-            // interactive-chart data.
+            // A non-authoritative run (such as the CI smoke run) publishes under its own name so it
+            // never clobbers results.md or the interactive-chart data.
             var basename = Basename;
-            var ciBanner = Environment.GetEnvironmentVariable("XLBENCH_CI_BANNER");
 
             // YAML front matter ensures Jekyll processes this page through the theme layout.
             var frontMatter =
-                $"""
+                """
                 ---
-                title: XLBench Results{(string.IsNullOrEmpty(ciBanner) ? "" : " (CI)")}
+                title: XLBench Results
                 ---
                 """;
 
@@ -248,19 +246,13 @@ namespace XLBench
                 writer.WriteLine(frontMatter);
                 writer.Write(styleBlock);
                 writer.Write(header);
-                if (!string.IsNullOrEmpty(ciBanner))
-                {
-                    writer.WriteLine($"> {ciBanner}");
-                    writer.WriteLine();
-                }
-                writer.WriteLine("📈 **[Interactive charts](charts.html)** (GitHub Pages). Static charts and the full tables follow.");
+                writer.WriteLine("📈 **[Interactive charts](charts.html)** (GitHub Pages). The full tables follow.");
                 writer.WriteLine();
                 writer.WriteLine("Each results table (one per test method) is heat-mapped independently on the Pages site (🟩 best → 🟥 worst).");
                 writer.WriteLine();
                 writer.Write(BuildDnfNotice(scenarios));
                 writer.Write(BuildSnapshotNotice(scenarios, SnapshotRecorder.HostOf(summaryList)));
                 writer.Write(BuildVersionsTable());
-                writer.Write(BuildMermaidSection(scenarios));
                 writer.WriteLine("## Detailed results");
                 writer.WriteLine();
                 foreach (var report in reports)
@@ -271,12 +263,6 @@ namespace XLBench
                     writer.Write(BuildSplitTables(File.ReadAllText(report)));
                     writer.WriteLine();
                 }
-
-                // GitHub Pages' Jekyll theme has no mermaid.js, so the ```mermaid fences
-                // render as plain code. Load mermaid client-side and render them. (On
-                // github.com the fences render natively, so this script is simply ignored.)
-                writer.WriteLine();
-                writer.Write(MermaidRenderScript);
 
                 // Heat-map the numeric results-table cells per scenario (client-side, Pages only).
                 writer.WriteLine();
@@ -290,29 +276,6 @@ namespace XLBench
 
             Console.WriteLine($"[XLBench] Published {Path.GetFileName(outFile)} ({reports.Count} report(s), {scenarios.Count} scenario(s)) to {docsDir}");
         }
-
-        // Client-side mermaid loader for the GitHub Pages site. Converts Jekyll's rendered
-        // ```mermaid code blocks into <pre class="mermaid"> and renders them.
-        private const string MermaidRenderScript =
-            """
-            <script type="module">
-              import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-              const blocks = document.querySelectorAll('.language-mermaid');
-              blocks.forEach(el => {
-                const code = el.querySelector('code') || el;
-                const pre = document.createElement('pre');
-                pre.className = 'mermaid';
-                pre.textContent = code.textContent;
-                el.replaceWith(pre);
-              });
-              if (blocks.length) {
-                const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-                mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
-                await mermaid.run({ querySelector: 'pre.mermaid' });
-              }
-            </script>
-
-            """;
 
         // Heat-maps the numeric metric columns (Mean, Gen0/1/2, Allocated) of every results
         // table. Each table is a single test method, so colouring per-table is inherently
@@ -804,60 +767,9 @@ namespace XLBench
                 ? v : double.MaxValue;
         }
 
-        // ---- Mermaid (static, renders in the GitHub file view) -----------------------
-
-        private static string BuildMermaidSection(IReadOnlyList<Scenario> scenarios)
-        {
-            if (scenarios.Count == 0) return string.Empty;
-
-            var sb = new StringBuilder();
-            sb.AppendLine("## Comparison charts").AppendLine();
-            sb.AppendLine("_Lower is better. Charts render in the GitHub file view; the Pages site has interactive versions._").AppendLine();
-
-            foreach (var s in scenarios)
-            {
-                AppendMermaidBar(sb, $"{s.Label} — time (ms)", "Time (ms)",
-                    s.ByLibrary.Select(b => (ChartLabel(b), b.TimeMs)));
-
-                var stopped = s.ByLibrary.Where(b => b.Dnf).Select(ChartLabel).ToList();
-                if (stopped.Count > 0)
-                    sb.AppendLine($"_{s.Label}. Did not finish (DNF): {string.Join(", ", stopped)}._").AppendLine();
-
-                var withAlloc = s.ByLibrary.Where(b => b.AllocMb.HasValue)
-                    .OrderBy(b => b.AllocMb).Select(b => (ChartLabel(b), b.AllocMb)).ToList();
-                if (withAlloc.Count > 0)
-                    AppendMermaidBar(sb, $"{s.Label} — allocated (MB)", "Allocated (MB)", withAlloc);
-            }
-            return sb.ToString();
-        }
-
-        /// <summary>Chart axis label, marked when the value came from a snapshot rather than this run.</summary>
+        /// <summary>Library label, marked when the value came from a snapshot rather than this run.</summary>
         private static string ChartLabel(Series s) =>
             s.SnapshotOf is null ? s.Library : $"{s.Library} {SnapshotMarker}";
-
-        private static void AppendMermaidBar(StringBuilder sb, string title, string yAxis,
-            IEnumerable<(string Library, double? Value)> data)
-        {
-            var points = data.Where(d => d.Value.HasValue).ToList();
-            if (points.Count == 0) return;
-
-            var labels = string.Join(", ", points.Select(p => $"\"{p.Library}\""));
-            var values = string.Join(", ", points.Select(p =>
-                Math.Round(p.Value!.Value, 2).ToString(CultureInfo.InvariantCulture)));
-
-            sb.AppendLine("```mermaid");
-            sb.AppendLine("---");
-            sb.AppendLine("config:");
-            sb.AppendLine("  xyChart:");
-            sb.AppendLine("    showDataLabel: true");
-            sb.AppendLine("---");
-            sb.AppendLine("xychart-beta");
-            sb.AppendLine($"    title \"{title}\"");
-            sb.AppendLine($"    x-axis [{labels}]");
-            sb.AppendLine($"    y-axis \"{yAxis}\"");
-            sb.AppendLine($"    bar [{values}]");
-            sb.AppendLine("```").AppendLine();
-        }
 
         // ---- JSON data for the interactive Chart.js page -----------------------------
 

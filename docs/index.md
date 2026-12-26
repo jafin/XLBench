@@ -15,8 +15,7 @@ libraries, run on **.NET 10** with
 [BenchmarkDotNet](https://benchmarkdotnet.org/).
 
 ## 📈 [Interactive charts →](charts.html)
-## 📊 [Latest results (tables + static charts) →](results.md)
-## 🤖 [CI results (indicative) →](results-ci.md)
+## 📊 [Latest results (tables) →](results.md)
 
 ## Libraries under test
 

@@ -31,7 +31,7 @@ Done when the Release build has 0 errors and every package is either bumped or r
 
 ## 3. Update the version tables
 
-The version tables in `README.md` and `docs/index.md` (both under "Libraries under test") are maintained by hand. Set each row to the version now in `XLBench.csproj` (IronXL: `XLBench.IronXL.csproj`). The other `docs/` files are generated: `results.md` and `results-data.js` by the run, `charts.html` by the `docs-charts` workflow after merge, and `results-ci.md` by CI. Leave them to their generators.
+The version tables in `README.md` and `docs/index.md` (both under "Libraries under test") are maintained by hand. Set each row to the version now in `XLBench.csproj` (IronXL: `XLBench.IronXL.csproj`). The other `docs/` files are generated: `results.md` and `results-data.js` by the run, and `charts.html` by the `docs-charts` workflow after merge. Leave them to their generators.
 
 Done when every library row in both tables matches the csproj.
 
