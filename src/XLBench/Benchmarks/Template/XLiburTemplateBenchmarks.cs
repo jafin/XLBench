@@ -7,8 +7,10 @@ namespace XLBench.Benchmarks.Template;
 /// <summary>
 /// XLibur fill-template-and-save: full scenario support.
 ///
-/// The API is ClosedXML-shaped, so this mirrors <see cref="ClosedXmlTemplateBenchmarks"/> line
-/// for line — <c>Range(name)</c> for the named cells, <c>IXLTable.Resize</c> for the table.
+/// The API is ClosedXML-shaped, so this mirrors <see cref="ClosedXmlTemplateBenchmarks"/> —
+/// <c>Range(name)</c> for the named cells, <c>IXLTable.Resize</c> for the table. The rows' values are
+/// written with <c>IXLWorksheet.SetCellValue</c>, which ClosedXML does not have: it sets a value
+/// without creating a cell object.
 /// </summary>
 public class XLiburTemplateBenchmarks
 {
@@ -51,11 +53,11 @@ public class XLiburTemplateBenchmarks
         {
             var r = TemplateData.FirstDataRow + i;
             var line = rows[i];
-            ws.Cell(r, TemplateData.DateCol).Value = line.Date;
-            ws.Cell(r, TemplateData.ProductCol).Value = line.Product;
-            ws.Cell(r, TemplateData.CategoryCol).Value = line.Category;
-            ws.Cell(r, TemplateData.QuantityCol).Value = line.Quantity;
-            ws.Cell(r, TemplateData.UnitPriceCol).Value = line.UnitPrice;
+            ws.SetCellValue(r, TemplateData.DateCol, line.Date);
+            ws.SetCellValue(r, TemplateData.ProductCol, line.Product);
+            ws.SetCellValue(r, TemplateData.CategoryCol, line.Category);
+            ws.SetCellValue(r, TemplateData.QuantityCol, line.Quantity);
+            ws.SetCellValue(r, TemplateData.UnitPriceCol, line.UnitPrice);
             ws.Cell(r, TemplateData.AmountCol).FormulaA1 = TemplateData.AmountFormula(r);
         }
 

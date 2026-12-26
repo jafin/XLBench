@@ -7,9 +7,10 @@ namespace XLBench.Benchmarks.Calc;
 /// <summary>
 /// XLibur change-prices-and-recalculate: full scenario support.
 ///
-/// The API is ClosedXML-shaped, so this mirrors <see cref="ClosedXmlCalcBenchmarks"/> line for
-/// line, and <c>RecalculateAllFormulas()</c> drives XLibur's own calculation engine. With the calls
-/// identical, the difference between the two rows in the results table is the engine.
+/// The API is ClosedXML-shaped, so this mirrors <see cref="ClosedXmlCalcBenchmarks"/>, and
+/// <c>RecalculateAllFormulas()</c> drives XLibur's own calculation engine. The prices are written with
+/// <c>IXLWorksheet.SetCellValue</c>, which ClosedXML does not have: it sets a value without creating a
+/// cell object.
 /// </summary>
 public class XLiburCalcBenchmarks
 {
@@ -44,7 +45,7 @@ public class XLiburCalcBenchmarks
         var products = wb.Worksheet(CalcData.ProductsSheet);
 
         for (var i = 0; i < CalcData.ProductCount; i++)
-            products.Cell(CalcData.FirstDataRow + i, CalcData.UnitPriceCol).Value = CalcData.NewPrice(i);
+            products.SetCellValue(CalcData.FirstDataRow + i, CalcData.UnitPriceCol, CalcData.NewPrice(i));
 
         wb.RecalculateAllFormulas();
 

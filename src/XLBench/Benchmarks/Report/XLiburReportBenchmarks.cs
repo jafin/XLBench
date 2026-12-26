@@ -8,7 +8,8 @@ namespace XLBench.Benchmarks.Report;
 /// XLibur stock report: data + conditional formatting + line chart — full scenario support.
 ///
 /// The cell/conditional-format API is ClosedXML-shaped, so that half mirrors
-/// <see cref="ClosedXmlReportBenchmarks"/> exactly. Unlike ClosedXML, XLibur exposes charts
+/// <see cref="ClosedXmlReportBenchmarks"/>, except that a cell which needs only a value is written
+/// with <c>IXLWorksheet.SetCellValue</c>. Unlike ClosedXML, XLibur exposes charts
 /// publicly via <c>IXLWorksheet.Charts</c>, with series bound to sheet-qualified A1 references.
 ///
 /// <para>Legends are opt-in here: a chart XLibur creates has none until <c>Legend.Visible</c> is
@@ -47,17 +48,17 @@ public class XLiburReportBenchmarks
 
     private static void WriteData(IXLWorksheet ws)
     {
-        ws.Cell(ReportLayout.HeaderRow, ReportLayout.WeekNoCol).Value = "Week";
-        ws.Cell(ReportLayout.HeaderRow, ReportLayout.WeekEndingCol).Value = ReportLayout.WeekEndingHeader;
+        ws.SetCellValue(ReportLayout.HeaderRow, ReportLayout.WeekNoCol, "Week");
+        ws.SetCellValue(ReportLayout.HeaderRow, ReportLayout.WeekEndingCol, ReportLayout.WeekEndingHeader);
         for (var s = 0; s < StockData.SymbolCount; s++)
-            ws.Cell(ReportLayout.HeaderRow, ReportLayout.FirstPriceCol + s).Value = StockData.Symbols[s];
+            ws.SetCellValue(ReportLayout.HeaderRow, ReportLayout.FirstPriceCol + s, StockData.Symbols[s]);
 
         ws.Row(ReportLayout.HeaderRow).Style.Font.Bold = true;
 
         for (var w = 0; w < StockData.WeekCount; w++)
         {
             var row = ReportLayout.FirstDataRow + w;
-            ws.Cell(row, ReportLayout.WeekNoCol).Value = w + 1;
+            ws.SetCellValue(row, ReportLayout.WeekNoCol, w + 1);
 
             var dateCell = ws.Cell(row, ReportLayout.WeekEndingCol);
             dateCell.Value = StockData.WeekEndings[w];

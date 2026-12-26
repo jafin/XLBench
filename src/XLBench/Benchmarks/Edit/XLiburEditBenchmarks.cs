@@ -8,10 +8,10 @@ namespace XLBench.Benchmarks.Edit;
 /// XLibur edit-and-recalculate: full scenario support.
 ///
 /// The row and cell API is ClosedXML-shaped, so this mirrors
-/// <see cref="ClosedXmlEditBenchmarks"/> line for line — the same <c>IXLRows.Delete()</c> takes
-/// the whole deletion set, and <c>RecalculateAllFormulas()</c> drives a real calculation engine.
-/// That makes the two rows in the results table a fairly direct comparison of two implementations
-/// of the same design.
+/// <see cref="ClosedXmlEditBenchmarks"/> — the same <c>IXLRows.Delete()</c> takes the whole
+/// deletion set, and <c>RecalculateAllFormulas()</c> drives a real calculation engine. Column A is
+/// written with <c>IXLWorksheet.SetCellValue</c>, which ClosedXML does not have: it sets a value
+/// without creating a cell object.
 ///
 /// The implementations differ underneath: from 0.300.0 XLibur collapses the set into one
 /// row-deletion map and re-points every formula against it in a single pass, where ClosedXML
@@ -53,7 +53,7 @@ public class XLiburEditBenchmarks
         ws.Rows(EditData.RowsToDeleteSpec).Delete();
 
         for (var row = EditData.FirstDataRow; row <= EditData.LastRowAfterEdit; row++)
-            ws.Cell(row, 1).Value = EditData.ColumnAValue;
+            ws.SetCellValue(row, 1, EditData.ColumnAValue);
 
         wb.RecalculateAllFormulas();
 

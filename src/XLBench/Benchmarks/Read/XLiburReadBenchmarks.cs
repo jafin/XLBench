@@ -9,7 +9,8 @@ namespace XLBench.Benchmarks.Read;
 /// <summary>
 /// <see cref="OpenAndReadAll"/> reads through XLibur's forward-only <c>XLStreamingReader</c> (new in 0.952), which
 /// reads each cell's value as <c>XLWorkbook</c> loads it without building the cell model. The other two tests
-/// edit the workbook, so they load an <c>XLWorkbook</c>.
+/// edit the workbook, so they load an <c>XLWorkbook</c>. <see cref="OpenRecalculateAndSave"/> writes its inputs
+/// with <c>IXLWorksheet.SetCellValue</c>, which sets a value without creating a cell object.
 /// </summary>
 public class XLiburReadBenchmarks
 {
@@ -76,7 +77,7 @@ public class XLiburReadBenchmarks
 
         for (var row = 1; row <= TestData.ReadRowCount; row++)
             for (var column = TestData.ReadFirstInputColumn; column <= TestData.ReadLastInputColumn; column++)
-                ws.Cell(row, column).Value = TestData.RecalcInput(row, column);
+                ws.SetCellValue(row, column, TestData.RecalcInput(row, column));
 
         wb.RecalculateAllFormulas();
         wb.SaveAs(output);
