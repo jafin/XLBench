@@ -38,7 +38,8 @@ closed source — those go to their product pages.
 
 XLibur OpenXML is XLibur's fork of the OpenXML SDK. It runs the OpenXML SDK's benchmarks unchanged, so the two differ only in the package underneath.
 
-EPPlus, IronXL and Telerik are commercial. EPPlus is free only for non-commercial use. IronXL needs a
+EPPlus, NPOI, IronXL and Telerik are commercial. EPPlus is free only for non-commercial use. NPOI's
+source is Apache-2.0, but its NuGet binaries carry a maintenance fee for revenue-generating users. IronXL needs a
 licence key to run at all and is otherwise replayed from a committed snapshot (marked ⧗); Telerik runs
 unlicensed but watermarks every workbook it writes, so it is excluded from keyless runs rather than
 measured. See the [README](https://github.com/jafin/XLBench#libraries-under-test).

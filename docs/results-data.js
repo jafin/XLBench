@@ -15,6 +15,7 @@ window.XLBENCH_DATA = {
   },
   "commercial": [
     "EPPlus",
+    "NPOI",
     "Telerik",
     "IronXL"
   ],
