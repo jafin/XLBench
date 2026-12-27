@@ -5,6 +5,47 @@ Significant performance swings between published full-fidelity runs. A swing is 
 as caused by a version bump only when it is larger than the drift seen in libraries whose version
 did not change in the same run.
 
+## 2026-12-27 — Bump XLibur to 0.961.1-rc.31
+
+Re-measured with `run-benchmarks.ps1 -FullFidelity -Library XLibur,OpenXML,OfficeIMO`. OpenXML SDK and
+OfficeIMO did not change version; they are the drift controls.
+
+**Versions:** XLibur.Bundle 0.961.1-rc.12 → 0.961.1-rc.31 (pre-release). The XLibur OpenXML fork stays
+at 3.5.102. Held back: none.
+**Not measured:** ClosedXML 0.105.1, EPPlus 8.7.4, NPOI 2.8.2, MiniExcel 2.0.1, Sylvan 0.5.8,
+Telerik 2026.4.1214 and XLibur OpenXML 3.5.102, carried over from snapshots with the same versions.
+IronXL is replayed from the 2026.8.1 snapshot (no licence key).
+**Environment:** unchanged (same host, Windows 10.0.26300.10253, .NET 10.0.16, SDK 10.0.405), but the
+host ran slower than in the 2026-12-26 publish: see below.
+
+### Significant swings
+
+| Benchmark | Library | Version | Time | Allocated |
+| --- | --- | --- | --- | --- |
+| OpenRecalculateAndSave | XLibur | 0.961.1-rc.12 → rc.31 | 572.97 → 565.64 ms (−1.3%) | 295.62 → 127.19 MB (−57%) |
+| OpenAmendPropertiesAndSave | XLibur | 0.961.1-rc.12 → rc.31 | 0.31 → 0.15 ms (−52%) | 0.61 → 0.37 MB (−39%) |
+| FillTemplateAndSave | XLibur | 0.961.1-rc.12 → rc.31 | 9.30 → 9.17 ms (−1.4%) | 4.59 → 3.31 MB (−28%) |
+| ChangePricesAndRecalculate | XLibur | 0.961.1-rc.12 → rc.31 | 24.71 → 20.56 ms (−17%) | 9.40 → 7.21 MB (−23%) |
+| WriteFormulaColumnAndSave | XLibur | 0.961.1-rc.12 → rc.31 | 60.07 → 57.54 ms (−4.2%) | 24.84 → 19.32 MB (−22%) |
+| CreateStockReport | XLibur | 0.961.1-rc.12 → rc.31 | 4.44 → 3.25 ms (−27%) | 1.85 → 1.54 MB (−17%) |
+| InsertColumnsAndRecalculate | XLibur | 0.961.1-rc.12 → rc.31 | 5.24 → 5.52 ms (+5.3%) | 2.32 → 2.01 MB (−13%) |
+| EditAndRecalculate | XLibur | 0.961.1-rc.12 → rc.31 | 4.64 → 4.97 ms (+7.1%) | 2.20 → 1.94 MB (−12%) |
+| WriteInsertRowAndSave | XLibur | 0.961.1-rc.12 → rc.31 | 30.34 → 22.18 ms (−27%) | 10.21 → 10.40 MB (+1.9%) |
+| WriteReadBackAndSave | XLibur | 0.961.1-rc.12 → rc.31 | 33.82 → 27.98 ms (−17%) | 14.76 → 14.96 MB (+1.4%) |
+
+The unchanged controls ran slower than in the 2026-12-26 publish: OpenXML SDK +11% to +28% and
+OfficeIMO +15% to +58% in time, with identical allocation. A second run agreed with the first to
+within about 5%, so this is a steady host state, not a disturbance. Against the 2026-12-25 publish the
+same controls are mostly within ±10%, so the 2026-12-26 run was the fast outlier. Allocation does not
+drift, so every allocation cut above is credited to rc.31. The time cuts in the table run against
+drift of +13% to +31% in the same scenarios, so they are credited too.
+
+XLibur's streaming-writer benchmarks lean slower than both controls, with no change in allocation:
+CreateAndSave +45% (controls +28%, +30%), WriteFormulaInlineAndSave +50% (+12%, +35%) and
+WriteStyledAndSave +41% (+11%, +35%). They are not in the table because the drift on this host is too
+wide to confirm them; re-check them on the next run. OpenAndReadAll (+24%) and the remaining rows are
+within the drift.
+
 ## 2026-12-26 — Bump XLibur to 0.961.1-rc.12
 
 Re-measured with `run-benchmarks.ps1 -FullFidelity -Library XLibur,OpenXML,OfficeIMO`. OpenXML SDK and
