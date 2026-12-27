@@ -27,7 +27,7 @@ libraries, run on **.NET 10** with
 | [NPOI](https://github.com/nissl-lab/npoi) | [`NPOI`](https://www.nuget.org/packages/NPOI) | 2.8.2 |
 | [MiniExcel](https://github.com/mini-software/MiniExcel) | [`MiniExcel`](https://www.nuget.org/packages/MiniExcel) | 2.0.1 |
 | [Sylvan](https://github.com/MarkPflug/Sylvan.Data.Excel) | [`Sylvan.Data.Excel`](https://www.nuget.org/packages/Sylvan.Data.Excel) | 0.5.8 |
-| [XLibur](https://github.com/XLibur/XLibur) | [`XLibur.Bundle`](https://www.nuget.org/packages/XLibur.Bundle) | 0.961.1-rc.35 |
+| [XLibur](https://github.com/XLibur/XLibur) | [`XLibur.Bundle`](https://www.nuget.org/packages/XLibur.Bundle) | 0.961.1-rc.39 |
 | [XLibur OpenXML](https://github.com/XLibur/Open-XML-SDK) | [`XLibur.DocumentFormat.OpenXml`](https://www.nuget.org/packages/XLibur.DocumentFormat.OpenXml) | 3.5.102 |
 | [OfficeIMO](https://github.com/EvotecIT/OfficeIMO) | [`OfficeIMO.Excel`](https://www.nuget.org/packages/OfficeIMO.Excel) | 4.0.1 |
 | [IronXL](https://ironsoftware.com/csharp/excel/) | [`IronXL.Excel`](https://www.nuget.org/packages/IronXL.Excel) | 2026.12.1 |
@@ -38,7 +38,8 @@ closed source — those go to their product pages.
 
 XLibur OpenXML is XLibur's fork of the OpenXML SDK. It runs the OpenXML SDK's benchmarks unchanged, so the two differ only in the package underneath.
 
-EPPlus, IronXL and Telerik are commercial. EPPlus is free only for non-commercial use. IronXL needs a
+EPPlus, NPOI, IronXL and Telerik are commercial. EPPlus is free only for non-commercial use. NPOI's
+source is Apache-2.0, but its NuGet binaries carry a maintenance fee for revenue-generating users. IronXL needs a
 licence key to run at all and is otherwise replayed from a committed snapshot (marked ⧗); Telerik runs
 unlicensed but watermarks every workbook it writes, so it is excluded from keyless runs rather than
 measured. See the [README](https://github.com/jafin/XLBench#libraries-under-test).

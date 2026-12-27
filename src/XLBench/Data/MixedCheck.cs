@@ -70,6 +70,11 @@ public static class MixedCheck
         ExpectRow(library, ws, MixedData.InsertAtRow, MixedData.InsertedName, MixedData.InsertedAmount, MixedData.InsertedDate);
         ExpectRow(library, ws, MixedData.InsertAtRow + 1, TestData.Strings[0], TestData.Numbers[0], TestData.Dates[0]);
 
+        var sum = ws.Cell(MixedData.TotalRow + 1, 2).FormulaA1;
+        var expectedSum = $"SUM(B{MixedData.FirstDataRow + 1}:B{MixedData.LastDataRow + 1})";
+        if (sum != expectedSum)
+            Fail(library, $"B{MixedData.TotalRow + 1} holds formula \"{sum}\", expected \"{expectedSum}\"");
+
         var total = ws.Cell(MixedData.TotalRow + 1, 1).GetString();
         if (total != "Total")
             Fail(library, $"A{MixedData.TotalRow + 1} is \"{total}\", expected the total row to move down one row");

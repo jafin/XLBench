@@ -5,6 +5,50 @@ Significant performance swings between published full-fidelity runs. A swing is 
 as caused by a version bump only when it is larger than the drift seen in libraries whose version
 did not change in the same run.
 
+## 2026-12-27 — Bump XLibur to 0.961.1-rc.39
+
+Re-measured with `run-benchmarks.ps1 -FullFidelity -Library XLibur,"XLibur OpenXML",OpenXML`.
+OpenXML SDK did not change version; it is the drift control. XLibur OpenXML did not change version
+either. It was re-measured for the three Mixed tests it gained in this release.
+
+**Versions:** XLibur.Bundle 0.961.1-rc.35 → 0.961.1-rc.39 (pre-release). The XLibur OpenXML fork stays
+at 3.5.102. Held back: none.
+**Not measured:** ClosedXML 0.105.1, EPPlus 8.7.4, NPOI 2.8.2, MiniExcel 2.0.1, Sylvan 0.5.8,
+OfficeIMO 4.0.1 and Telerik 2026.4.1214, carried over from snapshots with the same versions. IronXL is
+replayed from the 2026.8.1 snapshot (no licence key).
+**Environment:** unchanged (same host, Windows 10.0.26300.10253, .NET SDK 10.0.405).
+
+**Host drift.** The control ran 11–19% faster than at the last publish in seven scenarios, with
+identical allocations and no change to the OS, SDK or runtime. The host was in a faster state for
+this run. The rows carried over from snapshots were measured in the slower state, so this run's
+libraries (XLibur, XLibur OpenXML, OpenXML SDK) look up to about 19% faster next to them than a run
+of the whole suite would show. A full-suite run is the fix. These results were published from the
+partial run by choice.
+
+**New tests.** The OpenXML SDK and XLibur OpenXML now run `WriteFormulaColumnAndSave`,
+`WriteReadBackAndSave` and `WriteInsertRowAndSave` on the SDK's DOM. They have no earlier result to
+compare against.
+
+### Significant swings
+
+Only swings larger than the control's drift (18.9%) in time, or 10% or more in allocation, are listed.
+
+| Benchmark | Library | Version | Time | Allocated |
+| --- | --- | --- | --- | --- |
+| CreateAndSave | XLibur | 0.961.1-rc.35 → rc.39 | 30.03 → 18.38 ms (−39%) | 13.01 → 3.41 MB (−74%) |
+| WriteStyledAndSave | XLibur | 0.961.1-rc.35 → rc.39 | 33.20 → 21.87 ms (−34%) | 13.02 → 3.49 MB (−73%) |
+| WriteFormulaInlineAndSave | XLibur | 0.961.1-rc.35 → rc.39 | 38.57 → 25.84 ms (−33%) | 15.22 → 5.92 MB (−61%) |
+| ChangePricesAndRecalculate | XLibur | 0.961.1-rc.35 → rc.39 | 23.27 → 16.68 ms (−28%) | 4.70 → 4.70 MB (0%) |
+| EditAndRecalculate | XLibur | 0.961.1-rc.35 → rc.39 | 5.70 → 4.20 ms (−26%) | 1.92 → 1.79 MB (−7%) |
+| InsertColumnsAndRecalculate | XLibur | 0.961.1-rc.35 → rc.39 | 5.35 → 3.98 ms (−26%) | 1.99 → 1.40 MB (−30%) |
+| WriteFormulaColumnAndSave | XLibur | 0.961.1-rc.35 → rc.39 | 30.25 → 23.65 ms (−22%) | 19.32 → 19.32 MB (0%) |
+
+The largest drift in the control was −18.9% (OpenXML SDK `CreateAndSave`, 184.77 → 149.85 ms). The
+time swings above include up to that much drift, so the part caused by the bump is smaller. The
+allocation drops do not depend on host speed. XLibur swings within the drift, so not attributed to the
+bump: OpenAndReadAll −15%, OpenRecalculateAndSave −11%, FillTemplateAndSave −14%,
+WriteReadBackAndSave −15% and WriteInsertRowAndSave −19%.
+
 ## 2026-12-27 — Bump XLibur to 0.961.1-rc.35
 
 Re-measured with `run-benchmarks.ps1 -FullFidelity -Library XLibur,OpenXML`. OpenXML SDK did not
