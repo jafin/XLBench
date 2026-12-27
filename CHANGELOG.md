@@ -5,6 +5,36 @@ Significant performance swings between published full-fidelity runs. A swing is 
 as caused by a version bump only when it is larger than the drift seen in libraries whose version
 did not change in the same run.
 
+## 2026-12-27 — Bump XLibur to 0.961.1-rc.35
+
+Re-measured with `run-benchmarks.ps1 -FullFidelity -Library XLibur,OpenXML`. OpenXML SDK did not
+change version; it is the drift control.
+
+**Versions:** XLibur.Bundle 0.961.1-rc.31 → 0.961.1-rc.35 (pre-release). The XLibur OpenXML fork stays
+at 3.5.102. Held back: none.
+**Not measured:** ClosedXML 0.105.1, EPPlus 8.7.4, NPOI 2.8.2, MiniExcel 2.0.1, Sylvan 0.5.8,
+OfficeIMO 4.0.1, Telerik 2026.4.1214 and XLibur OpenXML 3.5.102, carried over from snapshots with the
+same versions. IronXL is replayed from the 2026.8.1 snapshot (no licence key).
+**Environment:** unchanged (same host, Windows 10.0.26300.10253, .NET SDK 10.0.405).
+
+### Significant swings
+
+| Benchmark | Library | Version | Time | Allocated |
+| --- | --- | --- | --- | --- |
+| WriteFormulaColumnAndSave | XLibur | 0.961.1-rc.31 → rc.35 | 57.54 → 30.25 ms (−47%) | 19.32 → 19.32 MB (0%) |
+| WriteStyledAndSave | XLibur | 0.961.1-rc.31 → rc.35 | 61.14 → 33.20 ms (−46%) | 13.02 → 13.02 MB (0%) |
+| OpenRecalculateAndSave | XLibur | 0.961.1-rc.31 → rc.35 | 565.64 → 476.83 ms (−16%) | 127.19 → 124.55 MB (−2%) |
+| ChangePricesAndRecalculate | XLibur | 0.961.1-rc.31 → rc.35 | 20.56 → 23.27 ms (+13%)¹ | 7.21 → 4.70 MB (−35%) |
+| EditAndRecalculate | XLibur | 0.961.1-rc.31 → rc.35 | 4.97 → 5.70 ms (+15%)¹ | 1.94 → 1.92 MB (−1%) |
+
+¹ Low confidence: the new row's Error is 10.3% (ChangePricesAndRecalculate) and 6.0%
+(EditAndRecalculate) of its Mean. The ChangePricesAndRecalculate allocation drop is attributable;
+the time rise may be noise.
+
+The largest drift in the unchanged OpenXML SDK control was −9.8% (OpenAndReadAll), with +6.5% on
+WriteStyledAndSave. No XLibur swing fell within that band and was flagged. The two write-path
+speedups are about five times the drift and have Error under 3.5%.
+
 ## 2026-12-27 — Bump XLibur to 0.961.1-rc.31
 
 Re-measured with `run-benchmarks.ps1 -FullFidelity -Library XLibur,OpenXML,OfficeIMO`. OpenXML SDK and
