@@ -29,7 +29,7 @@ libraries, run on **.NET 10** with
 | [Sylvan](https://github.com/MarkPflug/Sylvan.Data.Excel) | [`Sylvan.Data.Excel`](https://www.nuget.org/packages/Sylvan.Data.Excel) | 0.5.8 |
 | [XLibur](https://github.com/XLibur/XLibur) | [`XLibur.Bundle`](https://www.nuget.org/packages/XLibur.Bundle) | 0.961.1-rc.39 |
 | [XLibur OpenXML](https://github.com/XLibur/Open-XML-SDK) | [`XLibur.DocumentFormat.OpenXml`](https://www.nuget.org/packages/XLibur.DocumentFormat.OpenXml) | 3.5.102 |
-| [OfficeIMO](https://github.com/EvotecIT/OfficeIMO) | [`OfficeIMO.Excel`](https://www.nuget.org/packages/OfficeIMO.Excel) | 4.0.1 |
+| [OfficeIMO](https://github.com/EvotecIT/OfficeIMO) | [`OfficeIMO.Excel`](https://www.nuget.org/packages/OfficeIMO.Excel) | 4.1.0 |
 | [NanoXLSX](https://github.com/rabanti-github/NanoXLSX) | [`NanoXLSX`](https://www.nuget.org/packages/NanoXLSX) | 3.2.2 |
 | [IronXL](https://ironsoftware.com/csharp/excel/) | [`IronXL.Excel`](https://www.nuget.org/packages/IronXL.Excel) | 2026.12.1 |
 | [Telerik](https://www.telerik.com/document-processing-libraries) | [`Telerik.Documents.Spreadsheet`](https://www.nuget.org/packages/Telerik.Documents.Spreadsheet) | 2026.4.1214 |

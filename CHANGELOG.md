@@ -5,6 +5,42 @@ Significant performance swings between published full-fidelity runs. A swing is 
 as caused by a version bump only when it is larger than the drift seen in libraries whose version
 did not change in the same run.
 
+## 2027-01-02 — Add NanoXLSX 3.2.2, bump OfficeIMO to 4.1.0
+
+Measured with `run-benchmarks.ps1 -FullFidelity -Library NanoXLSX,OfficeIMO,OpenXML -SlowThresholdMs 0
+-TimeLimitMinutes 15`. OpenXML SDK did not change version; it is the drift control.
+
+**Versions:** NanoXLSX 3.2.2 (new), OfficeIMO.Excel 4.0.1 → 4.1.0. Held back: none.
+**Not measured:** ClosedXML 0.105.1, EPPlus 8.7.4, NPOI 2.8.2, MiniExcel 2.0.1, Sylvan 0.5.8,
+XLibur 0.961.1-rc.39, XLibur OpenXML 3.5.102 and Telerik 2026.4.1214, carried over from snapshots with
+the same versions. IronXL is replayed from the 2026.8.1 snapshot (no licence key).
+**Environment:** unchanged (same host, OS build, .NET SDK and runtime).
+
+**Host drift.** The control ran 6–134% slower than at the last publish, with no change in allocation
+above 0.1%. The host was in a much slower state for this run. NanoXLSX, OfficeIMO and the OpenXML SDK
+therefore look slower next to the carried-over rows than they are, and their time rankings against
+those libraries are not reliable. A full-suite run is the fix.
+
+**New library.** NanoXLSX runs the read, properties, multi-sheet, write and Mixed benchmarks. It has no
+earlier result to compare against.
+
+### Significant swings
+
+No OfficeIMO time swing (−15% to +75%) is attributable to the bump, because the control moved by more.
+Allocation does not depend on host speed. OfficeIMO allocates less in every write benchmark:
+
+| Benchmark | Library | Version | Allocated |
+| --- | --- | --- | --- |
+| CreateAndSave | OfficeIMO | 4.0.1 → 4.1.0 | 9.29 → 4.58 MB (−51%) |
+| WriteInsertRowAndSave | OfficeIMO | 4.0.1 → 4.1.0 | 11.54 → 6.84 MB (−41%) |
+| WriteStyledAndSave | OfficeIMO | 4.0.1 → 4.1.0 | 11.65 → 7.07 MB (−39%) |
+| WriteFormulaInlineAndSave | OfficeIMO | 4.0.1 → 4.1.0 | 14.53 → 10.34 MB (−29%) |
+| WriteReadBackAndSave | OfficeIMO | 4.0.1 → 4.1.0 | 18.04 → 13.34 MB (−26%) |
+| WriteFormulaColumnAndSave | OfficeIMO | 4.0.1 → 4.1.0 | 18.35 → 14.15 MB (−23%) |
+
+Three rows have an Error above 5% of their Mean: OpenXML SDK `CreateStockReport` (6.6%) and
+`OpenRecalculateAndSave` (5.4%), and OfficeIMO `FillTemplateAndSave` (6.4%).
+
 ## 2026-12-27 — Bump XLibur to 0.961.1-rc.39
 
 Re-measured with `run-benchmarks.ps1 -FullFidelity -Library XLibur,"XLibur OpenXML",OpenXML`.
