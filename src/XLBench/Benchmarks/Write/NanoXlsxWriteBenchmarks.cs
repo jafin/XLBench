@@ -11,7 +11,8 @@ namespace XLBench.Benchmarks.Write;
 /// </summary>
 /// <remarks>
 /// <c>WorkbookTheme = null</c> leaves the theme part out. NanoXLSX 3.2.2 writes its default theme
-/// with 8-digit <c>srgbClr</c> values, where the schema allows 6, and ClosedXML cannot open the file.
+/// with 8-digit <c>srgbClr</c> values, where the schema allows 6, and ClosedXML cannot open the file
+/// (https://github.com/rabanti-github/NanoXLSX/issues/91).
 /// </remarks>
 public class NanoXlsxWriteBenchmarks
 {
