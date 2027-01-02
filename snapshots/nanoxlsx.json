@@ -1,0 +1,122 @@
+{
+  "library": "NanoXLSX",
+  "methods": {
+    "WriteFormulaColumnAndSave": {
+      "version": "3.2.2",
+      "capturedUtc": "2027-01-02T11:54:32.0780598Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 866.3198901098901,
+      "allocMb": 429.4215774536133,
+      "errorMs": 28.902708870195756,
+      "stdDevMs": 81.04630029570482,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0       | Gen1       | Gen2      | Allocated |",
+      "tableRow": "| NanoXLSX    | NanoXlsxMixedBenchmarks     | WriteFormulaColumnAndSave   |   866.3199 ms |  28.9027 ms |  81.0463 ms |   850.2846 ms | 24000.0000 | 18000.0000 | 4000.0000 | 429.42 MB |"
+    },
+    "OpenAmendPropertiesAndSave": {
+      "version": "3.2.2",
+      "capturedUtc": "2027-01-02T11:54:32.0780598Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 52.82263996138996,
+      "allocMb": 17.700178146362305,
+      "errorMs": 1.0491556564604896,
+      "stdDevMs": 2.6321266008658526,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0       | Gen1       | Gen2      | Allocated |",
+      "tableRow": "| NanoXLSX    | NanoXlsxReadBenchmarks      | OpenAmendPropertiesAndSave  |    52.8226 ms |   1.0492 ms |   2.6321 ms |    52.8210 ms |   857.1429 |   285.7143 |         - |   17.7 MB |"
+    },
+    "OpenAndReadAllSheets": {
+      "version": "3.2.2",
+      "capturedUtc": "2027-01-02T11:54:32.0780598Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 5443.858761616161,
+      "allocMb": 258.0419921875,
+      "errorMs": 150.44530687594334,
+      "stdDevMs": 441.2300740685797,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0       | Gen1       | Gen2      | Allocated |",
+      "tableRow": "| NanoXLSX    | NanoXlsxSheetsBenchmarks    | OpenAndReadAllSheets        | 5,443.8588 ms | 150.4453 ms | 441.2301 ms | 5,425.4738 ms | 16000.0000 |  5000.0000 | 1000.0000 | 258.04 MB |"
+    },
+    "CreateAndSave": {
+      "version": "3.2.2",
+      "capturedUtc": "2027-01-02T11:54:32.0780598Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 654.6357933333334,
+      "allocMb": 330.3679656982422,
+      "errorMs": 9.956538459779967,
+      "stdDevMs": 9.313352257029893,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0       | Gen1       | Gen2      | Allocated |",
+      "tableRow": "| NanoXLSX    | NanoXlsxWriteBenchmarks     | CreateAndSave               |   654.6358 ms |   9.9565 ms |   9.3134 ms |   656.1125 ms | 21000.0000 | 16000.0000 | 5000.0000 | 330.37 MB |"
+    },
+    "WriteFormulaInlineAndSave": {
+      "version": "3.2.2",
+      "capturedUtc": "2027-01-02T11:54:32.0780598Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 1001.149728,
+      "allocMb": 428.6589889526367,
+      "errorMs": 30.117558489776144,
+      "stdDevMs": 88.80230717553108,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0       | Gen1       | Gen2      | Allocated |",
+      "tableRow": "| NanoXLSX    | NanoXlsxMixedBenchmarks     | WriteFormulaInlineAndSave   | 1,001.1497 ms |  30.1176 ms |  88.8023 ms | 1,001.1539 ms | 24000.0000 | 20000.0000 | 4000.0000 | 428.66 MB |"
+    },
+    "OpenAndReadAll": {
+      "version": "3.2.2",
+      "capturedUtc": "2027-01-02T11:54:32.0780598Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 2675.991941,
+      "allocMb": 916.9039154052734,
+      "errorMs": 107.78194707228792,
+      "stdDevMs": 317.79752582332526,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0       | Gen1       | Gen2      | Allocated |",
+      "tableRow": "| NanoXLSX    | NanoXlsxReadBenchmarks      | OpenAndReadAll              | 2,675.9919 ms | 107.7819 ms | 317.7975 ms | 2,692.5004 ms | 57000.0000 | 17000.0000 | 3000.0000 |  916.9 MB |"
+    },
+    "WriteStyledAndSave": {
+      "version": "3.2.2",
+      "capturedUtc": "2027-01-02T11:54:32.0780598Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 2625.398672,
+      "allocMb": 585.0654373168945,
+      "errorMs": 90.77785524960082,
+      "stdDevMs": 267.6605737927751,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0       | Gen1       | Gen2      | Allocated |",
+      "tableRow": "| NanoXLSX    | NanoXlsxMixedBenchmarks     | WriteStyledAndSave          | 2,625.3987 ms |  90.7779 ms | 267.6606 ms | 2,654.4135 ms | 35000.0000 | 19000.0000 | 3000.0000 | 585.07 MB |"
+    },
+    "WriteInsertRowAndSave": {
+      "version": "3.2.2",
+      "capturedUtc": "2027-01-02T11:54:32.0780598Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 1222.0866828282828,
+      "allocMb": 346.69073486328125,
+      "errorMs": 38.55281765934687,
+      "stdDevMs": 113.068748667667,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0       | Gen1       | Gen2      | Allocated |",
+      "tableRow": "| NanoXLSX    | NanoXlsxMixedBenchmarks     | WriteInsertRowAndSave       | 1,222.0867 ms |  38.5528 ms | 113.0687 ms | 1,215.6245 ms | 21000.0000 | 16000.0000 | 4000.0000 | 346.69 MB |"
+    },
+    "WriteReadBackAndSave": {
+      "version": "3.2.2",
+      "capturedUtc": "2027-01-02T11:54:32.0780598Z",
+      "host": "Windows 11 (10.0.26300.10253), AMD Ryzen 9 5950X 16-Core Processor",
+      "runtime": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+      "job": "DefaultJob",
+      "timeMs": 1241.009007,
+      "allocMb": 330.3690185546875,
+      "errorMs": 44.30953704517344,
+      "stdDevMs": 130.64767918776647,
+      "tableHeader": "| Library     | Type                        | Method                      | Mean          | Error       | StdDev      | Median        | Gen0       | Gen1       | Gen2      | Allocated |",
+      "tableRow": "| NanoXLSX    | NanoXlsxMixedBenchmarks     | WriteReadBackAndSave        | 1,241.0090 ms |  44.3095 ms | 130.6477 ms | 1,238.3926 ms | 20000.0000 | 15000.0000 | 4000.0000 | 330.37 MB |"
+    }
+  }
+}

@@ -7,7 +7,7 @@ logo: /xlbench-logo.png
 
 <p>
 Independent performance and memory benchmarks comparing
-ClosedXML, EPPlus, OpenXML SDK, NPOI, MiniExcel, Sylvan, XLibur, XLibur OpenXML, OfficeIMO, IronXL and Telerik.
+ClosedXML, EPPlus, OpenXML SDK, NPOI, MiniExcel, Sylvan, XLibur, XLibur OpenXML, OfficeIMO, NanoXLSX, IronXL and Telerik.
 </p>
 
 Independent read/write **performance and memory** benchmarks comparing popular .NET Excel
@@ -29,7 +29,8 @@ libraries, run on **.NET 10** with
 | [Sylvan](https://github.com/MarkPflug/Sylvan.Data.Excel) | [`Sylvan.Data.Excel`](https://www.nuget.org/packages/Sylvan.Data.Excel) | 0.5.8 |
 | [XLibur](https://github.com/XLibur/XLibur) | [`XLibur.Bundle`](https://www.nuget.org/packages/XLibur.Bundle) | 0.961.1-rc.39 |
 | [XLibur OpenXML](https://github.com/XLibur/Open-XML-SDK) | [`XLibur.DocumentFormat.OpenXml`](https://www.nuget.org/packages/XLibur.DocumentFormat.OpenXml) | 3.5.102 |
-| [OfficeIMO](https://github.com/EvotecIT/OfficeIMO) | [`OfficeIMO.Excel`](https://www.nuget.org/packages/OfficeIMO.Excel) | 4.0.1 |
+| [OfficeIMO](https://github.com/EvotecIT/OfficeIMO) | [`OfficeIMO.Excel`](https://www.nuget.org/packages/OfficeIMO.Excel) | 4.1.0 |
+| [NanoXLSX](https://github.com/rabanti-github/NanoXLSX) | [`NanoXLSX`](https://www.nuget.org/packages/NanoXLSX) | 3.2.2 |
 | [IronXL](https://ironsoftware.com/csharp/excel/) | [`IronXL.Excel`](https://www.nuget.org/packages/IronXL.Excel) | 2026.12.1 |
 | [Telerik](https://www.telerik.com/document-processing-libraries) | [`Telerik.Documents.Spreadsheet`](https://www.nuget.org/packages/Telerik.Documents.Spreadsheet) | 2026.4.1214 |
 
@@ -97,6 +98,7 @@ less work, so read its timing against this table.
 | Sylvan | ❌ | ❌ | ❌ | ❌ (not benchmarked) |
 | XLibur | ✅ | ✅ | ✅ | ✅ |
 | OfficeIMO | ✅ | ✅ | ✅ | ✅ |
+| NanoXLSX | ✅ | ❌ | ❌ | ❌ (not benchmarked) |
 | IronXL | ✅ | ⚠️ font colour only | ✅ | ✅ |
 | Telerik | ✅ | ✅ | ✅ | ✅ |
 
@@ -112,6 +114,7 @@ less work, so read its timing against this table.
 | Sylvan | ❌ | ❌ | ❌ (not benchmarked) |
 | XLibur | ✅ | ✅ `IXLRow.Delete()` | ✅ |
 | OfficeIMO | ✅ | ✅ `DeleteRows()`, once per row | ✅ lightweight engine |
+| NanoXLSX | ✅ | ❌ | ❌ (not benchmarked) |
 | IronXL | ✅ | ✅ `RemoveRow()` | ✅ |
 | Telerik | ✅ | ✅ `RowSelection.Remove()` | ✅ |
 
@@ -127,6 +130,7 @@ less work, so read its timing against this table.
 | Sylvan | ❌ | ❌ | ❌ (not benchmarked) |
 | XLibur | ✅ | ✅ `IXLColumn.InsertColumnsBefore()` | ✅ |
 | OfficeIMO | ✅ | ✅ `InsertColumns(first, count)` | ✅ lightweight engine |
+| NanoXLSX | ✅ | ⚠️ no reference fixup | ❌ (not benchmarked) |
 | IronXL | ✅ | ✅ `InsertColumns(index, count)` | ✅ |
 | Telerik | ✅ | ✅ `ColumnSelection.Insert()` | ✅ |
 
@@ -145,6 +149,7 @@ All 500 row totals in every saved artifact are checked against the source CSV on
 | Sylvan | ❌ | ❌ | ❌ (not benchmarked — no engine) |
 | XLibur | ✅ | ✅ | ✅ |
 | OfficeIMO | ✅ | ✅ | ✅ |
+| NanoXLSX | ❌ | ❌ | ❌ (not benchmarked — no engine) |
 | IronXL | ? | ? | not yet verified |
 | Telerik | ❌ no `IFERROR` | ❌ | ❌ (not benchmarked) |
 
@@ -162,6 +167,7 @@ The data is the same in every saved file; what differs is how much of the templa
 | Sylvan | ❌ | ❌ (not benchmarked) |
 | XLibur | ✅ | ✅ all |
 | OfficeIMO | ✅ | ✅ all |
+| NanoXLSX | ❌ | ❌ (not benchmarked — drops unsupported content on load) |
 | IronXL | ⚠️ no table resize | not yet run |
 | Telerik | ❌ table dropped | ❌ structured refs become text |
 
@@ -186,6 +192,8 @@ The data is the same in every saved file; what differs is how much of the templa
   edit and insert scenarios too. Sylvan is the same shape: a `DbDataReader`/`DbDataWriter` pair
   with no formulas, styling or editing, so it only runs read-all and write, and its write total
   is pre-computed too. All other differences are noted inline in the source.
+- NanoXLSX has no calculation engine, charts or conditional formatting, and does not update formula
+  references, so it runs only the read, properties, write and mixed benchmarks.
 - Sylvan reads a formula cell as the result saved in the file. It has no calculation engine, so
   a formula with no saved result reads as `Null`, and the formula text itself is not available.
   See the [README](https://github.com/jafin/XLBench#sylvan-1).

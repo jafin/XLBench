@@ -18,7 +18,8 @@ Independent **performance and memory benchmarks** for .NET Excel libraries.
 | [Sylvan](https://github.com/MarkPflug/Sylvan.Data.Excel)                               | [`Sylvan.Data.Excel`](https://www.nuget.org/packages/Sylvan.Data.Excel)                                                                                                                                              | 0.5.8      | [MIT](https://licenses.nuget.org/MIT)                                                                  |
 | [XLibur](https://github.com/XLibur/XLibur)                                             | [`XLibur.Bundle`](https://www.nuget.org/packages/XLibur.Bundle)                                                                                                                                                      | 0.961.1-rc.39 | [MIT](https://licenses.nuget.org/MIT)                                                                  |
 | [XLibur OpenXML](https://github.com/XLibur/Open-XML-SDK) | [`XLibur.DocumentFormat.OpenXml`](https://www.nuget.org/packages/XLibur.DocumentFormat.OpenXml) | 3.5.102 | [MIT](https://licenses.nuget.org/MIT) |
-| [OfficeIMO](https://github.com/EvotecIT/OfficeIMO)                                     | [`OfficeIMO.Excel`](https://www.nuget.org/packages/OfficeIMO.Excel)                                                                                                                                                  | 4.0.1      | [MIT](https://licenses.nuget.org/MIT)                                                                  |
+| [OfficeIMO](https://github.com/EvotecIT/OfficeIMO)                                     | [`OfficeIMO.Excel`](https://www.nuget.org/packages/OfficeIMO.Excel)                                                                                                                                                  | 4.1.0      | [MIT](https://licenses.nuget.org/MIT)                                                                  |
+| [NanoXLSX](https://github.com/rabanti-github/NanoXLSX)                                 | [`NanoXLSX`](https://www.nuget.org/packages/NanoXLSX)                                                                                                                                                                | 3.2.2      | [MIT](https://licenses.nuget.org/MIT)                                                                  |
 | [IronXL](https://ironsoftware.com/csharp/excel/)                                       | [`IronXL.Excel`](https://www.nuget.org/packages/IronXL.Excel)                                                                                                                                                        | 2026.12.1  | [Proprietary EULA](https://ironsoftware.com/csharp/excel/licensing/)                                   |
 | [Telerik](https://www.telerik.com/document-processing-libraries) (RadSpreadProcessing) | [`Telerik.Documents.Spreadsheet`](https://www.nuget.org/packages/Telerik.Documents.Spreadsheet) + [`.FormatProviders.OpenXml`](https://www.nuget.org/packages/Telerik.Documents.Spreadsheet.FormatProviders.OpenXml) | 2026.4.1214 | [Proprietary EULA](https://www.telerik.com/purchase/license-agreement/document-processing-libraries) ᶜ |
 
@@ -74,13 +75,14 @@ Each library uses its normal API:
 * ClosedXML: `CellsUsed()`
 * XLibur: `XLStreamingReader`, row by row
 * OfficeIMO: `ExcelSheet.EnumerateCells()`
+* NanoXLSX: `Worksheet.CellValues`, and `Formula.CachedValue` for formula cells
 * EPPlus: `Cells`
 * NPOI: row enumeration
 * OpenXML SDK/MiniExcel/Sylvan: streaming
 
 Random `Cell(row, col)` access is avoided where it is not the library's normal usage pattern.
 
-OfficeIMO's result measures a streaming read, not an editable workbook. `ExcelDocument.Load` keeps the package unopened, and `EnumerateCells()` streams the values from a read-only snapshot of the worksheet XML. Its editable cell model is never built. Compare it with MiniExcel, Sylvan, the OpenXML SDK and XLibur, whose `XLStreamingReader` also reads values without building its cell model. ClosedXML, EPPlus, NPOI and Telerik load every cell into an editable model before the read. Once an OfficeIMO workbook is edited, enumeration reads the edited cells instead. A ShortRun probe of OfficeIMO 3.6.2 on 2026-12-19 measured one `SetValue` followed by `EnumerateCells()` at about 1.45 s and 549 MB, against about 210 ms and 51 MB for this benchmark. The same applies to `OpenAndReadAllSheets`.
+OfficeIMO's result measures a streaming read, not an editable workbook. `ExcelDocument.Load` keeps the package unopened, and `EnumerateCells()` streams the values from a read-only snapshot of the worksheet XML. Its editable cell model is never built. Compare it with MiniExcel, Sylvan, the OpenXML SDK and XLibur, whose `XLStreamingReader` also reads values without building its cell model. ClosedXML, EPPlus, NPOI, NanoXLSX and Telerik load every cell into an editable model before the read. Once an OfficeIMO workbook is edited, enumeration reads the edited cells instead. A ShortRun probe of OfficeIMO 3.6.2 on 2026-12-19 measured one `SetValue` followed by `EnumerateCells()` at about 1.45 s and 549 MB, against about 210 ms and 51 MB for this benchmark. The same applies to `OpenAndReadAllSheets`.
 
 #### `OpenRecalculateAndSave`
 
@@ -108,7 +110,7 @@ Each library recalculates its own way:
 | IronXL | `WorkBook.EvaluateAll()` |
 | OpenXML SDK | None. The benchmark adds up the five cells it wrote and stores the sum |
 
-MiniExcel and Sylvan do not take part in this test, because they cannot edit an existing workbook.
+MiniExcel and Sylvan do not take part in this test, because they cannot edit an existing workbook. NanoXLSX can, but it has no calculation engine and no public way to store a formula's result.
 
 #### `OpenAndReadAllSheets`
 
@@ -131,6 +133,7 @@ Each library uses its normal API for listing sheets:
 * EPPlus: `Workbook.Worksheets` and `Cells`
 * NPOI: the workbook's sheet enumerator, then rows
 * OfficeIMO: `Sheets` and `EnumerateCells()`
+* NanoXLSX: `Worksheets` and `CellValues`
 * Telerik: `Worksheets`, then the used range by index
 * OpenXML SDK: every worksheet part, streamed
 * MiniExcel: `GetSheetNames()`, then one `Query` per sheet
@@ -157,7 +160,7 @@ Libraries with a streaming writer use it, because each row is written once, in o
 * XLibur: `XLStreamingWorkbook`. Before XLibur 0.952 its in-memory save was faster on this sheet (48 ms against 63 ms), so that was measured instead; 0.952 made the streaming writer the faster of the two.
 * MiniExcel and Sylvan: their row writers, which are the only way they write
 
-ClosedXML, EPPlus, OfficeIMO, IronXL and Telerik build the whole sheet in their workbook model and then save it. Telerik sells a separate streaming package, RadSpreadStreamProcessing, which this suite does not reference.
+ClosedXML, EPPlus, OfficeIMO, NanoXLSX, IronXL and Telerik build the whole sheet in their workbook model and then save it. Telerik sells a separate streaming package, RadSpreadStreamProcessing, which this suite does not reference.
 
 ### Report
 
@@ -320,7 +323,7 @@ The chart plots the summary block, not the table. A chart over the table stores 
 
 It also counts schema errors beyond the template's own.
 
-MiniExcel and Sylvan do not take part. MiniExcel fills templates through `{{placeholder}}` tags, which needs a different template. Sylvan cannot edit an existing workbook.
+MiniExcel and Sylvan do not take part. MiniExcel fills templates through `{{placeholder}}` tags, which needs a different template. Sylvan cannot edit an existing workbook. NanoXLSX drops what its model does not hold, such as the chart, when it loads a file.
 
 ### Mixed
 
@@ -338,7 +341,7 @@ Each benchmark writes the same 50,000 rows as `CreateAndSave`, with the same hea
 
 Compare each result with the same library's `CreateAndSave`. The difference is the cost of the extra step. Each step adds little work: 50,000 formulas, 150,000 reads, 30,000 styled cells or one row. A result far above `CreateAndSave` plus that work shows that the step changed how the library handles the rest of the sheet.
 
-ClosedXML, XLibur, OfficeIMO, NPOI, EPPlus and the OpenXML SDK run all five. The OpenXML SDK's `CreateAndSave` uses the forward-only `OpenXmlWriter`, which keeps no sheet in memory. `WriteFormulaInlineAndSave` and `WriteStyledAndSave` write each row once, in order, so they use the same writer. The other three go back to rows already written, which the writer cannot do. They build the sheet in the SDK's DOM instead, a `SheetData` of `Row` elements holding the same cells. As with NPOI and XLibur below, compare those three with each other and with the other libraries rather than with `CreateAndSave`.
+ClosedXML, XLibur, OfficeIMO, NanoXLSX, NPOI, EPPlus and the OpenXML SDK run all five. The OpenXML SDK's `CreateAndSave` uses the forward-only `OpenXmlWriter`, which keeps no sheet in memory. `WriteFormulaInlineAndSave` and `WriteStyledAndSave` write each row once, in order, so they use the same writer. The other three go back to rows already written, which the writer cannot do. They build the sheet in the SDK's DOM instead, a `SheetData` of `Row` elements holding the same cells. As with NPOI and XLibur below, compare those three with each other and with the other libraries rather than with `CreateAndSave`.
 
 The SDK's insert is lighter work than the other libraries' insert. `CreateAndSave` writes rows and cells without `r` attributes, so their position is their order in the file, and the DOM sheet does the same. The insert puts one `Row` element after the header, and nothing below it needs renumbering. A sheet saved by Excel carries `r` on every row and cell, and code that inserts into it must rewrite all of those. The SDK has no formula engine, so the benchmark rewrites the total row's `SUM` range itself. Every library must leave `SUM(B3:B50002)` there.
 
@@ -354,9 +357,12 @@ Each library uses its normal API:
 | ClosedXML | `FormulaA1` | `GetString()`, `GetDouble()`, `GetDateTime()` | `Range(row, 1, row, 3).Style.Font.Bold`, `.Style.Fill.BackgroundColor` | `Row(2).InsertRowsAbove(1)` |
 | XLibur | `FormulaA1` (second pass); `XLStreamingRow.Formula` (written with the row) | `GetString()`, `GetDouble()`, `GetDateTime()` | Shared streaming styles from `CreateStyle()` with `Font.Bold` and `Fill.BackgroundColor`, passed with each cell | `Row(2).InsertRowsAbove(1)` |
 | OfficeIMO | `Formula` | `GetValue<string>()`, `GetValue<double>()` | `Range(row, 1, row, 3).Bold = true`, `.FillColor(...)` | `InsertRows(2, 1)` |
+| NanoXLSX | `AddCellFormula` (second pass); `AddNextCellFormula` (written with the row) | `GetCell(column, row).Value`, cast to its type | Shared `Style` objects, passed with each cell | `InsertRow(0, 1)`, then the `SUM` range rewritten |
 | EPPlus | `Formula` | `GetValue<string>()`, `GetValue<double>()`, `GetValue<DateTime>()` | `Cells[row, 1, row, 3].Style.Font.Bold`, `.Style.Fill` (solid) | `InsertRow(2, 1)` |
 | OpenXML SDK | `CellFormula`: appended to each DOM `Row` (second pass); written with the row by `OpenXmlWriter` | `InlineString.Text`, `CellValue.Text` parsed with `double.Parse` and `DateTime.FromOADate` | A `StyleIndex` per cell into a stylesheet with each bold, fill and date combination | `SheetData.InsertAfter` after the header row, then the `SUM` range rewritten |
 | NPOI | `SetCellFormula` (the inline pattern on `SXSSFWorkbook`) | `StringCellValue`, `NumericCellValue`, `DateCellValue` | Shared `ICellStyle`s with a bold `IFont` and a solid `XSSFColor` fill, assigned per cell on `SXSSFWorkbook` | `ShiftRows(1, LastRowNum, 1)`, then `CreateRow(1)` |
+
+NanoXLSX's `InsertRow` moves cells but does not adjust formulas, so, as with the OpenXML SDK, the benchmark rewrites the total row's `SUM` range itself. It inserts below the given row, so the benchmark names the header row.
 
 OfficeIMO's README asks for a block of cells to be styled through its range, not cell by cell. ClosedXML, OfficeIMO and EPPlus therefore style each row's three cells through one range. NPOI has no range styling: a cell style is a workbook-level object meant to be shared, so the benchmark creates one style per bold, fill and date-format combination up front and assigns it to each cell. XLibur's streaming writer has no ranges either, so the benchmark creates one style per bold and fill combination and passes it with each of the row's three cells; the writer adds the date format to date cells itself.
 
@@ -385,6 +391,7 @@ Every benchmark uses `[MemoryDiagnoser]`, so results include allocations and Gen
 | Sylvan      |       ❌       |            ❌           |        ❌        |     ❌     | — not benchmarked |
 | XLibur      |       ✅       |            ✅           |        ✅        |     ✅     | ✅ schema-clean    |
 | OfficeIMO   |       ✅       |            ✅           |        ✅        |     ✅     | ✅ schema-clean    |
+| NanoXLSX    |       ✅       |           ❌            |        ❌        |     ❌     | — not benchmarked |
 | IronXL      |       ✅       |      ⚠️ font only      |        ✅        |     ✅     | ⚠️ 1 schema error |
 | Telerik     |       ✅       |            ✅           |        ✅        |     ✅     | ✅ schema-clean    |
 
@@ -448,6 +455,10 @@ However, the category column must be assigned separately or Telerik treats it as
 
 Telerik charts are sized using pixels rather than a second cell anchor, so the benchmark converts the shared chart size into an equivalent pixel size.
 
+### NanoXLSX
+
+NanoXLSX supports neither conditional formatting nor charts, so it is excluded from this scenario.
+
 ## Edit scenario — capability matrix
 
 | Library     | Open + edit |  Delete row + fix references |   Calculation engine   | Artifact valid?   |
@@ -460,6 +471,7 @@ Telerik charts are sized using pixels rather than a second cell anchor, so the b
 | Sylvan      |      ❌      |               ❌              |            ❌           | — not benchmarked |
 | XLibur      |      ✅      |     ✅ `IXLRows.Delete()`     |            ✅           | ✅                 |
 | OfficeIMO   |      ✅      |    ✅ `DeleteRows()` per row  |            ✅           | ✅                 |
+| NanoXLSX    |      ✅      |              ❌               |           ❌            | — not benchmarked |
 | IronXL      |      ✅      |        ✅ `RemoveRow()`       |            ✅           | ✅                 |
 | Telerik     |      ✅      |   ✅ `RowSelection.Remove()`  |            ✅           | ✅                 |
 
@@ -536,6 +548,10 @@ Sylvan can read formula cells, but only the results that were saved in the file:
 
 It cannot read back the totals of this scenario either, because the totals must be recalculated after the edit.
 
+### NanoXLSX
+
+NanoXLSX has an editable model, but no row delete, no reference updates and no calculation engine. The benchmark would have to do all the measured work itself, so NanoXLSX is excluded here and from the Insert scenario.
+
 ### Why only 500 rows?
 
 Row deletion is roughly quadratic for several libraries.
@@ -558,6 +574,7 @@ The row count is controlled by `EditData.MaxRows`.
 | Sylvan      |      ❌      |                  ❌                  |            ❌           | — not benchmarked |
 | XLibur      |      ✅      | ✅ `IXLColumn.InsertColumnsBefore()` |            ✅           |         ✅         |
 | OfficeIMO   |      ✅      |   ✅ `InsertColumns(first, count)`   |            ✅           |         ✅         |
+| NanoXLSX    |      ✅      |         ⚠️ no reference fix         |           ❌            | — not benchmarked |
 | IronXL      |      ✅      |   ✅ `InsertColumns(index, count)`   |            ✅           |         ✅         |
 | Telerik     |      ✅      |     ✅ `ColumnSelection.Insert()`    |            ✅           |         ✅         |
 
@@ -628,10 +645,11 @@ Sylvan.Data.Excel cannot edit an existing workbook either, so it is excluded.
 | Sylvan      |           ❌          |           ❌           | — not benchmarked   |
 | XLibur      |           ✅          |           ✅           |          ✅          |
 | OfficeIMO   |           ✅          |           ✅           |          ✅          |
+| NanoXLSX    |          ❌           |           ❌           | — not benchmarked   |
 | IronXL      |           ?          |           ?           |   not yet verified  |
 | Telerik     |    ❌ no `IFERROR`    |           ❌           | — not benchmarked   |
 
-### OpenXML SDK, MiniExcel and Sylvan
+### OpenXML SDK, MiniExcel, Sylvan and NanoXLSX
 
 None of these has a calculation engine. The Edit scenario calculates totals in the benchmark for the OpenXML SDK. Here that would measure C# arithmetic, not an engine, so these libraries are excluded.
 
@@ -661,6 +679,7 @@ As in the Insert scenario, the artifact is saved with `evaluateFormulae: true` s
 | Sylvan      |          —          |       —       |           —          |           —          |          —         | — not benchmarked   |
 | XLibur      |          ✅          |       ✅       |           ✅          |           ✅          |          ✅         |          0          |
 | OfficeIMO   |          ✅          |       ✅       |           ✅          |           ✅          |          ✅         |          0          |
+| NanoXLSX    |          —          |       —       |          —           |          —           |         —          | — not benchmarked   |
 | IronXL      | ⚠️ no table resize  |       ?       |           ?          |           ?          |          ?         |          ?          |
 | Telerik     |  ❌ table dropped    |       ✅       |           ✅          |    ❌ become text     |          ✅         |          1          |
 
@@ -932,6 +951,9 @@ If an output workbook is already open in Excel, saving is skipped with a warning
 * MiniExcel has no formula engine. Its write benchmark stores a pre-calculated total instead of a `SUM()` formula.
 * MiniExcel cannot edit an existing workbook, so it is excluded from Edit and Insert.
 * Sylvan's writer has no formula support, so, like MiniExcel, its write benchmark stores a pre-calculated total. The writer only accepts a `DbDataReader`, so the rows go through `Sylvan.Data`'s `AsDataReader()` adapter. Sylvan cannot style or edit a workbook, so it is excluded from Report, Edit and Insert.
+* NanoXLSX is always given a `ReaderOptions` when it loads a file. Without one, version 3.2.2 crashes on the empty number format that ClosedXML writes ([issue 90](https://github.com/rabanti-github/NanoXLSX/issues/90)).
+* NanoXLSX saves without a theme part (`WorkbookTheme = null`). Version 3.2.2 writes schema-invalid colours in its default theme, and ClosedXML cannot open the result ([issue 91](https://github.com/rabanti-github/NanoXLSX/issues/91)). Its default font also adds one schema error, which the benchmarks leave alone.
+* NanoXLSX's properties round trip loads the whole workbook and writes a new package, so content its model does not hold is lost.
 * Shared input workbooks are generated once with ClosedXML outside the measured code.
 * Telerik has no document `Category` property, so its metadata test only changes `Title`.
 * ClosedXML, XLibur, NPOI, IronXL, OfficeIMO and the OpenXML SDK keep the existing OPC core-properties location when changing metadata.
@@ -991,7 +1013,7 @@ Documentation corrections are also welcome. If a capability or API note is wrong
 
 # Re-run only some libraries (after a bump) and carry the rest over from snapshots/.
 # Include one unchanged library as a control. Names: ClosedXML, EPPlus, OpenXML, NPOI,
-# MiniExcel, Sylvan, XLibur, OfficeIMO, Telerik, IronXL.
+# MiniExcel, Sylvan, XLibur, OfficeIMO, NanoXLSX, Telerik, IronXL.
 ./scripts/run-benchmarks.ps1 -FullFidelity -Library XLibur,MiniExcel,OpenXML
 ./scripts/run-benchmarks.ps1 -Filter '*Read*' -Job short
 

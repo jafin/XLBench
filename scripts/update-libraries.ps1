@@ -69,6 +69,7 @@ $librariesUnderTest = @(
     'XLibur.DocumentFormat.OpenXml'
     'XLibur.DocumentFormat.OpenXml.Framework'
     'OfficeIMO.Excel'
+    'NanoXLSX'
     'IronXL.Excel'
     # Two packages, one library: the RadSpreadProcessing model and its .xlsx format provider.
     # They are versioned in lockstep and must be bumped together.
@@ -89,6 +90,7 @@ $libraryNames = @{
     'XLibur.DocumentFormat.OpenXml'                          = 'XLiburOpenXml'
     'XLibur.DocumentFormat.OpenXml.Framework'                = 'XLiburOpenXml'
     'OfficeIMO.Excel'                                        = 'OfficeIMO'
+    'NanoXLSX'                                               = 'NanoXLSX'
     'IronXL.Excel'                                           = 'IronXL'
     'Telerik.Documents.Spreadsheet'                          = 'Telerik'
     'Telerik.Documents.Spreadsheet.FormatProviders.OpenXml'  = 'Telerik'
