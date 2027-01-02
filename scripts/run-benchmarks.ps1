@@ -11,7 +11,7 @@
 .PARAMETER Library
     Re-run only these libraries, by name (case-insensitive): ClosedXML, EPPlus, OpenXML
     (also OpenXmlSdk or "OpenXML SDK"), NPOI, MiniExcel, Sylvan, XLibur, "XLibur OpenXML",
-    OfficeIMO, Telerik, IronXL. Every library not listed is carried over from its last measurement in snapshots/
+    OfficeIMO, NanoXLSX, Telerik, IronXL. Every library not listed is carried over from its last measurement in snapshots/
     and marked in the results, so a library bump does not need the full suite (about 2.5 hours at -FullFidelity).
 
     Include at least one library that did not change as a control: the main project needs a
@@ -125,6 +125,7 @@ $libraryPrefixes = [ordered]@{
     'sylvan'     = @{ Name = 'Sylvan';      Prefix = 'Sylvan' }
     'xlibur'     = @{ Name = 'XLibur';      Prefix = 'XLibur' }
     'officeimo'  = @{ Name = 'OfficeIMO';   Prefix = 'OfficeImo' }
+    'nanoxlsx'   = @{ Name = 'NanoXLSX';    Prefix = 'NanoXlsx' }
     'telerik'    = @{ Name = 'Telerik';     Prefix = 'Telerik' }
     'xliburopenxml' = @{ Name = 'XLibur OpenXML'; Prefix = 'XlOpenXml' }
     'ironxl'     = @{ Name = 'IronXL';      Prefix = 'IronXl' }

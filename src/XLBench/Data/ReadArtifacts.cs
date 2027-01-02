@@ -20,6 +20,7 @@ internal static class ReadArtifacts
         var epPlus = new EpPlusReadBenchmarks();
         var npoi = new NpoiReadBenchmarks();
         var officeImo = new OfficeImoReadBenchmarks();
+        var nanoXlsx = new NanoXlsxReadBenchmarks();
         var openXml = new OpenXmlReadBenchmarks();
         var xlOpenXml = new XlOpenXmlReadBenchmarks();
         var sylvan = new SylvanReadBenchmarks();
@@ -37,6 +38,7 @@ internal static class ReadArtifacts
             new("XLibur OpenXML", xlOpenXml.Setup, xlOpenXml.ColumnO, xlOpenXml.OpenAndReadAll, xlOpenXml.SetupRecalculate),
             new("Sylvan", sylvan.Setup, sylvan.ColumnO, sylvan.OpenAndReadAll, null),
             new("MiniExcel", miniExcel.Setup, miniExcel.ColumnO, miniExcel.OpenAndReadAll, null),
+            new("NanoXLSX", nanoXlsx.Setup, nanoXlsx.ColumnO, nanoXlsx.OpenAndReadAll, null),
             new("Telerik", telerik.Setup, telerik.ColumnO, telerik.OpenAndReadAll, telerik.SetupRecalculate),
         ];
 

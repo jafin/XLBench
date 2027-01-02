@@ -25,6 +25,7 @@ public static class LibraryVersions
         ("Sylvan", VersionOf(typeof(Sylvan.Data.Excel.ExcelDataReader))),
             ("XLibur", VersionOf(typeof(XLibur.Excel.XLWorkbook))),
             ("OfficeIMO", VersionOf(typeof(OfficeIMO.Excel.ExcelDocument))),
+            ("NanoXLSX", PackageVersionOf("NanoXLSX")),
             ("XLibur OpenXML", VersionOf(typeof(XLiburOpenXml::DocumentFormat.OpenXml.Packaging.SpreadsheetDocument))),
         ];
 
@@ -46,6 +47,13 @@ public static class LibraryVersions
 
     public static string For(string library) =>
         All.FirstOrDefault(x => x.Library == library).Version ?? string.Empty;
+
+    /// <summary>
+    /// The version the csproj references, for a package whose assemblies do not state their own.
+    /// </summary>
+    private static string PackageVersionOf(string package) =>
+        typeof(LibraryVersions).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .Single(a => a.Key == $"{package}.PackageVersion").Value!;
 
     private static string VersionOf(Type type)
     {

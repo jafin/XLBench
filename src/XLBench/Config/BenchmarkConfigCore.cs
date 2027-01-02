@@ -147,6 +147,7 @@ public static class LibraryNames
         var n when n.StartsWith("Sylvan") => "Sylvan",
         var n when n.StartsWith("XLibur") => "XLibur",
         var n when n.StartsWith("OfficeImo") => "OfficeIMO",
+        var n when n.StartsWith("NanoXlsx") => "NanoXLSX",
         var n when n.StartsWith("IronXl") => "IronXL",
         var n when n.StartsWith("Telerik") => "Telerik",
         var n when n.StartsWith("XlOpenXml") => "XLibur OpenXML",

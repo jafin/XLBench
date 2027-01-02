@@ -53,6 +53,7 @@ public static class SheetsArtifacts
             ("Sylvan", SylvanSheetsBenchmarks.Read),
             ("XLibur", XLiburSheetsBenchmarks.Read),
             ("OfficeIMO", OfficeImoSheetsBenchmarks.Read),
+            ("NanoXLSX", NanoXlsxSheetsBenchmarks.Read),
             ("Telerik", TelerikSheetsBenchmarks.Read),
         ];
 
